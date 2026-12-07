@@ -87,6 +87,19 @@ it only from a page served from an origin your tenant lists.
   with `client.presence.idle`); tell it a person's choice with `presence/set` and a change of who
   sees whom with `presence/refresh`. What it
   sees and keeps of it: [the security overview](security-overview.md#what-the-service-sees).
+- **A pair room for a context of yours** (calls 2.2, from release 0.13.0): two people who see each
+  other with nothing ringing and no call lock (a practice session, an appointment). Your `room`
+  callback answers each entry (`kind: 'pair'`, your `context`) and the name the other side sees;
+  the kit's `usePairRoom` does the rest. Pair rooms are off for a tenant until the service's
+  operator switches them on (a host of 2.0 or 2.1 is never asked `kind: 'pair'`); until then an
+  entry is refused `not_enabled`. As in any peer-to-peer call, each browser learns the other's
+  network addresses (the ICE candidates pass through the service, which sees them too): the other
+  side is told a first name and never an account id, but a first name is not anonymity.
+- **Who is in which call** (calls 2.2, from release 0.13.0): the host API's `calls/of { users }`
+  reads the call each person is in now from the service's own call locks (`kind`: `pair` for a
+  two-person call, which is not a pair room; `meeting` for a small meeting; `room` for an HD room),
+  so you keep no copy of it from the events. A pair room or a link meeting holds no lock and is
+  not listed.
 - **A locator is yours**: `authorize`'s `path` and `peerPath`, `notify`'s `url` (a path of your
   site, a deep link, a screen's name), handed to your apps unchanged; the service and the kits make
   none.
@@ -95,8 +108,8 @@ it only from a page served from an origin your tenant lists.
   (the phone kits' `updateRequired`). Your pages and apps word it: an update is needed.
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
-`POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the host
-interfaces 2.1, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
+`POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the calls'
+host interface 2.2 and messaging's 2.1, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
 Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |

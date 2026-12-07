@@ -11,8 +11,12 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.1 (a host of 2.0 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.2 (a host of 2.0 or 2.1 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
+
+2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
+switched pair rooms on for your tenant (they are off by default, so a host of 2.0 or 2.1 is never
+asked it). Refuse a `kind` you do not know.
 
 ## Tokens
 
@@ -120,6 +124,13 @@ ring's `peerPath` a path of your site for them: they open it as one.
 `room` and the `rooms/*` calls and `room.*` events are HD meetings with a record in the service. A
 refused room names your own code in `why`, which the room's page is given. The tables below describe
 them as they are today; rooms are being extended.
+
+A pair room (2.2) asks `room` too, at each entry, once your tenant's pair rooms are switched on:
+`action: 'join'`, `kind: 'pair'`, the `room` code, the `person` entering and your `context`, and no
+`host`. Answer `allow` and the `person` (the name the other side is shown), with no `policy`; or
+refuse, with your code in `why`. A pair room has no record in the service: no `rooms/*` call reads
+it and no `room.*` event tells of it. `pairs/revoke` takes two people out of every pair room they
+share.
 
 ## Every callback, call and event
 
@@ -537,8 +548,9 @@ Request:
 | `v` | `2` | yes |
 | `action` | `"create"`, `"edit"`, `"invite"`, `"join"`, `"read"` | yes |
 | `room` | string (matching `^[A-Za-z0-9_-]{22}$`) or null | yes |
-| `kind` | `"hd"`, `"link"` | yes |
-| `host` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `kind` | `"hd"`, `"link"`, `"pair"` | yes |
+| `host` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `context` | object | no |
 | `person` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
 | `guest` | `true` | no |
 | `invite` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 200 items) | no |
@@ -558,7 +570,7 @@ Answer:
 | `person.role` | `"host"`, `"member"` | yes | `v` is `2`, `allow` is `true` |
 | `invitable` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 200 items) | no | `v` is `2`, `allow` is `true` |
 | `apart` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) (at most 200 items) | no | `v` is `2`, `allow` is `true` |
-| `policy` | object | yes | `v` is `2`, `allow` is `true` |
+| `policy` | object | no | `v` is `2`, `allow` is `true` |
 | `policy.maxPeople` | integer (2 to 500) | yes | `v` is `2`, `allow` is `true` |
 | `policy.maxSenders` | integer (1 to 50) | yes | `v` is `2`, `allow` is `true` |
 | `policy.guests` | boolean | yes | `v` is `2`, `allow` is `true` |
@@ -574,7 +586,7 @@ Answer:
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
-Cases (11):
+Cases (13):
 
 - `call-host/room-create-refused.json`: Ben may not host an HD meeting: refused with the host's own code, which the room's page is given
 - `call-host/room-create.json`: Ana, an admin, makes an HD meeting and invites Ben and Dan, who blocked her: Dan is left out
@@ -586,6 +598,8 @@ Cases (11):
 - `call-host/room-join-refused.json`: Cara's account is suspended: she may join no room
 - `call-host/room-join.json`: Ben joins while Ana and a guest are in: none is kept apart from him
 - `call-host/room-none.json`: A host that opens no rooms answers 404: none
+- `call-host/room-pair-join.json`: Ben enters the pair room of a session he and Ana are in: allowed, named by his first name, no policy
+- `call-host/room-pair-refused.json`: Cara asks to enter the pair room of a session she is not in: refused, no reason given
 - `call-host/room-read.json`: Cara, never in it, reads an ended link meeting's Q&A she signed up for
 
 <details><summary>Example: `call-host/room-create-refused.json`</summary>
@@ -668,6 +682,7 @@ Cases (3):
 | [`sessions/end`](#call-sessionsend) | POST /internal/call/v2/sessions/end | 2.0 |
 | [`users/shut`](#call-usersshut) | POST /internal/call/v2/users/shut | 2.0 |
 | [`pairs/revoke`](#call-pairsrevoke) | POST /internal/call/v2/pairs/revoke | 2.0 |
+| [`calls/of`](#call-callsof) | POST /internal/call/v2/calls/of | 2.2 |
 | [`devices/forget`](#call-devicesforget) | POST /internal/call/v2/devices/forget | 2.0 |
 | [`notices`](#call-notices) | POST /internal/call/v2/notices | 2.0 |
 | [`presence/set`](#call-presenceset) | POST /internal/call/v2/presence/set | 2.1 |
@@ -807,6 +822,53 @@ Cases (1):
   "answer": {
     "v": 2,
     "stopped": true
+  }
+}
+```
+
+</details>
+
+#### Call `calls/of`
+
+`POST /internal/call/v2/calls/of`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 500 items) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `calls` | list of object (at most 500 items) | yes |
+| `calls[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `calls[].kind` | `"pair"`, `"meeting"`, `"room"` | yes |
+| `calls[].call` | string (1 to 100 characters) | yes |
+| `calls[].with` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) or null | yes |
+| `calls[].answered` | boolean | yes |
+
+Cases (2):
+
+- `call-host/api-calls-of-none.json`: Nobody asked about is in a call
+- `call-host/api-calls-of.json`: Before a session's hand-off: Ana and Ben in an answered call together, Cara in an HD room, Dan in a small meeting, a guest's ring to Eve not answered; Fay in none is left out
+
+<details><summary>Example: `call-host/api-calls-of-none.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01"
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "calls": []
   }
 }
 ```

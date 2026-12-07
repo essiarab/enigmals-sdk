@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.2",
+  "kind": "callback",
+  "name": "room",
+  "case": "pair-refused",
+  "title": "Cara asks to enter the pair room of a session she is not in: refused, no reason given",
+  "request": {
+    "v": 2,
+    "action": "join",
+    "room": "UeTVzs_zNgI7swMeSI9WrQ",
+    "kind": "pair",
+    "person": "1042",
+    "context": {
+      "session": "ses_7"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": false
+  }
+}

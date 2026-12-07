@@ -14,7 +14,7 @@ kit's Swift package (the release's git tag `v<version>`). Take every part at the
 
 | Contract | How the version is told |
 | :--- | :--- |
-| The calls' host interface | `v: 2` on every message, at the `v2` paths; the minor version (2.0, 2.1, ...) in the host kit's `calls/contract` (`INTERFACE`) and in the messaging host API's `status` (`interfaces`) |
+| The calls' host interface | `v: 2` on every message, at the `v2` paths; the minor version (2.0, 2.1, 2.2, ...) in the host kit's `calls/contract` (`INTERFACE`) and in the messaging host API's `status` (`interfaces`) |
 | Messaging's host interface | `v: 2` on every message, at the `v2` paths; `INTERFACE` and `INTERFACES` (the versions served) in `messaging/contract`, and `status` |
 | The key directory's host interface | `keys-2`; `v: 2` on every message, at the `v2` path |
 | The call, messaging and key directory protocols | one number for the three, `PROTOCOL` 2: a browser's and a guest's socket say it beside their credential (`auth: { token, v: 2 }`), a phone's session request in its `v`, a phone app when it pairs (`calls`) |
@@ -28,7 +28,9 @@ does not say `v: 2` is refused with the code `protocol`, a phone's session below
 and a host is asked and answered at the `v2` paths only. Version 1's documents are kept, as they
 were, with the service's design. **Release 0.12.0** adds the calls' and messaging's host interfaces
 2.1 (presence and a host's notices to many people): additions only, so a host of 2.0 is served as
-before.
+before. **Release 0.13.0** adds the calls' host interface 2.2 (pair rooms, and the host API's
+`calls/of`); messaging's stays 2.1. A host of 2.0 or 2.1 is served as before: 2.2's pair question
+reaches a host only once the operator has switched pair rooms on for its tenant (below).
 
 ## Inside a version: only additions
 
@@ -45,6 +47,11 @@ version may only add:
   `rooms/recap`'s `queued` (added in version 1.6). A new value in what the service sends a host (an answer, an
   event, a callback's request) is not minor: an older host may refuse it, or read it as something
   else. A new value the host may send asks the host to check the service's version first (`status`).
+  So 2.2's pair room, which asks the `room` callback with `kind: 'pair'` (a value a host of 2.0 or
+  2.1 never saw, and might allow by person alone), is asked of a host only once the service's
+  operator has switched pair rooms on for its tenant (`registry rooms <tenant> pair on`); until then
+  an entry is refused `not_enabled` and the host is not asked. A host of 2.2 refuses a `kind` it
+  does not know.
 
 It never removes or renames a field, makes an optional field required, changes a field's type or
 meaning, or adds a callback a host must answer. What that needs is a new major version.
@@ -62,7 +69,7 @@ meaning, or adds a callback a host must answer. What that needs is a new major v
 
 **Each minor version's cases are new fixtures.** A case is never rewritten: a version's cases stay
 what a host of that version must answer, and the next version's are new files, each naming its
-version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` for those 2.1 added, all under
+version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` and `"2.2"` for those each added, all under
 `contracts/fixtures/v2/`). The host check takes the version your door speaks (`--interface`).
 
 ## A new major version

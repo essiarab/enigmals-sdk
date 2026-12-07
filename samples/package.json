@@ -1,6 +1,6 @@
 {
   "name": "enigmals-samples",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "description": "The EnigmaLS samples: a made-up app's pages and its host server (README.md, \"What is here\").",
   "license": "Apache-2.0",
@@ -8,8 +8,8 @@
     "start": "node host/server.js"
   },
   "dependencies": {
-    "@essiarab/enigmals-host": "0.12.0",
-    "@essiarab/enigmals-web": "0.12.0",
+    "@essiarab/enigmals-host": "0.13.0",
+    "@essiarab/enigmals-web": "0.13.0",
     "socket.io-client": "^4.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

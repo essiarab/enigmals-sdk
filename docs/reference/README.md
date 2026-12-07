@@ -1,14 +1,15 @@
 # Reference
 
 Every contract between your app and EnigmaLS, with the version each is at: version 2 of the
-protocols and 2.1 of the host interfaces (from release 0.12.0; 2.0, served since release 0.10.0, is
-still served, as 2.1 only adds to it). Version 1 ended with release 0.10.0: [versions.md](versions.md). Start with the [developer's guide](../guide.md) if you have not built
+protocols, 2.2 of the calls' host interface (from release 0.13.0) and 2.1 of messaging's (from
+release 0.12.0). 2.0, served since release 0.10.0, and the calls' 2.1 are still served, as each
+minor version only adds. Version 1 ended with release 0.10.0: [versions.md](versions.md). Start with the [developer's guide](../guide.md) if you have not built
 anything yet; come here for the exact fields.
 
 <!-- generated: versions -->
 | Contract | Version served | Code |
 | :--- | :--- | :--- |
-| [Calls host interface](call-host.md) | 2.1 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
+| [Calls host interface](call-host.md) | 2.2 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
 | [Messaging host interface](messaging-host.md) | 2.1 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
 | [Key directory host interface](keys-host.md) | keys-2 (`v: 2`) | `@essiarab/enigmals-host/keys/contract` |
 | [Call protocol](call-protocol.md) | 2 | the web kit and the phone kits |
@@ -20,7 +21,7 @@ anything yet; come here for the exact fields.
 
 | Document | What it covers | Who needs it |
 | :--- | :--- | :--- |
-| [call-host.md](call-host.md) | The calls' host interface: tokens, the callbacks your server answers (`authorize`, `people`, `device`, `translate`, `members`, `room`), the host API your server calls, the events your server reads | Every app's server |
+| [call-host.md](call-host.md) | The calls' host interface: tokens, the callbacks your server answers (`authorize`, `people`, `device`, `translate`, `members`, `room`, `presence`), the host API your server calls, the events your server reads | Every app's server |
 | [messaging-host.md](messaging-host.md) | Messaging's host interface: the callbacks `converse` and `notify`, its host API, its events | An app with messaging |
 | [keys-host.md](keys-host.md) | The key directory's host API: a person's key reset, export, deletion and suspended devices | An app with messaging |
 | [call-protocol.md](call-protocol.md) | What a page or a phone and the service say over the socket during a call | Only if you write your own client; the kits speak it for you |
@@ -48,7 +49,7 @@ Version 1's contracts and fixtures left with release 0.10.0: these files are ver
 contract changes and its document was not made again (`tests/unit/reference-docs.test.js`). So a
 table here is never older than the code it describes.
 
-In the tables, "Since" is the version with a fixture of that name (2.0, or 2.1 for what 2.1 added), "Required" says whether the
+In the tables, "Since" is the version with a fixture of that name (2.0, or 2.1 or 2.2 for what each added), "Required" says whether the
 field must be there, and "When" names the variant of a field that has several (an allowed callee
 and a refused one, for example).
 

@@ -225,6 +225,45 @@ function Team({ ids }) {
   person's current choice (available, busy, hidden) from your own server, which holds it.
 - `busy` has `u` (its end, ms) when your server gave one; a Busy with no end has none.
 
+## 7. A pair room: two people, no ring
+
+From release 0.13.0 (the calls' host interface 2.2). Two of your people see and hear each other for
+a context of yours (a practice session, an appointment): each turns their camera on when they like,
+and they meet when both are in. Your server's `room` callback says who may enter
+([your server, step 4](host-server.md#4-answer-the-callbacks)); the other side is shown the name it
+answered, never an account id. Pair rooms are off for your tenant until the service's operator
+switches them on (once your server answers `kind: 'pair'`); until then an entry is refused
+`not_enabled`.
+
+The media go between the two browsers: directly where the network allows, and through a TURN relay
+that cannot open them where it does not. The STUN and TURN servers are those the service hands
+out: public STUN (Google's; Metered's, Cloudflare's or the operator's own where configured),
+Metered's TURN or the operator's own where configured, never Cloudflare's relay (a pair room is no call). As in any
+peer-to-peer call, each browser learns the other's network addresses (the ICE candidates pass
+through the service, which sees them too): a first name is not anonymity.
+
+The service keeps no record of the room: no document, no key in its store. It keeps only each
+person's budget counters under their id, for a minute and an hour (an entry counts against the
+`call` budget shared with call offers; a signal and a leave against their own). Only `pair-signal`
+is relayed; an entry and a leave are told to the other side as `pair-peer` and `pair-left`.
+
+```js
+import { usePairRoom } from '@essiarab/enigmals-web/react';
+
+function Session({ sessionId }) {
+  const room = usePairRoom({ session: sessionId });   // { status, peer, remote, error, enter, leave }
+  const start = async () => room.enter(await navigator.mediaDevices.getUserMedia({ video: true, audio: true }));
+  // status: off | entering | waiting | connecting | connected; peer: { name } while the other is in;
+  // error: not_enabled, your server's code, not_allowed, full, rate_limited, unavailable, replaced, revoked, failed
+  return <Video stream={room.remote} name={room.peer?.name} onStart={start} onStop={room.leave} />;
+}
+```
+
+`leave()` does not stop your camera: stop its tracks yourself. Framework-free:
+`client.rooms.pair(context)` returns the room, `{ enter(stream), leave(), state(), subscribe(listener),
+close() }` (`state()` holds `status`, `peer`, `remote` and `error`; `close()` it when the page is
+done), or `createPairRoom(socket, context)` makes the same over a socket your page keeps itself.
+
 ## Words are yours
 
 The kit shows nothing, and holds no domain, no app name and one sentence only: the protocol's

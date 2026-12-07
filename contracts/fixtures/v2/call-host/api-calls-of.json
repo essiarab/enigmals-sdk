@@ -1,0 +1,60 @@
+{
+  "hostInterface": "2.2",
+  "kind": "api",
+  "name": "calls/of",
+  "method": "POST",
+  "case": "calls-of",
+  "title": "Before a session's hand-off: Ana and Ben in an answered call together, Cara in an HD room, Dan in a small meeting, a guest's ring to Eve not answered; Fay in none is left out",
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042",
+      "a",
+      "Eve-5",
+      "fay_6"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "calls": [
+      {
+        "user": "emp_Ana-01",
+        "kind": "pair",
+        "call": "call_ab-1",
+        "with": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "answered": true
+      },
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "kind": "pair",
+        "call": "call_ab-1",
+        "with": "emp_Ana-01",
+        "answered": true
+      },
+      {
+        "user": "1042",
+        "kind": "room",
+        "call": "room0000000000000000r1",
+        "with": null,
+        "answered": true
+      },
+      {
+        "user": "a",
+        "kind": "meeting",
+        "call": "mtg_f50-2",
+        "with": null,
+        "answered": true
+      },
+      {
+        "user": "Eve-5",
+        "kind": "pair",
+        "call": "call_ge-3",
+        "with": "guest_Gus_e05-",
+        "answered": false
+      }
+    ]
+  }
+}

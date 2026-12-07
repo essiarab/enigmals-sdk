@@ -71,7 +71,8 @@ id that is no credential (never the value of a session cookie or an access token
 ## 4. Answer the callbacks
 
 The service asks your door `POST /internal/call-host/v2/<name>` (calls) and
-`POST /internal/msg-host/v2/<name>` (messaging), the host interfaces 2.1: JSON both ways, `v: 2` in
+`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface 2.2 and messaging's 2.1:
+JSON both ways, `v: 2` in
 every message, with its host token. Serve these on your internal network only, check the token on
 each request, and answer within 2 seconds.
 
@@ -132,6 +133,19 @@ door.post('/call-host/v2/presence', async (req, res) => {
   res.json({ v: 2, mode, until: mode === 'busy' ? me.busyUntil : null, see });
 });
 
+// A pair room (optional, 2.2): two of your people see each other for a context of yours (a
+// session, an appointment), nothing rings. Asked at each entry with your context, once the service's
+// operator has switched pair rooms on for your tenant; name the person as the other side sees them.
+// Refuse a kind you do not know. Leave `room` out (a 404) and no room of yours opens
+door.post('/call-host/v2/room', async (req, res) => {
+  const { kind, person, context } = req.body;
+  if (kind !== 'pair') return res.json({ v: 2, allow: false });   // HD and link rooms: your rules, ../reference/call-host.md#callback-room
+  const session = await sessions.find(context.session);
+  if (!session || !session.people.includes(person)) return res.json({ v: 2, allow: false });
+  const me = await people.find(person);
+  res.json({ v: 2, allow: true, person: { id: person, name: me.firstName, img: null, lang: me.lang, role: 'member' } });
+});
+
 app.use('/internal', door);
 ```
 
@@ -148,7 +162,7 @@ Run [the host check](../reference/host-check.md) against your server. It asks ev
 contract as the service would, and checks your lock:
 
 ```sh
-ENIGMALS_TENANT_SECRET=<your test secret> npx enigmals-host-check --url http://localhost:3000 --tenant acme --interface 2
+ENIGMALS_TENANT_SECRET=<your test secret> npx enigmals-host-check --url http://localhost:3000 --tenant acme
 ```
 
 Put it in your CI with your own cases of your test people (`--cases`): then a change on your side
@@ -197,6 +211,10 @@ await askCalls('POST', 'presence/set', { v: 2, user, mode: 'busy', until: Date.n
 await askCalls('POST', 'presence/refresh', { v: 2, users: [a, b] });   // whom they may see changed (a match, a contact, a block)
 const { shown: onScreen, connected } = await askCalls('POST', 'presence/shown', { v: 2, users: [user] });   // before a push with no notice; who has a page at all
 const { users: online, pages, pagesOf } = await askCalls('GET', 'presence/online');   // your admin's counts
+// The call each person is in now (2.2), from the service's own locks: no copy of yours to keep.
+// kind 'pair' is a two-person call (not a pair room), 'meeting' a small meeting, 'room' an HD room;
+// a pair room or a link meeting holds no lock and is not listed
+const { calls } = await askCalls('POST', 'calls/of', { v: 2, users: [user] });   // [{ user, kind: 'pair' | 'meeting' | 'room', call, with, answered }]
 ```
 
 Every code you send must be in your tenant's list of notice codes, which your operator sets (the

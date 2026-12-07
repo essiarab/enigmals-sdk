@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.2",
+  "kind": "callback",
+  "name": "room",
+  "case": "pair-join",
+  "title": "Ben enters the pair room of a session he and Ana are in: allowed, named by his first name, no policy",
+  "request": {
+    "v": 2,
+    "action": "join",
+    "room": "UeTVzs_zNgI7swMeSI9WrQ",
+    "kind": "pair",
+    "person": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "context": {
+      "session": "ses_7"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "person": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben",
+      "img": null,
+      "lang": "nl",
+      "role": "member"
+    }
+  }
+}

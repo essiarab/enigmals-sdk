@@ -12,8 +12,9 @@ on a device under a key the service never has.
 
 - **Messages and files** are end-to-end encrypted with MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)).
   The service stores sealed entries and public keys. It holds no private key.
-- **Two-person calls and small meetings** (up to four people) are peer to peer: the media is
-  encrypted between the devices with DTLS-SRTP, directly or through a relay that cannot open it.
+- **Two-person calls, pair rooms and small meetings** (up to four people) are peer to peer: the
+  media is encrypted between the devices with DTLS-SRTP, directly or through a relay that cannot
+  open it.
 - **HD meetings** go through a media server (an SFU). A room that is encrypted seals every audio and
   video frame with SFrame ([RFC 9605](https://www.rfc-editor.org/rfc/rfc9605)) under keys from an MLS
   group of the room, so the media server forwards frames it cannot open.
@@ -99,6 +100,7 @@ keeps history.
 | | Path | Media | What a server in the path sees |
 | :--- | :--- | :--- | :--- |
 | Two-person call | peer to peer, or through a TURN relay | DTLS-SRTP between the two devices | signalling (who calls whom, session descriptions); a relay forwards encrypted packets |
+| Pair room | peer to peer, or through a TURN relay | DTLS-SRTP between the two browsers | signalling (who entered, the room's context, session descriptions, network candidates); a relay forwards encrypted packets |
 | Small meeting, up to four people | each pair joined directly (a mesh), no media server | DTLS-SRTP between each pair | the same as a two-person call |
 | HD meeting, encrypted room | through an SFU | each frame sealed with SFrame (AES-128-GCM) before it leaves the device | sealed frames; who sends, how much and when |
 | HD meeting, room not encrypted | through an SFU | encrypted in transit to the SFU | the SFU can open the media |
@@ -177,7 +179,7 @@ What presence and notices keep:
 - no notice: it is delivered, not stored.
 
 And what it never has: a private key, a message's words or a file's content (but those a member
-reported), a recording, or the media of a peer-to-peer call or of an encrypted room.
+reported), a recording, or the media of a peer-to-peer call, of a pair room or of an encrypted room.
 
 A deployment's public entrance sees what the service sees as it passes: where a provider's network
 stands in front of the service and ends TLS there (Cloudflare, for the hosted service), everything
@@ -205,7 +207,8 @@ limits, and they are these:
 4. **First contact.** The first time two people talk, each takes the other's account key from the
    key directory. Comparing security codes (60 digits, or a QR code) closes that; a public
    transparency log is not built.
-5. **A call's signalling.** The devices' DTLS fingerprints travel in the signalling. Binding them to
+5. **A call's signalling** (a two-person call's, a small meeting's, a pair room's). The devices'
+   DTLS fingerprints travel in the signalling. Binding them to
    the devices' keys, so that a hostile signalling server could not sit between two callers, is
    designed and not yet in the call engines.
 6. **Other members** can copy what they can read. Breakout rooms are separated by what the media
