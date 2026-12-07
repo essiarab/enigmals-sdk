@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.2 (a host of 2.0 or 2.1 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.3 (a host of 2.0 or 2.1 or 2.2 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -227,9 +227,10 @@ Answer:
 | `policy.keepCaptions` | boolean | yes |  |
 | `policy.serverCaptions` | boolean | yes |  |
 | `policy.translate` | boolean | yes |  |
+| `policy.ringPush` | boolean | no |  |
 | `apart` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 3 items) | no |  |
 
-Cases (17):
+Cases (18):
 
 - `call-host/authorize-admin.json`: An administrator calls an account they share nothing with: allowed (the host applies its own rights)
 - `call-host/authorize-allowed.json`: Ana calls Ben about an order they share: allowed, the callee's phone named, the lines kept, the assistant's notice allowed; Ana spares the call the relay's limit
@@ -246,6 +247,7 @@ Cases (17):
 - `call-host/authorize-notices.json`: Ana calls Ben: the host may turn on two standing notices in this call, its assistant and a supervisor of its own
 - `call-host/authorize-relay-exempt.json`: Ana adds Cara to her call with Ben: Cara is spared the relay's limit, so the meeting has none while she is in it
 - `call-host/authorize-relay-limit.json`: Ana calls Ben: allowed, the relay's time limit the host's own numbers (a warning at 30 s, the end at 60 s), nobody spared
+- `call-host/authorize-ring-push.json`: A ring the service notifies of itself: Ana rings Cara, who is away
 - `call-host/authorize-ring.json`: A ring: Ana rings Cara, whose page is on screen at the host's site
 - `call-host/authorize-teammate.json`: Ana calls Cara, a colleague of the same team: allowed, a direct conversation
 
@@ -683,6 +685,7 @@ Cases (3):
 | [`users/shut`](#call-usersshut) | POST /internal/call/v2/users/shut | 2.0 |
 | [`pairs/revoke`](#call-pairsrevoke) | POST /internal/call/v2/pairs/revoke | 2.0 |
 | [`calls/of`](#call-callsof) | POST /internal/call/v2/calls/of | 2.2 |
+| [`push/send`](#call-pushsend) | POST /internal/call/v2/push/send | 2.3 |
 | [`devices/forget`](#call-devicesforget) | POST /internal/call/v2/devices/forget | 2.0 |
 | [`notices`](#call-notices) | POST /internal/call/v2/notices | 2.0 |
 | [`presence/set`](#call-presenceset) | POST /internal/call/v2/presence/set | 2.1 |
@@ -869,6 +872,70 @@ Cases (2):
   "answer": {
     "v": 2,
     "calls": []
+  }
+}
+```
+
+</details>
+
+#### Call `push/send`
+
+`POST /internal/call/v2/push/send`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `people` | list of object (1 to 100 items) | yes |
+| `people[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `people[].title` | string (1 to 120 characters) | yes |
+| `people[].body` | string (at most 400 characters) | yes |
+| `people[].url` | string (1 to 1000 characters) | no |
+| `people[].tag` | string (matching `^[A-Za-z0-9._:-]{1,64}$`) | no |
+| `people[].badge` | integer (0 to 99999) | no |
+| `people[].urgent` | boolean | no |
+| `people[].phone` | object or `false` | no |
+| `people[].phone.title` | string (1 to 120 characters) | yes |
+| `people[].phone.body` | string (at most 400 characters) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `sent` | integer (0 or more) | yes |
+
+Cases (3):
+
+- `call-host/api-push-send-too-many.json`: The tenant's host sent more notifications this minute than the service takes: refused
+- `call-host/api-push-send-unavailable.json`: A tenant whose notifications are off: refused
+- `call-host/api-push-send.json`: The host's own notifications, in its words, delivered by the service
+
+<details><summary>Example: `call-host/api-push-send-too-many.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "people": [
+      {
+        "user": "emp_Ana-01",
+        "title": "New appointment",
+        "body": "Thursday 10:00 with Bo",
+        "url": "app://agenda/a-17",
+        "tag": "appointment-a-17",
+        "badge": 3,
+        "phone": {
+          "title": "Acme",
+          "body": "Something new"
+        }
+      }
+    ]
+  },
+  "status": 429,
+  "answer": {
+    "error": "too-many"
   }
 }
 ```

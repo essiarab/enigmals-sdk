@@ -1,0 +1,63 @@
+{
+  "hostInterface": "2.2",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "export-devices",
+  "title": "Ben's data with the devices he registered for message notifications: a browser and an iPhone app, never their push credentials",
+  "notes": "`devices` (2.2): the latest registered first. A browser names its push service (`service`, the endpoint's host), an app its `platform`; `fingerprint` is the first 16 hex digits of the SHA-256 of the endpoint or token, the same device's at every export. Left out: the endpoint itself, a browser's p256dh and auth keys and a phone's token (whoever holds them can send the device notifications), and the session that registered it. An older service leaves `devices` out.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "conversations": [
+      {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "kind": "direct",
+        "context": {
+          "order": "A-1042"
+        }
+      }
+    ],
+    "messages": [
+      {
+        "id": "665000000000000000000d92",
+        "conv": "665000000000000000000c90",
+        "seq": 2,
+        "rev": 2,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "device": "ben-phone-001",
+        "kind": "application",
+        "epoch": 1,
+        "body": "",
+        "sealed": "sealed-ben-hello",
+        "size": 16,
+        "at": 1764460801000
+      }
+    ],
+    "devices": [
+      {
+        "kind": "browser",
+        "platform": null,
+        "service": "updates.push.services.mozilla.com",
+        "fingerprint": "3032cf4947f6e213",
+        "lang": "nl",
+        "registeredAt": 1764374400000,
+        "seenAt": 1764460800000
+      },
+      {
+        "kind": "app",
+        "platform": "ios",
+        "service": null,
+        "fingerprint": "4d442b109d23ade4",
+        "lang": null,
+        "registeredAt": 1764288000000,
+        "seenAt": 1764288000000
+      }
+    ]
+  }
+}

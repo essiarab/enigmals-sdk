@@ -71,7 +71,7 @@ id that is no credential (never the value of a session cookie or an access token
 ## 4. Answer the callbacks
 
 The service asks your door `POST /internal/call-host/v2/<name>` (calls) and
-`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface 2.2 and messaging's 2.1:
+`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface 2.3 and messaging's 2.2:
 JSON both ways, `v: 2` in
 every message, with its host token. Serve these on your internal network only, check the token on
 each request, and answer within 2 seconds.
@@ -215,7 +215,23 @@ const { users: online, pages, pagesOf } = await askCalls('GET', 'presence/online
 // kind 'pair' is a two-person call (not a pair room), 'meeting' a small meeting, 'room' an HD room;
 // a pair room or a link meeting holds no lock and is not listed
 const { calls } = await askCalls('POST', 'calls/of', { v: 2, users: [user] });   // [{ user, kind: 'pair' | 'meeting' | 'room', call, with, answered }]
+// Your own notifications (2.3), in your words and each person's language, delivered by the service to
+// the browsers and phone apps the person registered with it (`client.push`): you keep no copy of
+// their subscriptions and no sender. A phone's alert is not end to end encrypted: word it apart
+// (`phone`), or `phone: false` for none. Nothing is kept; `sent` is the devices that took one
+const { sent: took } = await askCalls('POST', 'push/send', { v: 2, people: [
+  { user, title: 'New appointment', body: 'Thursday 10:00 with Bo', url: '/agenda/a-17', tag: 'appointment-a-17', phone: { title: 'Acme', body: 'Something new' } }
+] });
 ```
+
+`push/send` (2.3) takes 1 to 100 people a call, each once (`title` up to 120 characters, `body`
+400, `url` 1,000, `tag` 64 of `A-Za-z0-9._:-`, `badge`, `urgent` for a minute's life and high
+urgency), refuses `503 { error: 'unavailable' }` where your tenant's notifications are off (no VAPID
+key on the service) and `429 { error: 'too-many' }` past `CALLS_PUSH_PER_MINUTE` calls a minute (600
+by default). Who is told and when stays yours (`presence/shown` first for "only when away"). A
+ring's own notification is the service's when your `authorize` answer says `policy.ringPush: true`
+(2.3): the caller's name, Answer and Decline, its end and its missed call, in the callee's language,
+opening your `path` with `ring=<callId>`; you then send nothing on `ring.started`.
 
 Every code you send must be in your tenant's list of notice codes, which your operator sets (the
 tenant's `_NOTICES` setting, or its record in the registry) and the console shows, read-only: at

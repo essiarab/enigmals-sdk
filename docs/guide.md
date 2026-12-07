@@ -100,6 +100,13 @@ it only from a page served from an origin your tenant lists.
   two-person call, which is not a pair room; `meeting` for a small meeting; `room` for an HD room),
   so you keep no copy of it from the events. A pair room or a link meeting holds no lock and is
   not listed.
+- **Your notifications, delivered by the service** (calls 2.3, from release 0.15.0): the host API's
+  `push/send` takes up to 100 people a call, each with the words you wrote for them in their
+  language (`title`, `body`, `url`, `tag`, `badge`, `urgent`; a phone's own words, or none), and
+  sends each to the browsers and phone apps the person registered with the service (`client.push`):
+  you keep no subscriptions and no sender. The service sees the text you send while it sends it
+  and keeps none. A ring's notification can be the service's too: `authorize`'s `policy.ringPush`
+  (the caller's name, Answer and Decline, its end and its missed call, in the callee's language).
 - **A locator is yours**: `authorize`'s `path` and `peerPath`, `notify`'s `url` (a path of your
   site, a deep link, a screen's name), handed to your apps unchanged; the service and the kits make
   none.
@@ -109,7 +116,7 @@ it only from a page served from an origin your tenant lists.
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
 `POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the calls'
-host interface 2.2 and messaging's 2.1, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
+host interface 2.3 and messaging's 2.2, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
 Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |

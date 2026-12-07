@@ -30,7 +30,12 @@ were, with the service's design. **Release 0.12.0** adds the calls' and messagin
 2.1 (presence and a host's notices to many people): additions only, so a host of 2.0 is served as
 before. **Release 0.13.0** adds the calls' host interface 2.2 (pair rooms, and the host API's
 `calls/of`); messaging's stays 2.1. A host of 2.0 or 2.1 is served as before: 2.2's pair question
-reaches a host only once the operator has switched pair rooms on for its tenant (below).
+reaches a host only once the operator has switched pair rooms on for its tenant (below). **Release
+0.15.0** adds the calls' host interface 2.3 (`push/send`: the service delivers a host's own
+notifications; a ring's notification when `authorize` says `ringPush`) and messaging's host
+interface 2.2: a person's devices of the message notifications in `users/export` (`devices`) and
+their count in `users/delete` (`deleted.devices`), two optional answer fields a host of 2.0 or 2.1
+reads past.
 
 ## Inside a version: only additions
 

@@ -1,0 +1,30 @@
+{
+  "hostInterface": "2.3",
+  "kind": "api",
+  "name": "push/send",
+  "method": "POST",
+  "case": "push-send-unavailable",
+  "title": "A tenant whose notifications are off: refused",
+  "notes": "The service holds no devices of a tenant whose message notifications are off (no VAPID key): 503 with `error: unavailable`. The host sends its notifications itself, or turns them on.",
+  "request": {
+    "v": 2,
+    "people": [
+      {
+        "user": "emp_Ana-01",
+        "title": "New appointment",
+        "body": "Thursday 10:00 with Bo",
+        "url": "app://agenda/a-17",
+        "tag": "appointment-a-17",
+        "badge": 3,
+        "phone": {
+          "title": "Acme",
+          "body": "Something new"
+        }
+      }
+    ]
+  },
+  "status": 503,
+  "answer": {
+    "error": "unavailable"
+  }
+}

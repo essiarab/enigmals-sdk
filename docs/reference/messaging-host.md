@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.1 (a host of 2.0 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.2 (a host of 2.0 or 2.1 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -316,7 +316,7 @@ Cases (10):
 | [`users/delete`](#call-usersdelete) | DELETE /internal/msg/v2/users/delete?<fields> | 2.0 |
 | [`admin/messaging`](#call-adminmessaging) | GET /internal/msg/v2/admin/messaging?<fields> | 2.0 |
 | [`alerts/devices`](#call-alertsdevices) | PUT /internal/msg/v2/alerts/devices | 2.0 |
-| [`status`](#call-status) | GET /internal/msg/v2/status?<fields> | 2.1 |
+| [`status`](#call-status) | GET /internal/msg/v2/status?<fields> | 2.0 |
 
 #### Call `conversations`
 
@@ -992,12 +992,21 @@ Answer:
 | `messages[].legacy` | boolean | no |
 | `messages[].redactedAt` | integer (0 or more) | no |
 | `messages[].at` | integer (0 or more) | yes |
+| `devices` | list of object (at most 100 items) | no |
+| `devices[].kind` | `"browser"`, `"app"` | yes |
+| `devices[].platform` | `"ios"`, `"android"` or null | yes |
+| `devices[].service` | string (1 to 253 characters) or null | yes |
+| `devices[].fingerprint` | string (matching `^[0-9a-f]{16}$`) | yes |
+| `devices[].lang` | string (matching `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`) or null | yes |
+| `devices[].registeredAt` | integer (0 or more) | yes |
+| `devices[].seenAt` | integer (0 or more) | yes |
 
-Cases (1):
+Cases (2):
 
+- `messaging-host/api-users-export-devices.json`: Ben's data with the devices he registered for message notifications: a browser and an iPhone app, never their push credentials
 - `messaging-host/api-users-export.json`: Ben's data: his conversations and entries as the service holds them (sealed: the readable copy is made on his device)
 
-<details><summary>Example: `messaging-host/api-users-export.json`</summary>
+<details><summary>Example: `messaging-host/api-users-export-devices.json`</summary>
 
 ```json
 {
@@ -1032,6 +1041,26 @@ Cases (1):
         "size": 16,
         "at": 1764460801000
       }
+    ],
+    "devices": [
+      {
+        "kind": "browser",
+        "platform": null,
+        "service": "updates.push.services.mozilla.com",
+        "fingerprint": "3032cf4947f6e213",
+        "lang": "nl",
+        "registeredAt": 1764374400000,
+        "seenAt": 1764460800000
+      },
+      {
+        "kind": "app",
+        "platform": "ios",
+        "service": null,
+        "fingerprint": "4d442b109d23ade4",
+        "lang": null,
+        "registeredAt": 1764288000000,
+        "seenAt": 1764288000000
+      }
     ]
   }
 }
@@ -1058,12 +1087,14 @@ Answer:
 | `deleted` | object | yes |
 | `deleted.conversations` | integer (0 or more) | yes |
 | `deleted.messages` | integer (0 or more) | yes |
+| `deleted.devices` | integer (0 or more) | no |
 
-Cases (1):
+Cases (2):
 
+- `messaging-host/api-users-delete-devices.json`: Ben's account is deleted: his conversations and lines as before, and the devices he registered for message notifications, counted
 - `messaging-host/api-users-delete.json`: Ben's account is deleted: his direct conversations whole, his own lines in groups
 
-<details><summary>Example: `messaging-host/api-users-delete.json`</summary>
+<details><summary>Example: `messaging-host/api-users-delete-devices.json`</summary>
 
 ```json
 {
@@ -1075,7 +1106,8 @@ Cases (1):
     "v": 2,
     "deleted": {
       "conversations": 3,
-      "messages": 41
+      "messages": 41,
+      "devices": 2
     }
   }
 }
@@ -1227,9 +1259,10 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (3):
+Cases (4):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
+- `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 

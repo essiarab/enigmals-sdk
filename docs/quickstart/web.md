@@ -116,11 +116,8 @@ The call engine speaks to the service over a Socket.IO socket and asks the servi
 relay servers. With React:
 
 ```jsx
-import { io } from 'socket.io-client';
 import { useCall } from '@essiarab/enigmals-web/calls/react';
-
-// The protocol's version rides the handshake: a socket without it is refused
-const socket = io(session.service.url, { auth: (send) => send({ token, v: 2 }), transports: ['websocket'] });
+import { useSocket } from '@essiarab/enigmals-web/react';
 
 const callConfig = {
   self: me.id,
@@ -132,12 +129,13 @@ const callConfig = {
   },
   servers: async (intent) => {                          // { peer } | { meeting } | { group }
     const query = new URLSearchParams({ call: '1', ...intent });
-    const answer = await fetch(`${session.service.url}/api/calls/ice-servers?${query}`, { headers: { 'x-call-token': token } });
-    return answer.ok ? answer.json() : null;
+    // the service's door with the person's token, refreshed once on a 401
+    return client.request('GET', `/api/calls/ice-servers?${query}`).catch(() => null);
   }
 };
 
 function CallButton({ peer, order }) {
+  const socket = useSocket();                           // the client's connection (section 2), null until it connected
   // context: your own flat object of strings about the call (at most 8 names, 512 bytes), or none;
   // your server's authorize checks it, and the ring, the missed call and the events carry it back
   const call = useCall({ config: callConfig, socket, peer: peer.id, context: { order: order.id }, onNotice: (notice) => say(notice) });
@@ -155,8 +153,11 @@ numbers (`authorize`'s `policy.relayLimit`): `call.relayWarning` says the minute
 `warnS`, and the call ends at its `limitS`. A caption line's speaker is its `from`
 (`useLiveTranscript({ self: me.id, ... })`'s lines): name it by the name you hold for that person.
 
-Give the client the same socket so that one connection carries both (`connection: { socket }`
-instead of `{ io }`; `client.connection.use(socket)` when you replace it). Without React, the engine
+One connection carries the client and the calls: `useSocket()` is the client's socket of the moment
+(without React, `client.connection.socket()` and the client's `socket` event). A page that keeps its
+own socket gives it to the client instead (`connection: { socket }` in place of `{ io }`, with
+`auth: { token, v: 2 }` in its handshake; `client.connection.use(socket)` when it replaces it).
+Without React, the engine
 is `createCallEngine(config)` of `@essiarab/enigmals-web/calls/engine`: `attach(socket)`,
 `start(peer, { media, context })`, `answer()`, `hangUp()`, `subscribe(render)`, `snapshot()`, and
 `takeLock(answer)` for the answer to your page's own `call-state` ask (as it connects and comes back

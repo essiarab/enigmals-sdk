@@ -1,0 +1,30 @@
+{
+  "hostInterface": "2.3",
+  "kind": "api",
+  "name": "push/send",
+  "method": "POST",
+  "case": "push-send-too-many",
+  "title": "The tenant's host sent more notifications this minute than the service takes: refused",
+  "notes": "Past CALLS_PUSH_PER_MINUTE calls of `push/send` in a minute (600 when unsaid) the call answers 429 with `error: too-many`. The host tries again later, or sends fewer calls with more people each.",
+  "request": {
+    "v": 2,
+    "people": [
+      {
+        "user": "emp_Ana-01",
+        "title": "New appointment",
+        "body": "Thursday 10:00 with Bo",
+        "url": "app://agenda/a-17",
+        "tag": "appointment-a-17",
+        "badge": 3,
+        "phone": {
+          "title": "Acme",
+          "body": "Something new"
+        }
+      }
+    ]
+  },
+  "status": 429,
+  "answer": {
+    "error": "too-many"
+  }
+}

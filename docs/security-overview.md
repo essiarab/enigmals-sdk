@@ -159,6 +159,12 @@ The service must route and count, so this stays visible to it:
   until an instant or with no end, `hidden`), and per viewer which of the ids their page asked
   about your server lets them see (never why). A person a viewer may not see reads `offline` to
   them, as one who hides does.
+- **Your server's notifications** (`push/send`, 2.3): the title, text, address, tag and badge your
+  server wrote for each person, in the service's memory while it encrypts each for one browser (Web
+  Push) or hands it to Google's FCM (and Apple's push service for an iPhone) for a phone, then gone:
+  never written to its database or its logs. Counted (`pushSends`), never kept. A ring's
+  notification (`policy.ringPush`): the caller's display name and your locator for the person rung,
+  kept in the service's store until the ring ends (a minute at most).
 - **Your server's notices**: each one's code, the people it went to, and its `data` (an object of at
   most 2 KiB that the service passes on and does not read). Your server should keep it to ids, kinds
   and counts and let your pages read the rest from your server: nothing but the 2 KiB cap enforces
@@ -184,6 +190,26 @@ reported), a recording, or the media of a peer-to-peer call, of a pair room or o
 A deployment's public entrance sees what the service sees as it passes: where a provider's network
 stands in front of the service and ends TLS there (Cloudflare, for the hosted service), everything
 between a device and the service crosses it, sealed content as sealed as the service holds it.
+
+## What your server can export and delete
+
+For a person's data export (an access request), your server asks each host API's `users/export`;
+for an account's deletion, messaging's and the key directory's `users/delete` and the calls'
+`DELETE users/<id>`. An export holds:
+
+- **Calls**: the person's call records, call events, call links and their part of the rooms.
+- **Messaging**: their conversations (your key, kind and context) and their own entries as stored,
+  still sealed (the readable copy is made on their device), and, from messaging's host interface
+  2.2, the devices they registered for message notifications: browser or app, an app's platform, a
+  browser's push service, a fingerprint (the first 16 hex digits of the SHA-256 of the endpoint or
+  token, the same at every export), the language, when it was first and last registered.
+- **The key directory**: the public part (account key, device list, its log).
+
+A device's push credentials are never exported: a browser's endpoint (its address is what anyone
+holding it can push to) and its keys, a phone's token, nor the session that registered it. A
+deletion forgets the devices (messaging's `users/delete` counts them in `deleted.devices`; the
+calls' `DELETE users/<id>` forgets them too); a store that fails refuses the call, so your server
+asks again instead of leaving them behind.
 
 ## Tenants
 
