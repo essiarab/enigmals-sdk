@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.1",
+  "kind": "api",
+  "name": "presence/refresh",
+  "method": "POST",
+  "case": "presence-refresh",
+  "title": "Ana and Ben are no longer matched: whom each may see is asked again",
+  "notes": "The answers kept for them are forgotten on every copy; the people their pages watch are asked again, and a page is told `offline` for anyone it may no longer see.",
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2
+  }
+}

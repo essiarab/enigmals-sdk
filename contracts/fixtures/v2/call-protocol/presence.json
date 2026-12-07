@@ -1,0 +1,174 @@
+{
+  "protocol": 2,
+  "name": "presence",
+  "title": "Presence on two pages: each says it is on screen, a list asks a person's status and is told its changes (away, then busy with no end), the person is told their own standing",
+  "people": {
+    "viewer": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "watched": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "viewer": {
+      "person": "viewer",
+      "peer": "watched",
+      "connects": "later"
+    },
+    "watched": {
+      "person": "watched",
+      "peer": "viewer",
+      "connects": "later"
+    }
+  },
+  "callId": "c-v2-presence",
+  "web": [],
+  "needs": [],
+  "host": [
+    "presence-viewer.json",
+    "api-presence-shown.json",
+    "api-presence-set-busy.json"
+  ],
+  "notes": "Presence is the web kit's client's (createPresence over the page's socket), never a call engine's: `web` is empty and a phone's core plays none of it (each window opens with `connect`, a page's own). A status is worked out 3 s after a change (the `wait`s): the server's replay works it out then. A page says `visibility` at each connection and change; a list's `presence:of` is answered at once from what the service holds; `presence:status` reaches only the sockets that asked about that person, and `presence:own` only the person's own pages.",
+  "steps": [
+    {
+      "at": "viewer",
+      "connect": {
+        "v": 2
+      }
+    },
+    {
+      "at": "watched",
+      "connect": {
+        "v": 2
+      }
+    },
+    {
+      "at": "viewer",
+      "send": "visibility",
+      "data": true
+    },
+    {
+      "at": "watched",
+      "send": "visibility",
+      "data": true
+    },
+    {
+      "host": "presence/shown",
+      "data": {
+        "users": [
+          "$viewer",
+          "$watched"
+        ]
+      },
+      "answer": {
+        "shown": [
+          "$viewer",
+          "$watched"
+        ],
+        "connected": [
+          "$viewer",
+          "$watched"
+        ]
+      }
+    },
+    {
+      "wait": 3000
+    },
+    {
+      "at": "viewer",
+      "send": "presence:of",
+      "data": {
+        "ids": [
+          "$watched"
+        ]
+      },
+      "ack": {
+        "on": true,
+        "statuses": {
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f": {
+            "s": "online",
+            "u": "$absent"
+          }
+        }
+      }
+    },
+    {
+      "at": "watched",
+      "send": "presence:idle",
+      "data": true
+    },
+    {
+      "wait": 3000
+    },
+    {
+      "at": "viewer",
+      "get": "presence:status",
+      "data": {
+        "id": "$watched",
+        "s": "away",
+        "u": "$absent"
+      }
+    },
+    {
+      "host": "presence/set",
+      "data": {
+        "user": "$watched",
+        "mode": "busy"
+      },
+      "answer": {
+        "told": 1
+      }
+    },
+    {
+      "at": "watched",
+      "get": "presence:own",
+      "data": {
+        "mode": "busy",
+        "until": null
+      }
+    },
+    {
+      "wait": 3000
+    },
+    {
+      "at": "viewer",
+      "get": "presence:status",
+      "data": {
+        "id": "$watched",
+        "s": "busy",
+        "u": "$absent"
+      }
+    },
+    {
+      "at": "watched",
+      "send": "visibility",
+      "data": false
+    },
+    {
+      "host": "presence/shown",
+      "data": {
+        "users": [
+          "$watched"
+        ]
+      },
+      "answer": {
+        "shown": [],
+        "connected": [
+          "$watched"
+        ]
+      }
+    },
+    {
+      "at": "watched",
+      "unseen": "presence:status"
+    },
+    {
+      "at": "viewer",
+      "unseen": "presence:own"
+    }
+  ]
+}

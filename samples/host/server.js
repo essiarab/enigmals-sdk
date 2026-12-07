@@ -44,7 +44,7 @@ const SERVED = [
   ['/web/keys/wasm/', 'web/keys/wasm/']
 ];
 /** The kit's files that are CommonJS: an app's bundler takes them as they are; here they are wrapped. */
-const COMMONJS = /^\/(shared\/seal\/[a-z]+|shared\/values|web\/keys\/wasm\/(core|seal))\.js$/;
+const COMMONJS = /^\/(shared\/values|web\/keys\/wasm\/(core|seal))\.js$/;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.wasm': 'application/wasm', '.json': 'application/json' };
 
 /**
@@ -205,12 +205,10 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot() }) {
         res.writeHead(200, { 'content-type': TYPES['.js'] });
         return res.end(text);
       }
-      // The kit's CommonJS files (the sealing formats shared with the service, the core's interfaces),
-      // handed to the page as modules
+      // The kit's CommonJS files (the values protocol 2 shares, the core's interfaces), which require
+      // nothing, handed to the page as modules
       if (COMMONJS.test(url.pathname) && fs.existsSync(path.join(kit, url.pathname))) {
-        const file = path.join(kit, url.pathname);
-        const required = [...fs.readFileSync(file, 'utf8').matchAll(/require\('(\.{1,2}\/[^']+)'\)/g)].map((m) => m[1]);
-        const text = commonJsAsModule(file, Object.fromEntries(required.map((name) => [name, name.endsWith('.js') ? name : `${name}.js`])));
+        const text = commonJsAsModule(path.join(kit, url.pathname), {});
         res.writeHead(200, { 'content-type': TYPES['.js'] });
         return res.end(text);
       }

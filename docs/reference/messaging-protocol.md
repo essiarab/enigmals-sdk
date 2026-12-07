@@ -20,8 +20,8 @@ own or to follow what the kit does.
   conversation's `context` is the host's own. The sealed contents stay `v: 1`: nothing a device sealed
   changes, and a reply's `from` inside the seal is an id of the same grammar.
 - **Scenarios**: every behaviour is a fixture (`contracts/fixtures/v2/messaging-protocol/`, in the host
-  kit `@essiarab/enigmals-host/fixtures/v2/messaging-protocol/`), replayed by the service's and the web
-  kit's tests. The encryption's vectors are `contracts/fixtures/e2ee/`.
+  kit `@essiarab/enigmals-host/fixtures/messaging-protocol/`), replayed by the service's and the web
+  kit's tests. The encryption's vectors are `contracts/fixtures/e2ee/`, in the service's repository.
 
 ## Every event and scenario
 

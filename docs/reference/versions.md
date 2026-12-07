@@ -26,7 +26,9 @@ and messaging's host interfaces 2.0, and `keys-2`. Version 1 of each (call, mess
 directory protocol 1; host interfaces 1.6, 1.4 and keys-1) ended with that release: a socket that
 does not say `v: 2` is refused with the code `protocol`, a phone's session below 2 is answered 426,
 and a host is asked and answered at the `v2` paths only. Version 1's documents are kept, as they
-were, with the service's design.
+were, with the service's design. **Release 0.12.0** adds the calls' and messaging's host interfaces
+2.1 (presence and a host's notices to many people): additions only, so a host of 2.0 is served as
+before.
 
 ## Inside a version: only additions
 
@@ -60,8 +62,8 @@ meaning, or adds a callback a host must answer. What that needs is a new major v
 
 **Each minor version's cases are new fixtures.** A case is never rewritten: a version's cases stay
 what a host of that version must answer, and the next version's are new files, each naming its
-version in `hostInterface` (`"2.0"` for every case today, under `contracts/fixtures/v2/`). The host
-check takes the version your door speaks (`--interface`).
+version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` for those 2.1 added, all under
+`contracts/fixtures/v2/`). The host check takes the version your door speaks (`--interface`).
 
 ## A new major version
 

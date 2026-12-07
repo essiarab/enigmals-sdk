@@ -4,9 +4,10 @@ EnigmaLS gives an app calls, meetings and end-to-end encrypted messaging, inside
 pages and phone apps. It gives the framework and the interfaces; it draws nothing and says no word
 to a person. Your app keeps its screens, its words, its theme, its accounts and its sign-in.
 
-This guide is the entry to every document for developers. Two samples show it all on one machine,
-with a made-up app (the tenant `sample`, three made-up people): one in plain JavaScript and one in
-React ([`samples/`](../samples/)). The guide follows them.
+This guide is the entry to every document for developers. Two samples show it all with a made-up
+app (the tenant `sample`, three made-up people): one in plain JavaScript and one in React
+([`samples/`](../samples/)), with the app's server. They run against a service where the app has a
+tenant. The guide follows them.
 
 ## Start here
 
@@ -35,10 +36,11 @@ React ([`samples/`](../samples/)). The guide follows them.
 Keys are made and kept only on the person's device, by the web kit's engine, under your site's
 origin. Your code never sees a private key: the client answers state and codes, never a key.
 
-All of them are open source under the Apache-2.0 licence and published together, one version for
+The four kits are open source under the Apache-2.0 licence and published together, one version for
 all ([versions.md](reference/versions.md)): the host kit and the web kit on npm, the Android kit on
 Maven Central, the iPhone kit as a Swift package from https://github.com/essiarab/enigmals-sdk, which
-also holds the kits' sources, these documents and the samples.
+also holds the phone kits' sources, these documents and the samples (the host kit's and the web
+kit's code is in their npm packages). The service's own code is not public.
 
 
 ## The host server
@@ -75,7 +77,16 @@ it only from a page served from an origin your tenant lists.
   standing notices a call may show (`notices`: the protocol words `assistant`, any other code comes
   with your `text`), which you turn on and off with the host API's `notices` (`call-notice` on the
   call screen). Without a `call`, `notices` is your own word to the person's pages (`host-notice`,
-  for a code of your `_NOTICES`).
+  for a code of your tenant's notice codes), and (2.1, from release 0.12.0) to up to 500 people's at
+  once (`users`), answering who of them has a page on screen (`shown`): your live events need no
+  socket server of your own.
+- **Presence is yours to turn on** (2.1, from release 0.12.0): answer the optional `presence`
+  callback (a viewer's own standing, and which of the people their page asks about they may see)
+  and the service works out statuses (`online`, `away`, `busy`, `in_call`, `offline`) from the
+  connections it holds (`away` once every page of the person says it is idle, which your page tells
+  with `client.presence.idle`); tell it a person's choice with `presence/set` and a change of who
+  sees whom with `presence/refresh`. What it
+  sees and keeps of it: [the security overview](security-overview.md#what-the-service-sees).
 - **A locator is yours**: `authorize`'s `path` and `peerPath`, `notify`'s `url` (a path of your
   site, a deep link, a screen's name), handed to your apps unchanged; the service and the kits make
   none.
@@ -85,7 +96,7 @@ it only from a page served from an origin your tenant lists.
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
 `POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the host
-interfaces 2.0, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
+interfaces 2.1, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
 Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |
@@ -94,6 +105,7 @@ Bearer` that you check with `verifyHostToken`. The sample answers:
 | `people` | names, pictures and languages of these ids | its three people |
 | `device` | whose phone is this token? | none (404) |
 | `translate` | this caption line, for this reader | none |
+| `presence` (optional) | this viewer's standing, and which of these people they may see | none (404): presence off |
 | `converse` | may this person open this conversation, and who is in it? | `dm:<id>:<id>` of two of its people |
 | `notify` | what does a message notification say, and to whom? | the writer's name and "New message", in its own words |
 
@@ -104,14 +116,14 @@ The contracts, with a fixture for every case: [call-host.md](reference/call-host
 case of the fixtures as the service would, and checks your lock. The sample passes every check:
 
 ```sh
-SAMPLE_SECRET=<32 characters or more> ENIGMALS_URL=http://localhost:5099 node samples/host/server.js &
-ENIGMALS_TENANT_SECRET=<the same> node service/comms/bin/host-check.js --url http://localhost:5098 --tenant sample
+SAMPLE_SECRET=<32 characters or more> ENIGMALS_URL=<the service's address> node samples/host/server.js &
+ENIGMALS_TENANT_SECRET=<the same> npx enigmals-host-check --url http://localhost:5098 --tenant sample
 ```
 
-(Outside this repository: `npx enigmals-host-check`, from the host kit.)
 
-What you never get: a message's words (the one exception is a report, with the content keys the
-reporter's own device chose to send), a key, or a recording.
+What you never get: a key, a recording, or a message's words. The one exception is a report: the
+reporter's own device gives the service the keys of the messages it chose, the service opens exactly
+those, and your server collects them (`reports/evidence`).
 
 ## The web
 
@@ -160,15 +172,16 @@ A conversation asked for before the connection came answers `refused` (`unavaila
 when the client's `connection` event says it is up (`thread.reopen()`), as both samples do.
 
 **React** (`samples/web/react/app.js`): put the client in `<EnigmaLSProvider client={client}>` and
-use the hooks of `@essiarab/enigmals-web/react`: `useConversation(key)`, `useConversations()`,
+use the hooks of `@essiarab/enigmals-web/react`: `useConversation({ key })`, `useConversations()`,
 `useUnread()`, `useConnection()`, `useIdentity()`, `useBackup()`, `useDevices()`, `useLinks()`,
-`useMsLeft()`, and the others of `docs/design/web-client.md`. They answer state and functions,
+`useMsLeft()`, `usePresence(ids)`, `useHostNotice(code, handler)`, and the others of `docs/design/web-client.md`. They answer state and functions,
 never an element. React is an optional peer: the root entry loads none.
 
-**Words are yours.** The kit says no sentence. An error is a code (`unavailable`, `refused`,
-`too-many`, ...); an event carries data. Your pages word both, in your languages. The packages are
-checked for it at every release: no user-facing sentence, no domain, no host app's name
-(`scripts/release/pack.mjs`, `checkContent`).
+**Words are yours.** The kit shows nothing and holds one sentence only: the protocol's standing
+notice `assistant`, in six languages, which `standingText` gives your call screen. An error is a
+code (`unavailable`, `refused`, `rate_limited`, ...); an event carries data. Your pages word both,
+in your languages. The packages are checked for it at every release: no other user-facing sentence,
+no domain, no host app's name (`scripts/release/pack.mjs`, `checkContent`).
 
 **Encryption on the device.** The first time a person signs in on a device, the engine makes the
 device's keys and publishes its public half (`client.encryption`: `identity.state` becomes `ready`).

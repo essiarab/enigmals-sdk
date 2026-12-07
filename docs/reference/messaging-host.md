@@ -9,9 +9,12 @@ words in its own language) and is told of messages as **metadata** (who, when, h
 It shares the calls' tenant, secret and tokens ([call-host.md](call-host.md#tokens)): the host token
 for the callbacks, the admin token for the host API. The code is
 `@essiarab/enigmals-host/messaging/contract`, the cases are
-`@essiarab/enigmals-host/fixtures/v2/messaging-host/` and [the host check](host-check.md) asks your
-server every callback case. This is version 2.0: every message says `v: 2`. Version rules:
-[versions.md](versions.md).
+`@essiarab/enigmals-host/fixtures/messaging-host/` and [the host check](host-check.md) asks your
+server every callback case. Version rules: [versions.md](versions.md).
+
+<!-- generated: messaging-host-version -->
+This is version 2.1 (a host of 2.0 is still served: a minor version only adds). Every message says `v: 2`.
+<!-- end generated -->
 
 ## Conversations are named by your keys
 
@@ -218,6 +221,7 @@ Request:
 | `context` | object or null | yes |
 | `from` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `to` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | yes |
+| `shown` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 20 items) | no |
 | `message` | object | yes |
 | `message.id` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | yes |
 | `message.seq` | integer (1 or more) | yes |
@@ -239,7 +243,7 @@ Answer:
 | `people[].person` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | no |
 | `people[].group` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | no |
 
-Cases (9):
+Cases (10):
 
 - `messaging-host/notify-away.json`: Ana wrote to Ben, who has no Acme page on screen: Ben may be notified, in Acme's words and his language, on today's tag and page
 - `messaging-host/notify-blind.json`: Ben, shown blind to Cara, wrote in the group: Cara may be notified, and her phone names nobody
@@ -250,6 +254,7 @@ Cases (9):
 - `messaging-host/notify-on-screen.json`: Ben wrote to Ana, who has a page of Acme on screen: she sees it there, no notification
 - `messaging-host/notify-person.json`: Ana wrote to Ben again: Ben may be notified, and his phone may name Ana (her photo and name, resolved on the phone)
 - `messaging-host/notify-quiet-hours.json`: Ana wrote to Dan inside his quiet hours: held, Acme tells him in its summary when they end
+- `messaging-host/notify-shown.json`: Ben wrote to Ana and Cara; the service says Ana has a page on screen: only Cara is notified
 
 <details><summary>Example: `messaging-host/notify-away.json`</summary>
 
@@ -311,7 +316,7 @@ Cases (9):
 | [`users/delete`](#call-usersdelete) | DELETE /internal/msg/v2/users/delete?<fields> | 2.0 |
 | [`admin/messaging`](#call-adminmessaging) | GET /internal/msg/v2/admin/messaging?<fields> | 2.0 |
 | [`alerts/devices`](#call-alertsdevices) | PUT /internal/msg/v2/alerts/devices | 2.0 |
-| [`status`](#call-status) | GET /internal/msg/v2/status?<fields> | 2.0 |
+| [`status`](#call-status) | GET /internal/msg/v2/status?<fields> | 2.1 |
 
 #### Call `conversations`
 
@@ -1222,12 +1227,13 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (2):
+Cases (3):
 
+- `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 
-<details><summary>Example: `messaging-host/api-status-interfaces.json`</summary>
+<details><summary>Example: `messaging-host/api-status-interfaces-2-1.json`</summary>
 
 ```json
 {
@@ -1241,7 +1247,7 @@ Cases (2):
     "storage": "up",
     "interfaces": {
       "msg": {
-        "version": "2.0",
+        "version": "2.1",
         "calls": [
           "conversations",
           "pairs/revoke",

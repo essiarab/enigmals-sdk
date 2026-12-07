@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.1",
+  "kind": "api",
+  "name": "presence/set",
+  "method": "POST",
+  "case": "presence-set-busy",
+  "title": "Ben chose Busy with no end: busy until the host sets another mode",
+  "notes": "`until` left out (or null) with `busy`: he reads `busy` with no `u`, and nothing ends it but the host's next `presence/set`. His one page gets `presence:own` with `until: null`.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "mode": "busy"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "told": 1
+  }
+}

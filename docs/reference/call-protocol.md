@@ -22,7 +22,7 @@ follow what the kits do.
 - **Loose**: every event's payload may carry fields a reader does not know; it ignores them. A
   payload outside the schema is dropped, never half-handled.
 - **Scenarios**: every behaviour is a fixture (`contracts/fixtures/v2/call-protocol/`, in the host kit
-  `@essiarab/enigmals-host/fixtures/v2/call-protocol/`): who sends what, in which order, and what each
+  `@essiarab/enigmals-host/fixtures/call-protocol/`): who sends what, in which order, and what each
   window must receive. The service, the web kit and both phone kits replay all of them in their
   tests.
 
@@ -72,6 +72,8 @@ The fields are the top level of each payload (`?`: optional).
 | `meeting-chat` | `callId` string (1 to 100 characters), `text` string (1 to 1000 characters) |
 | `meeting-signal` | `callId` string (1 to 100 characters), `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `kind` `"offer"`, `"answer"`, `"candidate"`, `"restart"`, `"restart-answer"`, `"media"`, `"alive"`, `"network"`, `"reaction"`, `"video"`, `description?` object, `candidate?` object, `mic?` boolean, `camera?` boolean, `hand?` boolean, `screen?` boolean, `step?` `"keyframe"`, `"lower"`, `"raise"`, `"codec"`, `"rebuild"`, `use?` `"vp9"`, `"h264"`, `reaction?` `"like"`, `"heart"`, `"applause"`, `"laugh"`, `"surprise"`, `codec?` object |
 | `visibility` | boolean |
+| `presence:idle` | boolean |
+| `presence:of` | `ids` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 200 items) |
 
 ### What a call link's guest sends
 
@@ -105,6 +107,8 @@ The fields are the top level of each payload (`?`: optional).
 | `live-spoken-line` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId?` string (1 to 100 characters), `text` string (at most 2000 characters) |
 | `call-notice` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `code` string (matching `^[a-z0-9-]{1,40}$`), `on` boolean, `text?` string (1 to 200 characters) |
 | `host-notice` | `code` string (matching `^[a-z0-9-]{1,40}$`), `data` object |
+| `presence:status` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `s` `"online"`, `"away"`, `"busy"`, `"in_call"`, `"offline"`, `u?` integer (0 or more) |
+| `presence:own` | `mode` `"available"`, `"busy"`, `"hidden"`, `until` integer (0 or more) or null |
 | `meeting-upgraded` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) |
 | `meeting-people` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items) |
 
@@ -112,6 +116,7 @@ Acknowledged:
 
 | Event | Acknowledgement |
 | :--- | :--- |
+| `presence:of` | `on` boolean, `statuses` object |
 | `meeting-start` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items); or `ok` `false` |
 | `meeting-join` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `rejoined?` boolean; or `ok` `false` |
 
@@ -195,7 +200,7 @@ Below the service's minimum (426):
 | `code` | `"APP_TOO_OLD"` | yes |
 | `min` | `2` | yes |
 
-### Scenarios (29)
+### Scenarios (30)
 
 - `v2/call-protocol/answer-lost.json`: The callee answered here after another of its devices: told the call moved, it lets go quietly
 - `v2/call-protocol/answered-elsewhere.json`: Answered on another device of the callee: this window stops ringing, answers nothing and hangs nothing up
@@ -212,6 +217,7 @@ Below the service's minimum (426):
 - `v2/call-protocol/network-change.json`: The callee's network changed: it asks, the caller offers the restart at once
 - `v2/call-protocol/no-path.json`: Nobody makes a locator the host did not give: a meeting's session says meeting and no path, a call whose host gave none names none, and the app opens by kind
 - `v2/call-protocol/pointer.json`: The pointer on a shared screen: the viewer asks over the data channel <tenant>-pointer (id 7), the sharer declines
+- `v2/call-protocol/presence.json`: Presence on two pages: each says it is on screen, a list asks a person's status and is told its changes (away, then busy with no end), the person is told their own standing
 - `v2/call-protocol/protocol-refused.json`: A connection that is not of version 2 is refused before anything is read: a socket without v, of v 1 or of v 3; a phone's session of v 1 is answered 426
 - `v2/call-protocol/recents-callback.json`: A call-back from the phone's Recents: the shell's session is asked with the entry's handle, then the call goes out as any (with app), and a browser answers it as any
 - `v2/call-protocol/refused.json`: The caller is in a call on another device: the call is refused

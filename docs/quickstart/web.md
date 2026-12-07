@@ -85,7 +85,7 @@ conversation's two ids are in the order of their bytes (JavaScript's default `so
 const thread = client.thread([{ key: `dm:${[me.id, peer.id].sort().join(':')}` }]);
 thread.subscribe(() => draw(thread.getSnapshot()));   // records, pending sends, unread, whether it can send
 const sent = await thread.send({ v: 1, t: 'text', text });   // sealed on this device
-if (!sent.ok) say(sent.code);                          // a code ('refused', 'too-many', ...): your words
+if (!sent.ok) say(sent.code);                          // a code ('refused', 'rate_limited', ...): your words
 ```
 
 A conversation asked for before the connection is up answers `refused` (`unavailable`): ask again
@@ -177,15 +177,65 @@ Every notice and end reason is a code; your page words it in its language.
   call protocol its app speaks (`calls: 2`) and, for an app too old to take calls, `update: true`:
   the bridge's state is then `outdated`, and your page shows your own card asking for the update.
 
+## 6. Presence and your server's live notices
+
+From release 0.12.0 (host interfaces 2.1). When your server answers the `presence` callback
+([your server, step 4](host-server.md#4-answer-the-callbacks)) and tells the service a person's
+choice and who sees whom with its calls ([step 6](host-server.md#6-tell-the-service-what-changes-on-your-side)),
+the kit keeps the statuses of the people a page shows, on the connection it already holds. Your
+server's live notices come as `hostNotice`.
+
+Whatever your server answers, the kit tells the service whether the page is on screen (`visibility`,
+at each connection and change): that is what `shown` and `presence/shown` read for your pushes.
+
+```js
+// Framework-free: over the client, or createPresence(socket) over a socket your page keeps itself
+client.presence.of(['emp_Ana-01', 'emp_Ben-02']);   // asks (batched in one question a tick) and watches
+client.presence.subscribe(() => {
+  const ana = client.presence.status('emp_Ana-01');   // { s: 'online' | 'away' | 'busy' | 'in_call' | 'offline', u? } or null
+  drawDot('emp_Ana-01', ana);                          // null: not known (the connection is down): draw nothing
+});
+// `away` needs every page of the person to have said idle, and the kit says it only when you call
+// this: a tab that is hidden but not told idle stays `online`. Your rule, for example:
+const idleAfter = 5 * 60e3;
+let timer = setTimeout(() => client.presence.idle(true), idleAfter);
+const active = () => { clearTimeout(timer); client.presence.idle(false); timer = setTimeout(() => client.presence.idle(true), idleAfter); };
+for (const event of ['pointerdown', 'keydown']) addEventListener(event, active);
+addEventListener('visibilitychange', () => (document.hidden ? client.presence.idle(true) : active()));
+```
+
+```jsx
+import { usePresence, useHostNotice } from '@essiarab/enigmals-web/react';
+
+function Team({ ids }) {
+  // on: true once the service answered with statuses; false while there are none to show (your
+  // server has no presence, the person hides, they asked too often, or your callback failed); null
+  // until the first answer
+  const { statuses, on } = usePresence(ids);
+  useHostNotice('board-changed', ({ board }) => reloadBoard(board));
+  return ids.map((id) => <Person key={id} id={id} status={statuses[id]} noStatus={on === false} />);
+}
+```
+
+- A status is never `offline` because the connection dropped: it is `null` then. A notice is not
+  replayed: when the connection comes back, read again what your page shows.
+- `usePresence` reads statuses only: it says nothing of idle. Call `client.presence.idle()` as above.
+- `client.presence.state().own` (and the hook's `own`) is `null` until your server calls
+  `presence/set` for the person while this page is connected: it is not sent at connection. Read the
+  person's current choice (available, busy, hidden) from your own server, which holds it.
+- `busy` has `u` (its end, ms) when your server gave one; a Busy with no end has none.
+
 ## Words are yours
 
-The kit holds no sentence a person reads, no domain and no app name; each release's packages are
-checked for it. An error is a code (`unavailable`, `refused`, `too-many`, ...), an event carries
-data, and a notice is a code. Your pages word all of them, in your languages.
+The kit shows nothing, and holds no domain, no app name and one sentence only: the protocol's
+standing notice `assistant`, in six languages, which `standingText` gives your call screen (step 4).
+Each release's packages are checked for it. An error is a code (`unavailable`, `refused`,
+`rate_limited`, ...), an event carries data, and a notice is a code. Your pages word all of them, in
+your languages.
 
 ## Next
 
-- [The developer's guide](../guide.md): try both samples on one machine.
+- [The developer's guide](../guide.md): how the parts fit, with both samples.
 - [Android](android.md), [iPhone](iphone.md).
 - The protocols your pages speak through the kit: [call-protocol.md](../reference/call-protocol.md),
   [messaging-protocol.md](../reference/messaging-protocol.md).

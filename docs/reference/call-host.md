@@ -6,9 +6,13 @@ service tells your server. A person's page or phone speaks to the service direct
 [call protocol](call-protocol.md)); this contract is between two servers.
 
 The code of this contract is `@essiarab/enigmals-host/calls/contract` (every message as a
-[zod](https://zod.dev) schema), its cases are `@essiarab/enigmals-host/fixtures/v2/call-host/` and
-[the host check](host-check.md) asks your server every one of them. This is version 2.0: every
-message says `v: 2`. Version rules: [versions.md](versions.md).
+[zod](https://zod.dev) schema), its cases are `@essiarab/enigmals-host/fixtures/call-host/` and
+[the host check](host-check.md) asks your server every one of them. Version rules:
+[versions.md](versions.md).
+
+<!-- generated: call-host-version -->
+This is version 2.1 (a host of 2.0 is still served: a minor version only adds). Every message says `v: 2`.
+<!-- end generated -->
 
 ## Tokens
 
@@ -38,9 +42,10 @@ reach (the tenant's `_HOST` setting); never serve `/internal/` to the public int
 - **Answer within 2 seconds**, HTTP 200 and a JSON answer. The service tries once more when the
   connection fails, never after a time-out or an answer: your callbacks may run twice for one
   question, so keep them free of side effects.
-- **None** is a 404 for `device` (a phone you do not know), `members` and `room`; a host that does
-  not serve `members` or `room` answers 404 for them too, and the service then does without (no
-  group calls on the service, no rooms).
+- **None** is a 404 for `device` (a phone you do not know), `members`, `room` and `presence`; a host
+  that does not serve `members`, `room` or `presence` answers 404 for them too, and the service then
+  does without (no group calls on the service, no rooms, presence off for your people: a page's
+  question answers `on: false`).
 - An answer outside the contract fails the call it was for, as a failure of your server.
 
 `authorize` is the one that matters most: it is asked once for every new call (and for each person
@@ -65,14 +70,21 @@ phone forgotten (`devices/forget`). Each answers once it is done on every copy o
 `notices` sends a person a notice: with `call`, a standing notice about the other side of the call
 they are in (`call-notice`: a call screen shows it while it is on; only for a code your `authorize`
 answer listed; `text`, in the reader's language, for any code but `assistant`, which the kits word
-themselves); without, your own word to the person's pages (`host-notice`, its `data` yours, for a
-code of your tenant's own list). `sent` says how many of their connections it reached.
+themselves); without, your own word to the person's pages (`host-notice`, its `data` yours, at most
+2,048 bytes as JSON, for a code of your tenant's own list). From 2.1, that word goes to many people
+at once: exactly one of `user` and `users` (1 to 500 ids, each once; `users` only with `data`).
+`sent` says how many of their connections it reached, and (2.1) `shown` which of the people have a
+page on screen, so a push "when away" goes to the others with no second question. Past
+`CALLS_NOTICES_PER_MINUTE` calls of your own word in a minute (1,200 when the operator does not say),
+the service answers `429 { "error": "too-many" }`: drop that notice (it is best effort) and let your
+pages read again when they reconnect.
 
 `status` also says your tenant's own status (`tenant.status`: `pending`, `active` or
 `suspended`). While your tenant is suspended, every call but `status`, `usage`, `users/export` and
 `users/delete` answers `403 { "error": "tenant-suspended" }` (`REFUSALS`, `WHILE_SUSPENDED` in the
 contract): you can still answer your people's export and deletion requests and read your usage. The
-event `tenant.status` tells you when the status changes.
+event `tenant.status` tells you when the status changes. The other refusal is `notices`'
+`429 { "error": "too-many" }` (2.1, above).
 
 ## The events: the service tells your server
 
@@ -124,6 +136,7 @@ Made from the contract; see [how](README.md#how-these-documents-are-made).
 | [`translate`](#callback-translate) | POST <host>/internal/call-host/v2/translate | 2.0 |
 | [`members`](#callback-members) | POST <host>/internal/call-host/v2/members | 2.0 |
 | [`room`](#callback-room) | POST <host>/internal/call-host/v2/room | 2.0 |
+| [`presence`](#callback-presence) | POST <host>/internal/call-host/v2/presence | 2.1 |
 
 #### Callback `authorize`
 
@@ -597,6 +610,57 @@ Cases (11):
 
 </details>
 
+#### Callback `presence`
+
+`POST <host>/internal/call-host/v2/presence`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `ids` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 200 items) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `mode` | `"available"`, `"busy"`, `"hidden"` | yes |
+| `until` | integer (0 or more) or null | yes |
+| `see` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 200 items) | yes |
+
+Or `null` (over HTTP: a 404 with no body), for none.
+
+Cases (3):
+
+- `call-host/presence-hidden.json`: Cara chose to hide: she is offline to everyone, and sees nobody's status
+- `call-host/presence-standing.json`: Ben's first page connects: his own standing only, Busy until 16:30
+- `call-host/presence-viewer.json`: A page of Ana's asks about Ben, Cara and Dan: she shares her status, and may see Ben and Cara
+
+<details><summary>Example: `call-host/presence-hidden.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "user": "1042",
+    "ids": [
+      "emp_Ana-01"
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "mode": "hidden",
+    "until": null,
+    "see": []
+  }
+}
+```
+
+</details>
+
 ### Host API
 
 | Name | Where | Since |
@@ -606,6 +670,10 @@ Cases (11):
 | [`pairs/revoke`](#call-pairsrevoke) | POST /internal/call/v2/pairs/revoke | 2.0 |
 | [`devices/forget`](#call-devicesforget) | POST /internal/call/v2/devices/forget | 2.0 |
 | [`notices`](#call-notices) | POST /internal/call/v2/notices | 2.0 |
+| [`presence/set`](#call-presenceset) | POST /internal/call/v2/presence/set | 2.1 |
+| [`presence/refresh`](#call-presencerefresh) | POST /internal/call/v2/presence/refresh | 2.1 |
+| [`presence/shown`](#call-presenceshown) | POST /internal/call/v2/presence/shown | 2.1 |
+| [`presence/online`](#call-presenceonline) | GET /internal/call/v2/presence/online?<fields> | 2.1 |
 | [`settings`](#call-settings) | PUT /internal/call/v2/settings | 2.0 |
 | [`ice`](#call-ice) | POST /internal/call/v2/ice | 2.0 |
 | [`users/export`](#call-usersexport) | GET /internal/call/v2/users/<user>/export | 2.0 |
@@ -793,7 +861,8 @@ Request:
 | Field | Type | Required |
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
-| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 500 items) | no |
 | `code` | string (matching `^[a-z0-9-]{1,40}$`) | yes |
 | `call` | object | no |
 | `call.with` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) | yes |
@@ -807,12 +876,15 @@ Answer:
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
 | `sent` | integer (0 or more) | yes |
+| `shown` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 500 items) | no |
 
-Cases (5):
+Cases (7):
 
 - `call-host/api-notices-call-off.json`: The host turns the assistant's notice off
 - `call-host/api-notices-call-text.json`: The host turns on a notice of its own in Ana's call with Ben, with its text in Ben's language
 - `call-host/api-notices-host.json`: The host's own word to Ana's pages: a transcript of her call with Ben is ready
+- `call-host/api-notices-many.json`: The host's own word to the pages of a team: the order's board changed
+- `call-host/api-notices-too-many.json`: The tenant's host sent more notices this minute than the service takes: refused
 - `call-host/api-notices-unlisted.json`: A notice whose code the call's policy does not list: sent to nobody
 - `call-host/api-notices.json`: A standing notice to a person in a call: the other side turned its AI assistant on
 
@@ -832,6 +904,181 @@ Cases (5):
   "answer": {
     "v": 2,
     "sent": 1
+  }
+}
+```
+
+</details>
+
+#### Call `presence/set`
+
+`POST /internal/call/v2/presence/set`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `mode` | `"available"`, `"busy"`, `"hidden"` | yes |
+| `until` | integer (0 or more) or null | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `told` | integer (0 or more) | yes |
+
+Cases (2):
+
+- `call-host/api-presence-set-busy.json`: Ben chose Busy with no end: busy until the host sets another mode
+- `call-host/api-presence-set.json`: Ana chose Busy until 16:30: her pages are told, her status worked out again
+
+<details><summary>Example: `call-host/api-presence-set-busy.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "mode": "busy"
+  },
+  "answer": {
+    "v": 2,
+    "told": 1
+  }
+}
+```
+
+</details>
+
+#### Call `presence/refresh`
+
+`POST /internal/call/v2/presence/refresh`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 500 items) | yes |
+
+Answer:
+
+Only `v`.
+
+Cases (1):
+
+- `call-host/api-presence-refresh.json`: Ana and Ben are no longer matched: whom each may see is asked again
+
+<details><summary>Example: `call-host/api-presence-refresh.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  },
+  "answer": {
+    "v": 2
+  }
+}
+```
+
+</details>
+
+#### Call `presence/shown`
+
+`POST /internal/call/v2/presence/shown`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 500 items) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `shown` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 500 items) | yes |
+| `connected` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 500 items) | yes |
+
+Cases (1):
+
+- `call-host/api-presence-shown.json`: Before a push "when away": who of Ana and Ben has a page on screen, and who has one connected
+
+<details><summary>Example: `call-host/api-presence-shown.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "shown": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "connected": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  }
+}
+```
+
+</details>
+
+#### Call `presence/online`
+
+`GET /internal/call/v2/presence/online?<fields>`
+
+Request:
+
+Only `v`.
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50000 items) | yes |
+| `pages` | integer (0 or more) | yes |
+| `pagesOf` | object | yes |
+
+Cases (1):
+
+- `call-host/api-presence-online.json`: The host's admin counts: everyone with a page connected now, and how many pages
+
+<details><summary>Example: `call-host/api-presence-online.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2
+  },
+  "answer": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "pages": 3,
+    "pagesOf": {
+      "emp_Ana-01": 2,
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f": 1
+    }
   }
 }
 ```
@@ -1531,6 +1778,7 @@ Answer:
 | `counts.rooms` | integer (0 or more) | no |
 | `counts.roomMinutes` | integer (0 or more) | no |
 | `counts.pushSends` | integer (0 or more) | no |
+| `counts.notices` | integer (0 or more) | no |
 | `counts.storageBytes` | integer (0 or more) | no |
 | `counts.turnBytes` | integer (0 or more) | no |
 | `counts.sfuBytes` | integer (0 or more) | no |
@@ -1545,6 +1793,7 @@ Answer:
 | `days[].counts.rooms` | integer (0 or more) | no |
 | `days[].counts.roomMinutes` | integer (0 or more) | no |
 | `days[].counts.pushSends` | integer (0 or more) | no |
+| `days[].counts.notices` | integer (0 or more) | no |
 | `days[].counts.storageBytes` | integer (0 or more) | no |
 | `days[].counts.turnBytes` | integer (0 or more) | no |
 | `days[].counts.sfuBytes` | integer (0 or more) | no |
@@ -1557,6 +1806,7 @@ Answer:
 | `limits.rooms` | integer (0 or more) | no |
 | `limits.roomMinutes` | integer (0 or more) | no |
 | `limits.pushSends` | integer (0 or more) | no |
+| `limits.notices` | integer (0 or more) | no |
 | `limits.storageBytes` | integer (0 or more) | no |
 | `limits.turnBytes` | integer (0 or more) | no |
 | `limits.sfuBytes` | integer (0 or more) | no |
@@ -2188,7 +2438,7 @@ Cases (3):
 | Field | Type | Required |
 | :--- | :--- | :--- |
 | `tenant` | string (1 to 40 characters) | yes |
-| `item` | `"messages"`, `"conversations"`, `"calls"`, `"callMinutes"`, `"rooms"`, `"roomMinutes"`, `"pushSends"`, `"storageBytes"`, `"turnBytes"`, `"sfuBytes"` | yes |
+| `item` | `"messages"`, `"conversations"`, `"calls"`, `"callMinutes"`, `"rooms"`, `"roomMinutes"`, `"pushSends"`, `"notices"`, `"storageBytes"`, `"turnBytes"`, `"sfuBytes"` | yes |
 | `level` | `"warn"`, `"over"` | yes |
 | `month` | string (matching `^\d{4}-(0[1-9]\|1[0-2])$`) | yes |
 | `used` | integer (0 or more) | yes |

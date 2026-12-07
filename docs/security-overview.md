@@ -2,7 +2,7 @@
 
 How EnigmaLS protects what people say and send: which keys exist and where they live, what is
 sealed and how, what the service can still see, and the limits. It is written from the code as it
-is in release 0.10.0. The exact fields are in the [reference](reference/README.md).
+is in release 0.12.0. The exact fields are in the [reference](reference/README.md).
 
 Words used here. **The service**: EnigmaLS, the server side. **The host**: your app and its server.
 **Device**: one installation that holds keys (a browser profile, a phone app). **Sealed**: encrypted
@@ -35,7 +35,10 @@ on a device under a key the service never has.
 
 The MLS cipher suite is the mandatory one, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. The
 library is OpenMLS, inside a Rust core that is compiled to WebAssembly for browsers (it runs in a
-worker) and bound to Kotlin and Swift for the phone kits.
+worker) and bound to Kotlin and Swift for the phone kits. The service runs the same WebAssembly
+module of the core's signing and sealing formats (not its MLS part), in Node, where it checks a
+signed device list or a device's signature and where it opens the messages a member reported: one
+implementation of the formats everywhere.
 
 **The key directory** is the service's list of public keys: each person's account key and their
 signed list of devices, with a log in which every revision carries the hash of the one before. A
@@ -83,9 +86,13 @@ keeps history.
   stores ciphertext.
 - **Search** runs on the device, over what the device has opened.
 - **Notifications** are worded by your server (the `notify` callback) and never carry a message's
-  text.
-- **Reports**: a person who reports a message sends its content key from their own device. It is the
-  one way a message's words reach your server, and it opens only what the reporter chose.
+  text. When your server does not answer in time, the service sends its default: your tenant's name
+  and "New message".
+- **Reports**: a person who reports messages sends those messages' content keys from their own
+  device to the service. The service opens exactly those messages and keeps them as a record, which
+  your server collects (`reports/evidence`); a record that is not collected is gone after an hour.
+  It is the one way a message's words reach the service and your server, and it opens only what the
+  reporter chose.
 
 ## Calls and meetings
 
@@ -112,10 +119,16 @@ VP9.
 
 **Captions** are off at the start of every call. When a side turns them on, each side's lines go to
 the other side through the service; they are kept only if your `authorize` policy says so, and then
-by your server. A device without speech recognition of its own may, when your policy allows it, send
-its microphone's audio in short pieces to the service's speech-to-text, which keeps none of it. In
-an encrypted room the lines are sealed; while that room's transcript is on, a line's text also goes
-to the service for the transcript.
+by your server. A browser recognises its own speech with the browser's speech recognition, which in
+some browsers sends the microphone's audio to the browser vendor's servers (Chrome's normally to
+Google); the kit does not yet ask for recognition on the device alone. A device without speech
+recognition of its own may, when your policy allows it, send its microphone's audio in short pieces
+to the service's speech-to-text, which keeps none of it. In an encrypted room the lines are sealed;
+while that room's transcript is on, a line's text also goes to the service for the transcript.
+
+**A small meeting's chat**, in a meeting that has no group conversation of its own, is relayed by the
+service in readable form to the people in the call and kept nowhere. A group's call shows the group's
+conversation, which is sealed as any other.
 
 ## What the service sees
 
@@ -129,11 +142,46 @@ The service must route and count, so this stays visible to it:
 - **Calls**: when, how long, voice or video, relayed or direct, the network candidates in the
   signalling, a guest's typed name, a room's people, roles, raised hands and reactions.
 - **Network**: addresses in transit (the access log keeps them masked), push tokens.
-- **What your server told it**: opaque ids, display names, a picture's address, a language. Never an
-  e-mail address, a password or your session.
+- **What your server told it**: opaque ids, display names, a picture's address, a language, and the
+  id your call token gives a session (`sid`, a name of your choosing). Never an e-mail address, a
+  password or your session's credential.
+- **A person's pages**, for every tenant, whether or not your server answers the `presence`
+  callback: how many pages they have connected, whether each says it is on screen (the web kit of
+  0.12.0 says `visibility` on every page) and whether it is idle (when your page says so). Your
+  server can ask it: who has a page connected or on screen (`presence/shown`, `presence/online`,
+  `notices`' `shown`), and the service says it in messaging's `notify` request (`shown`) and a
+  ring's `onScreen`, also for a person who hides.
+- **Presence**, for a tenant whose server answers the `presence` callback (only these depend on
+  it): the person's status (`online`, `away`, `busy`, `in_call`, `offline`, worked out from their
+  pages, their call lock and their standing), the standing your server sets (`available`, `busy`
+  until an instant or with no end, `hidden`), and per viewer which of the ids their page asked
+  about your server lets them see (never why). A person a viewer may not see reads `offline` to
+  them, as one who hides does.
+- **Your server's notices**: each one's code, the people it went to, and its `data` (an object of at
+  most 2 KiB that the service passes on and does not read). Your server should keep it to ids, kinds
+  and counts and let your pages read the rest from your server: nothing but the 2 KiB cap enforces
+  that.
 
-And what it never has: a private key, a message's words, a file's content, a recording, or the
-media of a peer-to-peer call or of an encrypted room.
+What presence and notices keep:
+
+- each person's last status told, written only when it changes (no heartbeat, no list of
+  connections), and kept until it changes, until the person goes offline (it is then deleted), or
+  at most 24 hours after it was last written;
+- counters: a person's presence events (`presence:of`, `presence:idle`) against their budget, one
+  counter for the minute and one for the hour, keyed by the person's id and gone with their window;
+  your tenant's notices, counted for the minute's limit (`CALLS_NOTICES_PER_MINUTE`), in your usage
+  (`notices`, the people each call named, per day and for the month) and in the service's metrics
+  (`calls_host_notices_total`, and `calls_presence_changes_total` for the statuses told);
+- your server's answers on who may see whom, in the memory of the process while the viewer is
+  connected, and nowhere else;
+- no notice: it is delivered, not stored.
+
+And what it never has: a private key, a message's words or a file's content (but those a member
+reported), a recording, or the media of a peer-to-peer call or of an encrypted room.
+
+A deployment's public entrance sees what the service sees as it passes: where a provider's network
+stands in front of the service and ends TLS there (Cloudflare, for the hosted service), everything
+between a device and the service crosses it, sealed content as sealed as the service holds it.
 
 ## Tenants
 

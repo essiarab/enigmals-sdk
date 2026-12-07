@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.1",
+  "kind": "api",
+  "name": "presence/set",
+  "method": "POST",
+  "case": "presence-set",
+  "title": "Ana chose Busy until 16:30: her pages are told, her status worked out again",
+  "notes": "`until` (ms) only with `busy`. Every copy takes it at once; her pages get `presence:own`. `told`: her pages.",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01",
+    "mode": "busy",
+    "until": 1764466200000
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "told": 2
+  }
+}

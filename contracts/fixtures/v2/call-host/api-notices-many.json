@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.1",
+  "kind": "api",
+  "name": "notices",
+  "method": "POST",
+  "case": "notices-many",
+  "title": "The host's own word to the pages of a team: the order's board changed",
+  "notes": "`users` (2.1, at most 500, each once) in place of `user`, with `data` only. One question of who is there and one broadcast. `shown`: of them, those with a page on screen, so the host pushes to the others without asking again. `data` is the host's own, ids and kinds, which the service does not read.",
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "code": "board-changed",
+    "data": {
+      "order": "A-1042"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "sent": 3,
+    "shown": [
+      "emp_Ana-01"
+    ]
+  }
+}

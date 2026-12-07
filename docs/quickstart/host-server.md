@@ -22,6 +22,11 @@ service's settings; you agree on:
 | `_NOTICES` | the codes of your own word to your pages (`host-notice`, step 6), none by default; never the name of an event of the protocol | `transcript-available` |
 | `_APPS`, `_SIGNING_PREFIX` | your phone apps and their push credentials, later ([Android](android.md), [iPhone](iphone.md)) | |
 
+Where a deployment keeps its tenants in its registry (`CALLS_TENANTS_SOURCE=db`), these are the
+fields of your tenant instead, and your admins set its origins, its phone apps and their push
+credentials themselves in the tenants' console; the door's address and the signing prefix stay the
+operator's.
+
 Keep the secret where your other secrets are; your server reads it from its environment.
 
 ## 2. Install the host kit
@@ -59,12 +64,14 @@ A call token lives an hour at most: give a new one when your session refreshes (
 through its `auth.refresh`). `user` is the person's id as the service knows them: your own, opaque
 to the service (protocol 2): 1 to 64 of `A-Z a-z 0-9 _ -`, never starting with `guest_` (the
 service's call link guests). A UUID, a number or your database's id fit; an e-mail address does not
-(an id stands in every log line and key: never personal data).
+(an id stands in every log line and key: never personal data). `sid` names the session, so that
+`sessions/end` (step 6) can close its sockets: the service and the person's page read it, so give an
+id that is no credential (never the value of a session cookie or an access token).
 
 ## 4. Answer the callbacks
 
 The service asks your door `POST /internal/call-host/v2/<name>` (calls) and
-`POST /internal/msg-host/v2/<name>` (messaging), the host interfaces 2.0: JSON both ways, `v: 2` in
+`POST /internal/msg-host/v2/<name>` (messaging), the host interfaces 2.1: JSON both ways, `v: 2` in
 every message, with its host token. Serve these on your internal network only, check the token on
 each request, and answer within 2 seconds.
 
@@ -112,6 +119,18 @@ door.post('/call-host/v2/device', (req, res) => res.status(404).end());
 
 // A caption line in another language: none here, the original stands
 door.post('/call-host/v2/translate', (req, res) => res.json({ v: 2 }));
+
+// Presence (optional, 2.1): this viewer's own standing, and which of `ids` they may see. Leave it
+// out (a 404) and presence is off for your people. Those left out of `see` read offline to the
+// viewer, exactly as a person who hides does
+door.post('/call-host/v2/presence', async (req, res) => {
+  const { user, ids } = req.body;
+  const me = await people.find(user);
+  const mode = !me || me.hidesStatus ? 'hidden' : me.busyUntil > Date.now() ? 'busy' : 'available';
+  const see = [];
+  for (const id of ids) if (await mayCall(user, id)) see.push(id);
+  res.json({ v: 2, mode, until: mode === 'busy' ? me.busyUntil : null, see });
+});
 
 app.use('/internal', door);
 ```
@@ -162,6 +181,33 @@ await askCalls('POST', 'pairs/revoke', { v: 2, a, b });        // a block: a cal
 await askCalls('POST', 'notices', { v: 2, user, code: 'assistant', call: { with: other, on: true } });
 ```
 
+**Live notices and presence (2.1, from release 0.12.0).** Your backends need no socket server of
+their own: your live events go to people's pages as host notices, on the connection the web kit
+already holds, and the service works out their statuses once you answer the `presence` callback
+(step 4).
+
+```js
+// Your own word to many people's pages at once (up to 500): keep `data` to ids, kinds and counts
+// (at most 2 KiB, which the service does not read); the page reads the rest from your server.
+// `shown`: of them, those with a page on screen, so a push "when away" goes to the others
+const { sent, shown } = await askCalls('POST', 'notices', { v: 2, users: team, code: 'board-changed', data: { board: 'b-7' } });
+for (const id of team) if (!shown.includes(id)) await pushTo(id);
+
+await askCalls('POST', 'presence/set', { v: 2, user, mode: 'busy', until: Date.now() + 3600e3 });   // the person chose (available, busy until an instant or, with no until, until you set another mode, hidden)
+await askCalls('POST', 'presence/refresh', { v: 2, users: [a, b] });   // whom they may see changed (a match, a contact, a block)
+const { shown: onScreen, connected } = await askCalls('POST', 'presence/shown', { v: 2, users: [user] });   // before a push with no notice; who has a page at all
+const { users: online, pages, pagesOf } = await askCalls('GET', 'presence/online');   // your admin's counts
+```
+
+Every code you send must be in your tenant's list of notice codes, which your operator sets (the
+tenant's `_NOTICES` setting, or its record in the registry) and the console shows, read-only: at
+most 40 codes of `a-z 0-9 -`, none of them a protocol event's name (the service refuses to start on
+a `_NOTICES` that breaks this, and the registry refuses such a record). A code not listed is
+refused (400). Past `CALLS_NOTICES_PER_MINUTE` calls a minute (1,200 by default) the service answers
+`429 { error: 'too-many' }`: a live notice is best effort, so drop it, and let your pages read again
+when they reconnect. Your usage (`notices`) counts each person a call names, whether or not they
+have a page open.
+
 Messaging and the key directory have their own calls (a roster change, a system line, a report's
 evidence, a person's key reset): [messaging-host.md](../reference/messaging-host.md#the-host-api-your-server-asks-the-service)
 (with the host kit's `messaging/client`), [keys-host.md](../reference/keys-host.md).
@@ -181,4 +227,4 @@ its id, and ignore types you do not know:
 
 - [Your pages](web.md): the web kit, with the call token from step 3.
 - [Android](android.md) and [iPhone](iphone.md): calls that ring a phone like a phone call.
-- [The developer's guide](../guide.md): the local stack, to try all of it on one machine.
+- [The developer's guide](../guide.md): how the parts fit, with the sample app.

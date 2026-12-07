@@ -1,15 +1,15 @@
 # Reference
 
 Every contract between your app and EnigmaLS, with the version each is at: version 2 of the
-protocols and 2.0 of the host interfaces, which release 0.10.0 serves alone (version 1 ended with it:
-[versions.md](versions.md)). Start with the [developer's guide](../guide.md) if you have not built
+protocols and 2.1 of the host interfaces (from release 0.12.0; 2.0, served since release 0.10.0, is
+still served, as 2.1 only adds to it). Version 1 ended with release 0.10.0: [versions.md](versions.md). Start with the [developer's guide](../guide.md) if you have not built
 anything yet; come here for the exact fields.
 
 <!-- generated: versions -->
 | Contract | Version served | Code |
 | :--- | :--- | :--- |
-| [Calls host interface](call-host.md) | 2.0 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
-| [Messaging host interface](messaging-host.md) | 2.0 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
+| [Calls host interface](call-host.md) | 2.1 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
+| [Messaging host interface](messaging-host.md) | 2.1 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
 | [Key directory host interface](keys-host.md) | keys-2 (`v: 2`) | `@essiarab/enigmals-host/keys/contract` |
 | [Call protocol](call-protocol.md) | 2 | the web kit and the phone kits |
 | [Messaging protocol](messaging-protocol.md) | 2 | the web kit |
@@ -38,19 +38,17 @@ The words around each table are written by hand. The tables between the marks
   of the protocols (`service/*/src/socket/schemas.js`), with the values they share
   (`shared/values.js`: an id, a context, a locator);
 - the fixtures (`contracts/fixtures/v2/`, shipped in the host kit as
-  `@essiarab/enigmals-host/fixtures/v2/<folder>/<file>.json`): one JSON file per case, with a title,
+  `@essiarab/enigmals-host/fixtures/<folder>/<file>.json`): one JSON file per case, with a title,
   the request and the answer (or the event). The service's tests, the kits' tests and
   [the host check](host-check.md) all read the same files.
 
-Until release 0.10.0 is cut, the files of version 2 stand beside version 1's (`contract.js`,
-`schemas.js`, `contracts/fixtures/<folder>/`), which the service still runs while its phases move it;
-0.10.0 keeps version 2's alone.
+Version 1's contracts and fixtures left with release 0.10.0: these files are version 2's alone.
 
 `node contracts/make-reference.js` writes the tables again; the repository's tests fail when a
 contract changes and its document was not made again (`tests/unit/reference-docs.test.js`). So a
 table here is never older than the code it describes.
 
-In the tables, "Since" is the version with a fixture of that name (2.0 for all), "Required" says whether the
+In the tables, "Since" is the version with a fixture of that name (2.0, or 2.1 for what 2.1 added), "Required" says whether the
 field must be there, and "When" names the variant of a field that has several (an allowed callee
 and a refused one, for example).
 

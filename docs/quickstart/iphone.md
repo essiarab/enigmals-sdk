@@ -10,7 +10,7 @@ phone. It is a Swift package your app takes; your app keeps its own pages, words
 | `EnigmaLSCallScreen` | the default call screen | your app (optional; or your own `EnigmaLSScreens`) |
 | `EnigmaLSNotify` | the other person's photo and name on message and missed-call notifications | your notification service extension (optional) |
 | `EnigmaLSBroadcast` | the screen share's body (`BroadcastSampleHandler`) | your broadcast upload extension (optional) |
-| `EnigmaLSCore` | the pure parts every other product uses | through the others |
+| `EnigmaLSCore` | the call engine's pure logic, which the shell and the call screen use | through those two |
 
 The package needs Xcode 26 or later and iOS 15 or later.
 
@@ -36,8 +36,10 @@ Add the package from the public SDK repository at a release's tag, exactly:
 ```
 
 and the products each target needs (table above). The kit is open source under the Apache-2.0
-licence; no token is needed. Its Rust core (`E2eeCore`) is a binary target that Swift Package Manager
-downloads from that repository's release of the version and checks against its checksum.
+licence; no token is needed. None of these products needs the Rust core (`E2eeCore`, the encryption's
+formats): the package offers it only at a release that carries its binary, an xcframework attached
+to that repository's release, which Swift Package Manager downloads and checks against its checksum.
+Release 0.11.0 carries none.
 
 ## 3. Start the kit at launch
 

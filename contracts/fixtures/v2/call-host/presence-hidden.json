@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.1",
+  "kind": "callback",
+  "name": "presence",
+  "case": "hidden",
+  "title": "Cara chose to hide: she is offline to everyone, and sees nobody's status",
+  "notes": "A person who does not share their status (one who hides, or an account the host never shows) is answered `hidden`; `see` is then not read.",
+  "request": {
+    "v": 2,
+    "user": "1042",
+    "ids": [
+      "emp_Ana-01"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "mode": "hidden",
+    "until": null,
+    "see": []
+  }
+}

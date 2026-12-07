@@ -1,0 +1,24 @@
+{
+  "hostInterface": "2.1",
+  "kind": "api",
+  "name": "notices",
+  "method": "POST",
+  "case": "notices-too-many",
+  "title": "The tenant's host sent more notices this minute than the service takes: refused",
+  "notes": "Past CALLS_NOTICES_PER_MINUTE calls of `notices` in a minute (1,200 when unsaid) the call answers 429 with `error: too-many`. A host's live words are best effort: it drops this one, and its pages read again on their own.",
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "code": "board-changed",
+    "data": {
+      "order": "A-1042"
+    }
+  },
+  "status": 429,
+  "answer": {
+    "error": "too-many"
+  }
+}
