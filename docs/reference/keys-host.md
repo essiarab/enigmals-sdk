@@ -17,7 +17,10 @@ after your own checks, because who a person is belongs to your app:
 query string, the others as a JSON body. A refusal is an HTTP status with
 `{ "v": 2, "code": "<code>" }`. This is keys-2: every message says `v: 2`, and a person is named by
 your own id (1 to 64 of `A-Z a-z 0-9 _ -`). The code is `@essiarab/enigmals-host/keys/contract`
-(`checkApi(name, 'request', value)` checks a request before you send it).
+(`checkApi(name, 'request', value)` checks a request before you send it). Its client is
+`createApiClient({ url, token })` of `@essiarab/enigmals-host/keys/client` (from 0.16.0): a `GET` in
+the query, any other method a JSON body, the request checked against keys-2 before it goes, a
+refusal rejected with its `code` and `status`, a service not reached with `unavailable`.
 
 What a device says to the directory (its keys, its list, its vault, linking a new device) is in the
 [messaging protocol](messaging-protocol.md#the-key-directory).

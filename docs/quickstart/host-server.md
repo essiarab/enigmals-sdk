@@ -149,6 +149,30 @@ door.post('/call-host/v2/room', async (req, res) => {
 app.use('/internal', door);
 ```
 
+**Or let the host kit hold the door's plumbing** (from 0.16.0): `createDoor` of
+`@essiarab/enigmals-host/door` checks the host token for your tenant, refuses a callback you do not
+answer (404), holds the request and your answer to the contract, turns an answer of none into the
+404 the contract asks for (`device`, `members`, `presence`), logs an answer that failed or fell
+outside the contract, and gives each area's bodies. You write only the answers, behind any web
+framework:
+
+```js
+const { createDoor } = require('@essiarab/enigmals-host/door');
+
+const calls = createDoor({
+  area: 'calls',                      // or 'messaging' (converse, notify)
+  tenants, tenant: tenant.id,         // as above: your tenant's id and secrets
+  answers: { authorize, people, device: async ({ token }) => (await phones.find(token)) ?? null },
+  logger: console
+});
+
+app.post(`${calls.path}:name`, express.json({ limit: '256kb' }), async (req, res) => {
+  const { status, body } = await calls.answer(req.params.name, req.headers.authorization, req.body);
+  res.status(status).json(body);
+});
+// A body your parser refused (too large, not JSON): calls.unreadable(tooLarge) says what to answer
+```
+
 With messaging, add `converse` (who is in a conversation your app names by its own key; a direct
 conversation's `pair` is its two ids as a list, in the order of their bytes) and, if the service
 sends your notifications, `notify` (its `url` is your locator, or absent). The sample's are short:
@@ -173,26 +197,52 @@ that breaks the contract fails before it ships.
 When a person signs out, is suspended or deleted, or two people may no longer reach each other,
 tell the service with its host API, signed with an admin token:
 
+The host kit's client (`calls/client`, from 0.16.0) checks each request against the contract before
+it goes, puts it where the call takes it (a `GET`'s fields in the query, the person of
+`users/export` and `users/delete` in the path, any other call's request as JSON), waits 5 seconds,
+and tries once more after a connection error, never after a time-out (a call is applied on every
+copy of the service before it answers). A refusal rejects with its HTTP `status`, and `refusal`, the
+contract's word, when it gives one:
+
 ```js
+const { createApiClient } = require('@essiarab/enigmals-host/calls/client');
 const { signAdminToken } = require('@essiarab/enigmals-host/calls/tokens');
 
-async function askCalls(method, path, body) {
-  const response = await fetch(`${process.env.ENIGMALS_INTERNAL_URL}/internal/call/v2/${path}`, {
-    method,
-    headers: { authorization: `Bearer ${signAdminToken(tenant)}`, 'content-type': 'application/json' },
-    body: body && JSON.stringify(body),
-    signal: AbortSignal.timeout(5000)
-  });
-  if (!response.ok) throw new Error(`EnigmaLS ${path}: HTTP ${response.status}`);
-  return response.json();
-}
+const calls = createApiClient({ url: process.env.ENIGMALS_INTERNAL_URL, token: () => signAdminToken(tenant) });
 
-await askCalls('POST', 'sessions/end', { v: 2, user, sid });   // a sign-out: that session's sockets close
-await askCalls('POST', 'users/shut', { v: 2, user });          // a suspension: their call ends, their phones are forgotten
-await askCalls('POST', 'pairs/revoke', { v: 2, a, b });        // a block: a call between the two stops
+await calls.ask('sessions/end', { v: 2, user, sid });   // a sign-out: that session's sockets close
+await calls.ask('users/shut', { v: 2, user });          // a suspension: their call ends, their phones are forgotten
+await calls.ask('pairs/revoke', { v: 2, a, b });        // a block: a call between the two stops
 // A standing notice a call screen must show, while the two are in a call whose policy lists it;
 // without `call`, your own word to the person's pages (host-notice, for a code of your tenant's list)
-await askCalls('POST', 'notices', { v: 2, user, code: 'assistant', call: { with: other, on: true } });
+await calls.ask('notices', { v: 2, user, code: 'assistant', call: { with: other, on: true } });
+```
+
+What must reach the service even when it is away for a while (a deletion, a block), write to an
+outbox (`outbox`, from 0.16.0): the command is kept in your own database, through a port of four
+functions, and carried out by the processes that talk to the service, tried again with a back-off
+up to an hour. A refusal is dropped and told to you; a call the service does not know yet (a
+release behind, mid-deploy) waits up to two hours:
+
+```js
+const { createOutbox } = require('@essiarab/enigmals-host/outbox');
+
+const outbox = createOutbox({
+  store: {   // your database: here a collection of { _id, type, payload, nextAt, leaseUntil, attempts }
+    add: (key, command) => commands.updateOne({ _id: key }, { $setOnInsert: command }, { upsert: true }),
+    claim: async (at, leaseUntil) => {
+      const found = await commands.findOneAndUpdate({ nextAt: { $lte: at }, leaseUntil: { $lte: at } }, { $set: { leaseUntil } }, { sort: { nextAt: 1 }, returnDocument: 'after' });
+      return found && { ...found, id: found._id };
+    },
+    remove: (id) => commands.deleteOne({ _id: id }),
+    retry: (id, fields) => commands.updateOne({ _id: id }, { $set: fields })
+  },
+  handlers: { call: ({ name, request }) => calls.ask(name, request) },
+  onDrop: ({ type, name, code, reason }) => audit('enigmals.command_dropped', { type, name, code, reason }),
+  logger: console
+});
+outbox.start();   // in the processes that talk to the service: a drain every 5 seconds
+await outbox.send('call', { name: 'users/delete', request: { v: 2, user } }, `delete:${user}`);   // once by its key
 ```
 
 **Live notices and presence (2.1, from release 0.12.0).** Your backends need no socket server of
@@ -244,7 +294,9 @@ have a page open.
 
 Messaging and the key directory have their own calls (a roster change, a system line, a report's
 evidence, a person's key reset): [messaging-host.md](../reference/messaging-host.md#the-host-api-your-server-asks-the-service)
-(with the host kit's `messaging/client`), [keys-host.md](../reference/keys-host.md).
+(with the host kit's `messaging/client`), [keys-host.md](../reference/keys-host.md) (with its
+`keys/client`). Both reject a refusal with its `code`, and a service they could not reach with
+`unavailable`.
 
 ## 7. Read the events
 
@@ -252,10 +304,32 @@ The service tells you what happened (a missed call, a call ended, a new message'
 stream per tenant in its Redis; the operator gives your server a login. Handle each event once, by
 its id, and ignore types you do not know:
 
-- calls: `cs:ev:<tenant>`, each entry turned into its event by `fromEntry(id, fields, secrets)` of
-  `@essiarab/enigmals-host/calls/events` ([call-host.md](../reference/call-host.md#the-events-the-service-tells-your-server));
+- calls: `cs:ev:<tenant>`, read for you by `createReader` of `@essiarab/enigmals-host/calls/reader`
+  (from 0.16.0; each entry turned into its event by `fromEntry` of `calls/events`, and an entry
+  holding a ring's ticket removed once taken) ([call-host.md](../reference/call-host.md#the-events-the-service-tells-your-server));
 - messaging: `cs:msg:<tenant>`, read for you by `createReader` of
   `@essiarab/enigmals-host/messaging/reader` ([messaging-host.md](../reference/messaging-host.md#the-events-the-service-tells-your-server)).
+
+Both readers take the same options: a connected Redis client of their own (any client with the
+`xReadGroup`, `xAck`, `xAutoClaim` family, as node-redis names them; the kit has no Redis client of
+its own), your tenant, its secrets, your handler, the group and this process's consumer name:
+
+```js
+const { createReader } = require('@essiarab/enigmals-host/calls/reader');
+const { secretsOf } = require('@essiarab/enigmals-host/calls/tokens');
+
+const client = redis.duplicate();   // the reader's own connection: a blocked read holds it
+await client.connect();
+const reader = createReader({
+  client,
+  tenant: tenant.id, secrets: () => secretsOf(tenant),
+  take: (event) => handle(event),   // idempotent by event.id
+  group: 'acme-backends', consumer: `backend-${os.hostname()}-${process.pid}`, logger: console
+});
+await reader.start();
+setInterval(reader.tick, 60 * 1000);   // what a stopped process left pending, and its gone consumers
+// at shutdown: await reader.stop(() => client.destroy())
+```
 
 ## Next
 

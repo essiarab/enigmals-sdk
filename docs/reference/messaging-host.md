@@ -42,6 +42,11 @@ with a `rosterRev` higher than the last; an older statement is ignored.
   waits 2.5 seconds for it, then sends its defaults. Your words, in each reader's language; never
   the message's words, which you do not have.
 
+`createDoor({ area: 'messaging', tenants, tenant, answers, logger })` of
+`@essiarab/enigmals-host/door` (from 0.16.0) checks the host token, holds the request and your
+answer to the contract and answers the refusals (`refused` 401, `not_found` 404, `invalid` 400,
+`unavailable` 503 for an answer that failed); you give `converse` and `notify`.
+
 ## The host API: your server asks the service
 
 `<method> <the service>/internal/msg/v2/<name>`, with an admin token in `Authorization: Bearer`. A

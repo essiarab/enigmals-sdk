@@ -52,6 +52,10 @@ reach (the tenant's `_HOST` setting); never serve `/internal/` to the public int
   question answers `on: false`).
 - An answer outside the contract fails the call it was for, as a failure of your server.
 
+`createDoor({ area: 'calls', tenants, tenant, answers, logger })` of `@essiarab/enigmals-host/door`
+(from 0.16.0) does all of this but the answers: you give each callback's answer, it gives
+`answer(name, authorization, body)` (`{ status, body }`) for your route under this path.
+
 `authorize` is the one that matters most: it is asked once for every new call (and for each person
 added to a call that grows), and its answer is the service's whole knowledge of who may call whom.
 A refused person is `{ "id": "...", "allow": false }` and nothing more, whatever the reason.
@@ -66,7 +70,10 @@ kept (`policy.keepCaptions`: they come to you as `caption.line` events, their sp
 
 `<method> <the service>/internal/call/v2/<name>`, with an admin token in `Authorization: Bearer`.
 A `GET` carries its fields in the query string, a `POST` or `PUT` as a JSON body; `users/export` and
-`users/delete` carry the person's id in the path. Use it when something changes on your side that
+`users/delete` carry the person's id in the path. `createApiClient({ url, token })` of
+`@essiarab/enigmals-host/calls/client` (from 0.16.0) asks it so, checks the request first, tries
+once more after a connection error (never after a time-out), and rejects a refusal with its HTTP
+`status` and `refusal`, the `error` word below. Use it when something changes on your side that
 the service must act on: a session ended (`sessions/end`), an account suspended or deleted
 (`users/shut`, `users/delete`), two people who may no longer reach each other (`pairs/revoke`), a
 phone forgotten (`devices/forget`). Each answers once it is done on every copy of the service.
@@ -103,6 +110,11 @@ Turn each entry into its event with the host kit: `fromEntry(id, fields, secrets
 `null` for an entry that is not signed under one of `secrets` (your secret, and the one it replaces
 while a secret is being changed), is not inside the contract, or is of a type this version of the
 kit does not know. Acknowledge a `null` entry and drop it.
+
+`createReader` of `@essiarab/enigmals-host/calls/reader` (from 0.16.0) reads the stream so: the
+group, `XREADGROUP`, each entry by `fromEntry`, the acknowledgement, at most five tries of a failed
+handler, `tick()` for the claims and the gone consumers; and it removes a `ring.started` or
+`call.missed` entry once taken (its Decline ticket and the phones it rang are not kept for days).
 
 Every handler must be **idempotent by the event's id** (or the call's id): an event may come twice,
 never be lost.
