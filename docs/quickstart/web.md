@@ -164,6 +164,39 @@ to the screen), so that a window that opens during a call shows its standing not
 
 Every notice and end reason is a code; your page words it in its language.
 
+### Blur, voice isolation, devices and the rest
+
+`@essiarab/enigmals-web/calls/media` fills the engine's `blur` and `devices` ports and gives the
+media pieces a call screen needs (level meters, a frozen picture, picture-in-picture, the screen
+kept on, the camera flip, the ring); `calls/media/react` has hooks over them. Their heavy files
+(MediaPipe's segmenter, the RNNoise model) are not in the package: install
+`@mediapipe/tasks-vision` and `@sapphi-red/web-noise-suppressor` and serve them yourself (or name
+one folder that holds them all: `mediaFilesAt('/media/')`). With Vite:
+
+```js
+import { createBlur, createCallDevices, createNoiseSuppressor, createRinger, createSegmenterLoader } from '@essiarab/enigmals-web/calls/media';
+import loader from '@mediapipe/tasks-vision/vision_wasm_internal.js?url';
+import wasm from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url';
+import model from './selfie_segmenter.tflite?url';           // MediaPipe's selfie segmenter model
+import worklet from '@sapphi-red/web-noise-suppressor/rnnoiseWorklet.js?url';
+import noiseWasm from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url';
+import noiseSimdWasm from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url';
+
+const noise = createNoiseSuppressor({ files: { worklet, wasm: noiseWasm, simdWasm: noiseSimdWasm } });
+const devices = createCallDevices({ prefix: 'acme:call:', noise, onIsolationOff: () => say('isolationOff') });
+const callConfig = {
+  ...,
+  media: { ...devices.media, display: () => navigator.mediaDevices.getDisplayMedia({ video: true }), stream: (tracks) => new MediaStream(tracks) },
+  devices: devices.port,
+  blur: createBlur({ loadSegmenter: createSegmenterLoader({ vision: () => import('@mediapipe/tasks-vision'), loader, wasm, model }) })
+};
+const ringer = createRinger({ onPulse: (ms) => navigator.vibrate?.(ms) });
+ringer.installUnlock();                                   // the first tap unlocks the ring's sound
+```
+
+Your page's Content Security Policy needs `'wasm-unsafe-eval'` in `script-src` for the
+WebAssembly; files from another origin need it in `script-src` and `connect-src`, with CORS.
+
 ## 5. Call links, meetings, phones
 
 - **Call links** (`client.links`, `createLinkGuest`): a person makes a link that rings them for a
