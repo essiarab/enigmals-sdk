@@ -1,0 +1,42 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "export",
+  "title": "Ben's data: his conversations and entries as the service holds them (sealed: the readable copy is made on his device)",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "conversations": [
+      {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "kind": "direct",
+        "context": {
+          "order": "A-1042"
+        }
+      }
+    ],
+    "messages": [
+      {
+        "id": "665000000000000000000d92",
+        "conv": "665000000000000000000c90",
+        "seq": 2,
+        "rev": 2,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "device": "ben-phone-001",
+        "kind": "application",
+        "epoch": 1,
+        "body": "",
+        "sealed": "sealed-ben-hello",
+        "size": 16,
+        "at": 1764460801000
+      }
+    ]
+  }
+}

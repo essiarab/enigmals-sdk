@@ -1,0 +1,17 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "devices/forget",
+  "method": "POST",
+  "case": "devices-forget",
+  "title": "A phone unpaired or moved to another account: its row forgotten",
+  "request": {
+    "v": 2,
+    "token": "fcm-token-ben-fixture"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "forgotten": true
+  }
+}

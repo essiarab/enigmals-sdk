@@ -1,0 +1,55 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "converse",
+  "case": "order",
+  "title": "Ana opens her chat with Ben about an order they share: the pair, both may send and attach",
+  "notes": "Read from the key alone: the order, the two people of its chat, the blocks between the two, both accounts' standing.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "context": {
+      "order": "A-1042"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "kind": "direct",
+    "pair": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "emp_Ana-01"
+    ],
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      }
+    ],
+    "context": {
+      "order": "A-1042"
+    },
+    "policy": {
+      "maxMembers": 2,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460800000
+  }
+}

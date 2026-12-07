@@ -1,0 +1,357 @@
+{
+  "messaging": 2,
+  "name": "order-and-direct-apart",
+  "title": "Ana and Dan reach each other directly: Dan's order page shows the order's conversation only; their direct lines are a page of their own",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "danLaptop": {
+      "person": "dan",
+      "device": "dan-laptop-01"
+    }
+  },
+  "conversations": {
+    "orderDan": {
+      "key": "order:A-1044:a"
+    },
+    "dmDan": {
+      "key": "dm:emp_Ana-01:a"
+    }
+  },
+  "host": [
+    "converse-order-and-direct.json",
+    "converse-contact.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "danLaptop"
+  ],
+  "views": {
+    "danOrderChat": {
+      "window": "danLaptop",
+      "convs": [
+        "orderDan"
+      ],
+      "sendsTo": "orderDan"
+    },
+    "danDirectChat": {
+      "window": "danLaptop",
+      "convs": [
+        "dmDan"
+      ],
+      "sendsTo": "dmDan"
+    }
+  },
+  "steps": [
+    {
+      "at": "anaLaptop",
+      "send": "mls:publish",
+      "data": {
+        "device": "ana-laptop-01",
+        "packages": [
+          "kp-anaLaptop-1",
+          "kp-anaLaptop-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1044:a",
+        "context": {
+          "order": "A-1044"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:orderDan",
+          "key": "order:A-1044:a"
+        }
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:orderDan",
+        "users": [
+          "$ana"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ana",
+            "device": "ana-laptop-01",
+            "package": "kp-anaLaptop-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:orderDan",
+        "clientId": "order-group",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-order-group",
+        "commit": {
+          "adds": [
+            "$ana"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ana",
+                "device": "ana-laptop-01"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-order-group",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ana",
+              "device": "ana-laptop-01"
+            }
+          ],
+          "body": "welcome-order-group"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:order-group",
+          "conv": "$conv:orderDan",
+          "seq": 1,
+          "from": "$dan",
+          "device": "dan-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ana"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ana",
+                  "device": "ana-laptop-01"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "dm:emp_Ana-01:a"
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:dmDan",
+          "key": "dm:emp_Ana-01:a"
+        }
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:dmDan",
+        "users": [
+          "$ana"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ana",
+            "device": "ana-laptop-01",
+            "package": "kp-anaLaptop-2"
+          }
+        ]
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:dmDan",
+        "clientId": "dm-group",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-dm-group",
+        "commit": {
+          "adds": [
+            "$ana"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ana",
+                "device": "ana-laptop-01"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-dm-group",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ana",
+              "device": "ana-laptop-01"
+            }
+          ],
+          "body": "welcome-dm-group"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:dm-group",
+          "conv": "$conv:dmDan",
+          "seq": 1,
+          "from": "$dan",
+          "device": "dan-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ana"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ana",
+                  "device": "ana-laptop-01"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:dmDan",
+        "epoch": 1,
+        "body": "welcome-dm-group"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:dmDan",
+        "clientId": "direct-line",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-direct-line",
+        "sealed": "sealed-direct-line"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:direct-line",
+          "conv": "$conv:dmDan",
+          "seq": 2,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-direct-line",
+          "sealed": "sealed-direct-line",
+          "size": 18
+        }
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:orderDan",
+        "clientId": "about-order",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-about-order",
+        "sealed": "sealed-about-order"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:about-order",
+          "conv": "$conv:orderDan",
+          "seq": 2,
+          "from": "$dan",
+          "device": "dan-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-about-order",
+          "sealed": "sealed-about-order",
+          "size": 18
+        }
+      }
+    },
+    {
+      "at": "danLaptop",
+      "shows": "danOrderChat",
+      "data": [
+        {
+          "conv": "$conv:orderDan",
+          "id": "$msg:about-order"
+        }
+      ]
+    },
+    {
+      "at": "danLaptop",
+      "shows": "danDirectChat",
+      "data": [
+        {
+          "conv": "$conv:dmDan",
+          "id": "$msg:direct-line"
+        }
+      ]
+    }
+  ]
+}

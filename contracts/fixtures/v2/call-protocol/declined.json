@@ -1,0 +1,150 @@
+{
+  "protocol": 2,
+  "name": "declined",
+  "title": "A ring declined: the caller is told it was declined, nobody sends another hang-up",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller",
+    "callee"
+  ],
+  "needs": [],
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": null,
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "send": "call-early-answer",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-early-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "decline"
+    },
+    {
+      "at": "callee",
+      "send": "hang-up",
+      "data": {
+        "to": "$caller",
+        "decline": true
+      }
+    },
+    {
+      "at": "callee",
+      "never": "answer-call"
+    },
+    {
+      "at": "caller",
+      "get": "call-hung-up",
+      "data": {
+        "from": "$callee",
+        "declined": true
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "ended"
+    },
+    {
+      "at": "caller",
+      "endReason": "declined"
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    }
+  ]
+}

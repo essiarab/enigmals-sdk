@@ -1,0 +1,54 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "alongside",
+  "title": "Add someone: Ana, in a call with Ben, rings Cara; nobody in the call is kept apart from Cara",
+  "notes": "`alongside` names who is in the call already; `apart` lists those of `to` kept apart from the caller or from anyone alongside (none here); each person says whether the relay's limit spares them (`relayExempt`) and whether they may take part in small meetings.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "1042"
+    ],
+    "media": "video",
+    "alongside": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "relayExempt": true,
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/emp_Ana-01",
+        "peerPath": "app://people/1042",
+        "devices": []
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    },
+    "apart": []
+  }
+}

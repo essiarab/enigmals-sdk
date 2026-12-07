@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status",
+  "title": "The service's light: the service answers, its files' bucket too",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up"
+  }
+}

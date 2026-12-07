@@ -1,0 +1,24 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "join-refused",
+  "title": "Cara's account is suspended: she may join no room",
+  "request": {
+    "v": 2,
+    "action": "join",
+    "room": "room0000000000000000r1",
+    "kind": "hd",
+    "host": "emp_Ana-01",
+    "person": "1042",
+    "with": [
+      "emp_Ana-01"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": false,
+    "why": "not_allowed"
+  }
+}

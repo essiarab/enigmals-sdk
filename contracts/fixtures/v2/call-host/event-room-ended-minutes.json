@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.ended",
+  "case": "room-ended-minutes",
+  "title": "The meeting ended: three people for an hour, 180 person-minutes",
+  "event": {
+    "v": 2,
+    "id": "1764720000000-4",
+    "tenant": "acme",
+    "type": "room.ended",
+    "at": 1764720000000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "kind": "hd",
+      "reason": "ended",
+      "startedAt": 1764716400000,
+      "endedAt": 1764720000000,
+      "people": 3,
+      "relayed": 0,
+      "personMinutes": 180
+    }
+  }
+}

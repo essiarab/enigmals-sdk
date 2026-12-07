@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "ice",
+  "method": "POST",
+  "case": "ice",
+  "title": "The relay servers of a connection that is not a call (a host's own use of the media path): no Cloudflare",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "iceServers": [
+      {
+        "urls": [
+          "stun:stun.example.org:3478"
+        ]
+      }
+    ]
+  }
+}

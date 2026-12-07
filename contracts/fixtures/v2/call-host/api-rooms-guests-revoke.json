@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "rooms/guests/revoke",
+  "method": "POST",
+  "case": "rooms/guests/revoke",
+  "title": "Ana takes a guest's invitation back",
+  "request": {
+    "v": 2,
+    "room": "room0000000000000000r1",
+    "id": "guest_Gus_e05-"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "revoked": true
+  }
+}

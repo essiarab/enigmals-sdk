@@ -1,0 +1,90 @@
+{
+  "protocol": 2,
+  "name": "host-notice",
+  "title": "The host's own word to its own page: a host-notice to every page of the person, none to a phone's call socket",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callerLaptop": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callerShell": {
+      "person": "caller",
+      "peer": "callee",
+      "shell": true
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [
+    "caller",
+    "callerLaptop"
+  ],
+  "needs": [
+    "native-session"
+  ],
+  "host": [
+    "api-notices-host.json"
+  ],
+  "notes": "The kit hands a host-notice to its app (the web client's `hostNotice` event) and reads nothing in it.",
+  "steps": [
+    {
+      "at": "callerShell",
+      "connect": {
+        "nativeCall": "native-call-token-fixture"
+      }
+    },
+    {
+      "host": "notices",
+      "data": {
+        "user": "$caller",
+        "code": "transcript-available",
+        "data": {
+          "callId": "c-1",
+          "with": "$callee"
+        }
+      },
+      "answer": {
+        "sent": 2
+      }
+    },
+    {
+      "at": "caller",
+      "get": "host-notice",
+      "data": {
+        "code": "transcript-available",
+        "data": {
+          "callId": "c-1",
+          "with": "$callee"
+        }
+      }
+    },
+    {
+      "at": "callerLaptop",
+      "get": "host-notice",
+      "data": {
+        "code": "transcript-available",
+        "data": {
+          "callId": "c-1",
+          "with": "$callee"
+        }
+      }
+    },
+    {
+      "at": "callerShell",
+      "unseen": "host-notice"
+    }
+  ]
+}

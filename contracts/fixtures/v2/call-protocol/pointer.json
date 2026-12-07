@@ -1,0 +1,280 @@
+{
+  "protocol": 2,
+  "name": "pointer",
+  "title": "The pointer on a shared screen: the viewer asks over the data channel <tenant>-pointer (id 7), the sharer declines",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller",
+    "callee"
+  ],
+  "needs": [],
+  "notes": "\"pointer\" is no socket event: it is a JSON message on the data channel <tenant>-pointer (the host's tenant id, contracts/fixtures/tenant-names) that both sides open, negotiated with id 7, before their offer and answer (call-protocol.md, section 5). A shell asked to allow a pointer on its own shared screen declines, as here.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": null,
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "send": "call-early-answer",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-early-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "answer"
+    },
+    {
+      "at": "callee",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$caller",
+        "since": 1764518400000,
+        "sid": "$sid:callee"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$callee",
+        "since": 1764518400000,
+        "sid": "$sid:caller"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$callee",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$caller",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected"
+    },
+    {
+      "at": "callee",
+      "link": "connected"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "callee",
+      "phase": "inCall"
+    },
+    {
+      "at": "caller",
+      "send": "call-media",
+      "data": {
+        "to": "$callee",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "callee",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "callee",
+      "do": "startScreenShare"
+    },
+    {
+      "at": "callee",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "screen": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-media",
+      "data": {
+        "from": "$callee",
+        "mic": true,
+        "camera": true,
+        "screen": true
+      }
+    },
+    {
+      "at": "caller",
+      "do": "askPointer"
+    },
+    {
+      "at": "caller",
+      "send": "pointer",
+      "data": {
+        "t": "ask"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "pointer",
+      "data": {
+        "t": "ask"
+      }
+    },
+    {
+      "at": "callee",
+      "do": "answerPointer",
+      "allow": false
+    },
+    {
+      "at": "callee",
+      "send": "pointer",
+      "data": {
+        "t": "decline"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "pointer",
+      "data": {
+        "t": "decline"
+      }
+    },
+    {
+      "at": "caller",
+      "never": "pointer",
+      "data": {
+        "t": "move"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The call screen (calls/ui/CallActivity): edge to edge, over the lock screen, in the system's
+     light theme -->
+<resources>
+    <style name="Enigmals.Call" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/enigmals_callBackground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/enigmals_callAnswer</item>
+    </style>
+</resources>

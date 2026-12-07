@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "call.missed",
+  "case": "call-missed-context",
+  "title": "Ben missed the call: the host is told it with the call's context",
+  "event": {
+    "v": 2,
+    "id": "1764460900000-0",
+    "tenant": "acme",
+    "type": "call.missed",
+    "at": 1764460900000,
+    "data": {
+      "callId": "c-ctx-1",
+      "from": "emp_Ana-01",
+      "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "context": {
+        "order": "A-1042"
+      },
+      "rungEndpoints": []
+    }
+  }
+}

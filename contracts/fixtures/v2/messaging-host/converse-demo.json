@@ -1,0 +1,53 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "converse",
+  "case": "demo",
+  "title": "Gus, a demo account, opens his order's chat with Ana: he may send, never attach",
+  "request": {
+    "v": 2,
+    "from": "-gus_",
+    "key": "order:A-1042:-gus_",
+    "context": {
+      "order": "A-1042"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "order:A-1042:-gus_",
+    "kind": "direct",
+    "pair": [
+      "-gus_",
+      "emp_Ana-01"
+    ],
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "-gus_",
+        "state": "in",
+        "can": [
+          "send"
+        ],
+        "from": "start"
+      }
+    ],
+    "context": {
+      "order": "A-1042"
+    },
+    "policy": {
+      "maxMembers": 2,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460800000
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "typing",
+  "method": "POST",
+  "case": "typing",
+  "title": "The demo's side types",
+  "request": {
+    "v": 2,
+    "key": "order:A-1042:-gus_",
+    "user": "emp_Ana-01",
+    "on": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "context-corrected",
+  "title": "Ana's page calls Ben with a context the host corrects: the host keeps the order and drops what it does not let stand",
+  "notes": "What the host answers is what the service keeps, gives the ring, the missed call, the phone's session and every event of the call, unchanged and unread.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "media": "audio",
+    "context": {
+      "order": "A-1042",
+      "draft": "x-77"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": null,
+      "lang": "de",
+      "device": null
+    },
+    "to": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "name": "Ben Fixture",
+        "img": null,
+        "lang": "nl",
+        "allow": true,
+        "path": "orders/A-1042/chat",
+        "peerPath": "orders/A-1042/chat?with=ben",
+        "devices": [
+          {
+            "id": "phone-0042",
+            "platform": "ios",
+            "app": "com.example.acme",
+            "token": "fcm-token-ben-fixture",
+            "voipToken": "voip-token-ben-fixture",
+            "callKey": "call-key-ben-fixture",
+            "calls": 2,
+            "session": "session-ben-fixture",
+            "endpoint": null,
+            "native": true
+          }
+        ]
+      }
+    ],
+    "context": {
+      "order": "A-1042"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    }
+  }
+}

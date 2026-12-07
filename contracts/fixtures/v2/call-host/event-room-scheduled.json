@@ -1,0 +1,26 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.scheduled",
+  "case": "room-scheduled",
+  "title": "Ana made a meeting: the host mails Ben and writes the calendars",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-1",
+    "tenant": "acme",
+    "type": "room.scheduled",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "kind": "hd",
+      "title": "Weekly review",
+      "startsAt": 1764547200000,
+      "minutes": 60,
+      "sequence": 0,
+      "people": [
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+      ]
+    }
+  }
+}

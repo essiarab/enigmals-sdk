@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.joined",
+  "case": "room-joined",
+  "title": "A guest was let in",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-7",
+    "tenant": "acme",
+    "type": "room.joined",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "person": "guest_Gus_e05-",
+      "guest": true,
+      "at": 1764460800000
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "protocol": 2,
+  "name": "context-kept",
+  "title": "A call's context: asked with what the page has, corrected by the host, and the host's given unchanged to the ring, the missed call, the phone's session and the events",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "calleeShell": {
+      "person": "callee",
+      "peer": "caller",
+      "shell": true
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [
+    "caller",
+    "callee"
+  ],
+  "needs": [
+    "native-session"
+  ],
+  "host": [
+    "authorize-context-corrected.json"
+  ],
+  "notes": "An unanswered ring names no context of its own: the service holds the call's. A context is the host's: at most 8 names, each a string of at most 200 characters or null, at most 512 bytes; the service never reads or indexes it.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "audio"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "audio",
+        "context": {
+          "order": "A-1042",
+          "draft": "x-77"
+        },
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": {
+          "order": "A-1042"
+        },
+        "callId": "$callId",
+        "media": "audio",
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "told": "ring.started",
+      "data": {
+        "callId": "$callId",
+        "from": "$caller",
+        "to": "$callee",
+        "media": "audio",
+        "context": {
+          "order": "A-1042"
+        }
+      }
+    },
+    {
+      "at": "calleeShell",
+      "session": {
+        "v": 2,
+        "ticket": "$ticket"
+      },
+      "status": 200,
+      "answer": {
+        "v": 2,
+        "call": {
+          "callId": "$callId",
+          "peerId": "$caller",
+          "name": "Ana Fixture",
+          "media": "audio",
+          "context": {
+            "order": "A-1042"
+          },
+          "path": "orders/A-1042/chat",
+          "relayLimit": null
+        },
+        "ring": {
+          "from": "$caller",
+          "context": {
+            "order": "A-1042"
+          },
+          "callId": "$callId"
+        }
+      }
+    },
+    {
+      "wait": 60000
+    },
+    {
+      "at": "caller",
+      "send": "hang-up",
+      "data": {
+        "to": "$callee",
+        "unanswered": true
+      }
+    },
+    {
+      "at": "caller",
+      "endReason": "no-answer"
+    },
+    {
+      "told": "call.missed",
+      "data": {
+        "callId": "$callId",
+        "from": "$caller",
+        "to": "$callee",
+        "context": {
+          "order": "A-1042"
+        }
+      }
+    },
+    {
+      "told": "call.ended",
+      "data": {
+        "callId": "$callId",
+        "context": {
+          "order": "A-1042"
+        }
+      }
+    }
+  ]
+}

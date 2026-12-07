@@ -1,0 +1,369 @@
+{
+  "messaging": 2,
+  "name": "commit-race-stale-epoch",
+  "title": "Two devices commit at the same epoch: the first is taken, the second is refused with the epoch it missed, and its sender commits again on top",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "anaPhone": {
+      "person": "ana",
+      "device": "ana-phone-001"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    }
+  },
+  "conversations": {
+    "order": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "host": [
+    "converse-order.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "anaPhone",
+    "benPhone"
+  ],
+  "notes": "An application message is taken at the conversation's epoch or the one before it (in flight across a commit); anything older is stale.",
+  "steps": [
+    {
+      "at": "anaPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ana-phone-001",
+        "packages": [
+          "kp-anaPhone-1",
+          "kp-anaPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "direct",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:order",
+        "users": [
+          "$ana",
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ana",
+            "device": "ana-phone-001",
+            "package": "kp-anaPhone-1"
+          },
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ana",
+                "device": "ana-phone-001"
+              },
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ana",
+              "device": "ana-phone-001"
+            },
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:order",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ana",
+                  "device": "ana-phone-001"
+                },
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "anaPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "update-ben",
+        "kind": "commit",
+        "epoch": 1,
+        "body": "commit-update-ben",
+        "commit": {
+          "adds": [],
+          "removes": [],
+          "devices": {
+            "add": [],
+            "drop": []
+          }
+        },
+        "info": "info-update-ben"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:update-ben",
+          "conv": "$conv:order",
+          "seq": 2,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "kind": "commit",
+          "epoch": 1,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [],
+            "removes": [],
+            "devices": {
+              "add": [],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "anaPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "update-ana",
+        "kind": "commit",
+        "epoch": 1,
+        "body": "commit-update-ana",
+        "commit": {
+          "adds": [],
+          "removes": [],
+          "devices": {
+            "add": [],
+            "drop": []
+          }
+        }
+      },
+      "ack": {
+        "ok": false,
+        "code": "stale_epoch",
+        "epoch": 2
+      }
+    },
+    {
+      "at": "anaPhone",
+      "get": "msg:new",
+      "data": {
+        "conv": "$conv:order",
+        "message": {
+          "id": "$msg:update-ben",
+          "conv": "$conv:order",
+          "seq": 2,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "kind": "commit",
+          "epoch": 1,
+          "body": "commit-update-ben",
+          "sealed": "$absent",
+          "size": "*"
+        },
+        "clientId": "$absent"
+      }
+    },
+    {
+      "at": "anaPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "update-ana-again",
+        "kind": "commit",
+        "epoch": 2,
+        "body": "commit-update-ana-again",
+        "commit": {
+          "adds": [],
+          "removes": [],
+          "devices": {
+            "add": [],
+            "drop": []
+          }
+        },
+        "info": "info-update-ana-again"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:update-ana-again",
+          "conv": "$conv:order",
+          "seq": 3,
+          "from": "$ana",
+          "device": "ana-phone-001",
+          "kind": "commit",
+          "epoch": 2,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [],
+            "removes": [],
+            "devices": {
+              "add": [],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "late-epoch",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-late-epoch",
+        "sealed": "sealed-late-epoch"
+      },
+      "ack": {
+        "ok": false,
+        "code": "stale_epoch",
+        "epoch": 3
+      }
+    }
+  ]
+}

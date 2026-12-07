@@ -1,0 +1,46 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "teammate",
+  "title": "Ana calls Cara, a colleague of the same team: allowed, a direct conversation",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "1042"
+    ],
+    "media": "video"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "allow": true,
+        "path": "app://people/emp_Ana-01",
+        "peerPath": "app://people/1042",
+        "devices": []
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    }
+  }
+}

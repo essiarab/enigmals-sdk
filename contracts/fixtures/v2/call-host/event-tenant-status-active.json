@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "tenant.status",
+  "case": "tenant-status-active",
+  "title": "The tenant is active again: pages and phones come back at their next try",
+  "notes": "Optional to handle: a resume, with no words for the tenant (`reason` null).",
+  "event": {
+    "v": 2,
+    "id": "1765026000000-0",
+    "tenant": "acme",
+    "type": "tenant.status",
+    "at": 1765026000000,
+    "data": {
+      "tenant": "acme",
+      "status": "active",
+      "at": 1765026000000,
+      "reason": null
+    }
+  }
+}

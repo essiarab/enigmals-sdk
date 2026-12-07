@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "reports/evidence",
+  "method": "GET",
+  "case": "another-reporter",
+  "title": "Another person's report: nothing, as for none",
+  "request": {
+    "v": 2,
+    "ref": "r-80",
+    "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 404,
+  "answer": {
+    "v": 2,
+    "code": "not_found"
+  }
+}

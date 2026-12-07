@@ -1,0 +1,35 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "quiet-hours",
+  "title": "Ana wrote to Dan inside his quiet hours: held, Acme tells him in its summary when they end",
+  "request": {
+    "v": 2,
+    "conv": "C-91",
+    "key": "order:A-1044:a",
+    "kind": "direct",
+    "context": {
+      "order": "A-1044"
+    },
+    "from": "emp_Ana-01",
+    "to": [
+      "a"
+    ],
+    "message": {
+      "id": "665000000000000000000d95",
+      "seq": 1,
+      "at": 1764460860000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "a",
+        "allow": false
+      }
+    ]
+  }
+}

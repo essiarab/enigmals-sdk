@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.left",
+  "case": "room-left",
+  "title": "Ben was put out of the meeting: it leaves his connected calendar",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-8",
+    "tenant": "acme",
+    "type": "room.left",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "person": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "how": "removed",
+      "at": 1764460800000
+    }
+  }
+}

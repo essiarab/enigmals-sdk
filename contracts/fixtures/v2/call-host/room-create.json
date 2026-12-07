@@ -1,0 +1,49 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "create",
+  "title": "Ana, an admin, makes an HD meeting and invites Ben and Dan, who blocked her: Dan is left out",
+  "request": {
+    "v": 2,
+    "action": "create",
+    "room": null,
+    "kind": "hd",
+    "host": "emp_Ana-01",
+    "person": "emp_Ana-01",
+    "invite": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "a"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "person": {
+      "id": "emp_Ana-01",
+      "name": "Ana",
+      "img": "/pictures/ana.jpg",
+      "lang": "en",
+      "role": "host"
+    },
+    "invitable": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "apart": [
+      "a"
+    ],
+    "policy": {
+      "maxPeople": 50,
+      "maxSenders": 12,
+      "guests": true,
+      "chat": true,
+      "ai": {
+        "stt": true,
+        "transcript": true,
+        "recap": true
+      },
+      "recording": "device"
+    }
+  }
+}

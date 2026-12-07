@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "rooms/close",
+  "method": "POST",
+  "case": "rooms/close",
+  "title": "Ana's account goes: her live meeting ends for everyone and is closed",
+  "request": {
+    "v": 2,
+    "room": "room0000000000000000r1",
+    "reason": "account-deleted"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "closed": true
+  }
+}

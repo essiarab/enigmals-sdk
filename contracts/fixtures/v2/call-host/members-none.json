@@ -1,0 +1,17 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "members",
+  "case": "none",
+  "title": "Someone who is no member of the group: nobody to ring",
+  "request": {
+    "v": 2,
+    "user": "Eve_0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUV",
+    "groupId": "team-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "members": []
+  }
+}

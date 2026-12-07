@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "call.missed",
+  "case": "call-missed-told",
+  "title": "A missed call the service told Ben's phone itself: the host's push skips that phone",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-1",
+    "tenant": "acme",
+    "type": "call.missed",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-2",
+      "from": "emp_Ana-01",
+      "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "context": null,
+      "rungEndpoints": [
+        "https://push.example/ben-fixture-chrome"
+      ]
+    }
+  }
+}

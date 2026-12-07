@@ -1,0 +1,26 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "messages",
+  "method": "POST",
+  "case": "system",
+  "title": "A missed call, written once in the conversation as a system line (a type and its data, never words)",
+  "request": {
+    "v": 2,
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "clientId": "missed-call:call-fixture-2",
+    "system": {
+      "type": "missed-call",
+      "data": {
+        "callId": "call-fixture-2",
+        "from": "emp_Ana-01"
+      }
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "id": "665000000000000000000d91",
+    "seq": 3
+  }
+}

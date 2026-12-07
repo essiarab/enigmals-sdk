@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "meeting.ended",
+  "case": "meeting.ended",
+  "title": "A small meeting ended",
+  "event": {
+    "v": 2,
+    "id": "1764461100000-0",
+    "tenant": "acme",
+    "type": "meeting.ended",
+    "at": 1764460800000,
+    "data": {
+      "callId": "mtg_f50-2",
+      "people": [
+        "emp_Ana-01",
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+      ],
+      "context": null
+    }
+  }
+}

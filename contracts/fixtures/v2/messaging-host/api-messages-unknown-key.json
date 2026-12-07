@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "messages",
+  "method": "POST",
+  "case": "unknown-key",
+  "title": "A system line for a conversation the service does not hold: the host states it first",
+  "request": {
+    "v": 2,
+    "key": "dm:emp_Ana-01:a",
+    "clientId": "missed-call:call-fixture-3",
+    "system": {
+      "type": "missed-call",
+      "data": {
+        "callId": "call-fixture-3",
+        "from": "emp_Ana-01"
+      }
+    }
+  },
+  "status": 404,
+  "answer": {
+    "v": 2,
+    "code": "not_found"
+  }
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EnigmaLS's default call screens, merged into the app that takes them: none exported, opened only
+     by the kit's own intents (DefaultCallScreens) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- A plain ring's full-screen screen over the lock screen. Its label is a manifest's, which
+             cannot take the app's name: an app may override enigmals_callIncomingTitle -->
+        <activity
+            android:name="com.essiarab.enigmals.callscreen.IncomingCallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/enigmals_callIncomingTitle"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <activity
+            android:name="com.essiarab.enigmals.callscreen.CallSetupActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
+        <!-- The call screen, over the lock screen. On the system's back callbacks (Android 13+): Back
+             closes its More sheet first -->
+        <activity
+            android:name="com.essiarab.enigmals.callscreen.CallActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:enableOnBackInvokedCallback="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:supportsPictureInPicture="true"
+            android:taskAffinity=""
+            android:theme="@style/Enigmals.Call"
+            android:turnScreenOn="true" />
+    </application>
+</manifest>

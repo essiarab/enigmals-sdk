@@ -1,0 +1,53 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "group-blocked",
+  "title": "Dan, who joined the group, wrote in it: Ben, who blocked him, is never notified of him; Ana and Cara are",
+  "request": {
+    "v": 2,
+    "conv": "conv_92",
+    "key": "group:team-7",
+    "kind": "group",
+    "context": {
+      "team": "team-7"
+    },
+    "from": "a",
+    "to": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "message": {
+      "id": "665000000000000000000d97",
+      "seq": 5,
+      "at": 1764460860000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "emp_Ana-01",
+        "allow": true,
+        "title": "Dan Fixture",
+        "body": "Neue Nachricht",
+        "url": "teams/team-7",
+        "tag": "group-team-7"
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "allow": false
+      },
+      {
+        "id": "1042",
+        "allow": true,
+        "title": "Dan Fixture",
+        "body": "Nouveau message",
+        "url": "teams/team-7",
+        "tag": "group-team-7"
+      }
+    ]
+  }
+}

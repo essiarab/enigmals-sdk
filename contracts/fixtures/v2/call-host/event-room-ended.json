@@ -1,0 +1,24 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.ended",
+  "case": "room-ended",
+  "title": "The meeting ended",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-9",
+    "tenant": "acme",
+    "type": "room.ended",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "kind": "hd",
+      "reason": "ended",
+      "startedAt": 1764460800000,
+      "endedAt": 1764464400000,
+      "people": 3,
+      "relayed": 0
+    }
+  }
+}

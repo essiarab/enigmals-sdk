@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "ring.started",
+  "case": "ring.started",
+  "title": "A ring began: the host sends the ring's web push to away browsers, skipping the phones' own Chrome",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-0",
+    "tenant": "acme",
+    "type": "ring.started",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-1",
+      "from": "emp_Ana-01",
+      "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "media": "video",
+      "context": {
+        "order": "A-1042"
+      },
+      "until": 1764460860000,
+      "ticket": "ticket-fixture-1",
+      "onScreen": false,
+      "rungEndpoints": [
+        "https://push.example/ben-fixture-chrome"
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "ring.started",
+  "case": "ring-started-guest",
+  "title": "A guest rings a link's owner: the push says the name the guest typed",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-2",
+    "tenant": "acme",
+    "type": "ring.started",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-3",
+      "from": "guest_Gia-30",
+      "to": "emp_Ana-01",
+      "media": "video",
+      "context": null,
+      "link": true,
+      "until": 1764460860000,
+      "ticket": "ticket-fixture-3",
+      "onScreen": false,
+      "rungEndpoints": [],
+      "name": "Gus Guest"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-turn",
+  "title": "The service's light with its TURN part",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "standalone",
+    "turn": "up"
+  }
+}

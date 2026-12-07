@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "rooms/guests",
+  "method": "POST",
+  "case": "rooms/guests",
+  "title": "Ana invites a guest by address: the host mails the link with this token",
+  "request": {
+    "v": 2,
+    "room": "room0000000000000000r1",
+    "invitedBy": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "id": "guest_Gus_e05-",
+    "token": "guest-invitation-token-for-the-fixtures-only-aaaaaaaa",
+    "expiresAt": 1764471600000
+  }
+}

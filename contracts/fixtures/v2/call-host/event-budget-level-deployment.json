@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "budget.level",
+  "case": "budget-level-deployment",
+  "title": "80 % of the deployment's Cloudflare allowance: every tenant is told",
+  "event": {
+    "v": 2,
+    "id": "1764720000000-3",
+    "tenant": "acme",
+    "type": "budget.level",
+    "at": 1764720000000,
+    "data": {
+      "tenant": "acme",
+      "kind": "turn",
+      "level": "warn",
+      "scope": "deployment",
+      "month": "2026-12",
+      "used": 640000000000,
+      "limit": 800000000000
+    }
+  }
+}

@@ -1,0 +1,23 @@
+EnigmaLS SDK
+Copyright 2026 essiarab
+
+The EnigmaLS kits (the web kit, the host kit, the Android kit and the iPhone kit), their
+documentation and their examples are licensed under the Apache License, Version 2.0 (LICENSE).
+The EnigmaLS service itself is not part of this distribution.
+
+The kits include third-party software, each part under its own licence:
+
+- The EnigmaLS core's Rust crates, built into the web kit's WebAssembly (web/keys/wasm), the
+  Android kit's native library (enigmals-core) and the iPhone kit's xcframework (E2eeCoreFFI).
+  THIRD_PARTY_LICENSES lists every crate with its version and licence, and THIRD_PARTY_NOTICES
+  holds each crate's licence text and copyright notices (also in the enigmals-core artifact, at
+  META-INF/enigmals-core/THIRD_PARTY_NOTICES). The crates under the Mozilla Public License 2.0
+  (uniffi, hpke-rs) are used unmodified; their source code is available from crates.io at the
+  versions listed.
+- The Android kit's selfie segmentation model (res/raw/enigmals_selfie_segmenter.tflite):
+  MediaPipe's Selfie Segmenter (square, 256 x 256), selfie_segmenter.tflite byte for byte
+  (SHA-256 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b), Copyright Google LLC,
+  under the Apache License, Version 2.0, as its model card states.
+
+The host kit's npm dependencies (jsonwebtoken, zod and theirs) are installed by npm beside it, not
+bundled; THIRD_PARTY_LICENSES lists them too.

@@ -1,0 +1,113 @@
+{
+  "protocol": 2,
+  "name": "guest-call",
+  "title": "A \"Call me\" link's guest rings its host: the host's side answers the guest id as a person's",
+  "people": {
+    "guest": {
+      "id": "guest_k-9_Z",
+      "name": "Gia Guest"
+    },
+    "host": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    }
+  },
+  "windows": {
+    "host": {
+      "person": "host",
+      "peer": "guest"
+    },
+    "guest": {
+      "person": "guest",
+      "peer": "host",
+      "namespace": "/call-guest"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "host"
+  ],
+  "needs": [],
+  "notes": "The guest's own side runs in its own namespace (docs/design/call-links.md) and is no shell's; a shell plays the host.",
+  "steps": [
+    {
+      "at": "host",
+      "get": "incoming-call",
+      "data": {
+        "from": "$guest",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "guest": {
+          "name": "Gia Guest"
+        },
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "host",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "host",
+      "send": "call-early-answer",
+      "data": {
+        "to": "$guest",
+        "answer": {
+          "type": "answer"
+        }
+      }
+    },
+    {
+      "at": "host",
+      "do": "answer"
+    },
+    {
+      "at": "host",
+      "send": "answer-call",
+      "data": {
+        "to": "$guest",
+        "answer": {
+          "type": "answer"
+        }
+      }
+    },
+    {
+      "at": "host",
+      "link": "connected"
+    },
+    {
+      "at": "host",
+      "phase": "inCall"
+    },
+    {
+      "at": "host",
+      "send": "call-media",
+      "data": {
+        "to": "$guest",
+        "mic": true,
+        "camera": true
+      }
+    },
+    {
+      "at": "host",
+      "get": "call-hung-up",
+      "data": {
+        "from": "$guest"
+      }
+    },
+    {
+      "at": "host",
+      "phase": "ended"
+    },
+    {
+      "at": "host",
+      "never": "hang-up"
+    }
+  ]
+}

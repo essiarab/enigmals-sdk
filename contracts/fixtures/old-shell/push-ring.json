@@ -1,0 +1,58 @@
+{
+  "oldShell": 1,
+  "name": "push-ring",
+  "title": "A ring's pushes: the Android data message (a full-screen ring with Answer and Decline) and the iPhone's VoIP push (CallKit's ring)",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)",
+    "iPhone 1.2.0"
+  ],
+  "clock": 1764460800000,
+  "fcm": [
+    {
+      "message": {
+        "token": "fcm-token-ben-android",
+        "data": {
+          "kind": "call",
+          "callId": "c-old-1",
+          "name": "Ana Fixture",
+          "media": "video",
+          "url": "/chat/665000000000000000000f10",
+          "decline": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk",
+          "until": "1764460860000"
+        },
+        "android": {
+          "priority": "HIGH",
+          "ttl": "60s"
+        }
+      }
+    },
+    {
+      "message": {
+        "token": "fcm-token-ben-android-old",
+        "data": {
+          "kind": "call",
+          "callId": "c-old-1",
+          "name": "Ana Fixture",
+          "media": "video",
+          "url": "/chat/665000000000000000000f10",
+          "decline": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk",
+          "until": "1764460860000"
+        },
+        "android": {
+          "priority": "HIGH",
+          "ttl": "60s"
+        }
+      }
+    }
+  ],
+  "voip": {
+    "token": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "headers": {
+      "apns-push-type": "voip",
+      "apns-priority": "10",
+      "apns-expiration": "1764460860"
+    },
+    "body": "{\"callId\":\"c-old-1\",\"name\":\"Ana Fixture\",\"media\":\"video\",\"ticket\":\"eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk\"}"
+  },
+  "notes": "Every value of an FCM data message is a string. `url` is the ring's locator, which an old build opens as a path of its host's site: a host that still has old builds gives its rings one. The VoIP push carries no address: its build asks the ring's status by `ticket` (ring-status). Sent by the service to every phone its host lists, whether or not it takes calls natively (while a page of the person is on screen, to those that do only)."
+}

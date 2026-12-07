@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The call screens' colours in the light system theme, the defaults an app may override by name -->
+<resources>
+    <!-- The call screens. Answer and Decline carry white text at 5.1:1 and 5.6:1 (WCAG AA 4.5:1) -->
+    <color name="enigmals_callAnswer">#157f3b</color>
+    <color name="enigmals_callDecline">#c62828</color>
+    <color name="enigmals_callBackground">#fbfaf8</color>
+    <color name="enigmals_callText">#16161d</color>
+    <color name="enigmals_callTextSecondary">#55556a</color>
+    <color name="enigmals_callControl">#e9e7e2</color>
+    <color name="enigmals_callControlIcon">#16161d</color>
+    <color name="enigmals_callControlActive">#16161d</color>
+    <color name="enigmals_callControlActiveIcon">#fbfaf8</color>
+    <color name="enigmals_callNotice">#fff4d6</color>
+    <color name="enigmals_callNoticeText">#3d2e00</color>
+    <!-- Over a picture, in both themes: white on a dark veil -->
+    <color name="enigmals_callVeil">#a6000000</color>
+    <!-- Under the More sheet: the call stays seen, dimmed -->
+    <color name="enigmals_callScrim">#66000000</color>
+    <color name="enigmals_callOnVideo">#ffffff</color>
+    <color name="enigmals_callPointer">#ff5a36</color>
+    <!-- A switch that is on, over a picture -->
+    <color name="enigmals_callVideoActive">#ffffff</color>
+    <color name="enigmals_callVideoActiveIcon">#16161d</color>
+</resources>

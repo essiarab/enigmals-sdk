@@ -1,0 +1,39 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "alerts/devices",
+  "method": "PUT",
+  "case": "alerts-devices",
+  "title": "Acme hands the service the browsers and phones its people registered before the service sent message notifications",
+  "notes": "A migration (Acme's migration 530): kept as if each had registered itself with msg:push. A browser by its Web Push subscription (made with the tenant's VAPID key, which the service holds since the same day), a phone by its app's FCM token.",
+  "request": {
+    "v": 2,
+    "devices": [
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "web": {
+          "endpoint": "https://fcm.googleapis.com/fcm/send/ben-chrome-fixture",
+          "keys": {
+            "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+            "auth": "tBHItJI5svbpez7KI4CCXg"
+          }
+        },
+        "lang": "nl",
+        "sid": "ben-session-fixture"
+      },
+      {
+        "user": "emp_Ana-01",
+        "phone": {
+          "token": "ana-iphone-fcm-token-fixture:APA91bFixture",
+          "platform": "ios"
+        },
+        "lang": "de"
+      }
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "kept": 2
+  }
+}

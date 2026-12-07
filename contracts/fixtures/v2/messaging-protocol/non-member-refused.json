@@ -1,0 +1,105 @@
+{
+  "messaging": 2,
+  "name": "non-member-refused",
+  "title": "Dan opens and writes to Ana and Ben's conversation: refused each time, nothing more said, the host counts it",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "danLaptop": {
+      "person": "dan",
+      "device": "dan-laptop-01"
+    }
+  },
+  "conversations": {
+    "order": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "host": [
+    "converse-order.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "danLaptop"
+  ],
+  "steps": [
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        }
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "asked": "converse",
+      "count": 1
+    },
+    {
+      "at": "danLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "intrude",
+        "kind": "application",
+        "epoch": 0,
+        "body": "kf-intrude",
+        "sealed": "sealed-intrude"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "told": "conversation.refused",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "from": "$dan"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "never": "conv:changed"
+    }
+  ]
+}

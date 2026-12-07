@@ -1,0 +1,310 @@
+{
+  "protocol": 2,
+  "name": "call-notice",
+  "title": "A standing notice of the host's: on, told again to a window that connects during the call, off, gone with the call; a code the call's policy does not list reaches nobody",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "calleeSecond": {
+      "person": "callee",
+      "peer": "caller",
+      "connects": "later"
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [
+    "caller",
+    "callee",
+    "calleeSecond"
+  ],
+  "needs": [],
+  "host": [
+    "authorize-notices.json",
+    "api-notices-call-text.json",
+    "api-notices-call-off.json",
+    "api-notices-unlisted.json"
+  ],
+  "notes": "The service keeps a call's standing notices (at most four) with its lock and tells them again in call-state, so a screen shows them across a reload; the call's end ends them. The screen words `assistant` itself; any other code shows its host's text, as text.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": {
+          "order": "A-1043"
+        },
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": {
+          "order": "A-1043"
+        },
+        "callId": "$callId",
+        "media": "video",
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "answer"
+    },
+    {
+      "at": "callee",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer"
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected"
+    },
+    {
+      "at": "callee",
+      "link": "connected"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "callee",
+      "phase": "inCall"
+    },
+    {
+      "host": "notices",
+      "data": {
+        "user": "$callee",
+        "code": "assistant",
+        "call": {
+          "with": "$caller",
+          "on": true
+        }
+      },
+      "answer": {
+        "sent": 1
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-notice",
+      "data": {
+        "from": "$caller",
+        "code": "assistant",
+        "on": true
+      }
+    },
+    {
+      "at": "callee",
+      "notice": "standing:assistant"
+    },
+    {
+      "host": "notices",
+      "data": {
+        "user": "$callee",
+        "code": "supervisor",
+        "call": {
+          "with": "$caller",
+          "on": true,
+          "text": "Een supervisor kan dit gesprek beluisteren."
+        }
+      },
+      "answer": {
+        "sent": 1
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-notice",
+      "data": {
+        "from": "$caller",
+        "code": "supervisor",
+        "on": true,
+        "text": "Een supervisor kan dit gesprek beluisteren."
+      }
+    },
+    {
+      "host": "notices",
+      "data": {
+        "user": "$callee",
+        "code": "recording",
+        "call": {
+          "with": "$caller",
+          "on": true,
+          "text": "Dit gesprek wordt opgenomen."
+        }
+      },
+      "answer": {
+        "sent": 0
+      }
+    },
+    {
+      "at": "callee",
+      "unseen": "call-notice",
+      "data": {
+        "code": "recording"
+      }
+    },
+    {
+      "at": "calleeSecond",
+      "connect": {
+        "v": 2
+      }
+    },
+    {
+      "at": "calleeSecond",
+      "send": "call-state",
+      "ack": {
+        "callId": "$callId",
+        "peerId": "$caller",
+        "sid": "$sid:callee",
+        "notices": [
+          {
+            "from": "$caller",
+            "code": "assistant"
+          },
+          {
+            "from": "$caller",
+            "code": "supervisor",
+            "text": "Een supervisor kan dit gesprek beluisteren."
+          }
+        ]
+      }
+    },
+    {
+      "host": "notices",
+      "data": {
+        "user": "$callee",
+        "code": "assistant",
+        "call": {
+          "with": "$caller",
+          "on": false
+        }
+      },
+      "answer": {
+        "sent": 2
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-notice",
+      "data": {
+        "from": "$caller",
+        "code": "assistant",
+        "on": false
+      }
+    },
+    {
+      "at": "calleeSecond",
+      "get": "call-notice",
+      "data": {
+        "from": "$caller",
+        "code": "assistant",
+        "on": false
+      }
+    },
+    {
+      "at": "caller",
+      "do": "hangUp"
+    },
+    {
+      "at": "caller",
+      "send": "hang-up",
+      "data": {
+        "to": "$callee"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-hung-up",
+      "data": {
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "ended"
+    },
+    {
+      "host": "notices",
+      "data": {
+        "user": "$callee",
+        "code": "supervisor",
+        "call": {
+          "with": "$caller",
+          "on": true,
+          "text": "Een supervisor kan dit gesprek beluisteren."
+        }
+      },
+      "answer": {
+        "sent": 0
+      }
+    },
+    {
+      "at": "calleeSecond",
+      "send": "call-state",
+      "ack": null
+    }
+  ]
+}

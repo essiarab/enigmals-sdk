@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "budget.level",
+  "case": "budget-level-share",
+  "title": "The tenant's own TURN share is spent: its calls use the fallback relays until the 1st",
+  "event": {
+    "v": 2,
+    "id": "1764720000000-2",
+    "tenant": "acme",
+    "type": "budget.level",
+    "at": 1764720000000,
+    "data": {
+      "tenant": "acme",
+      "kind": "turn",
+      "level": "stopped",
+      "scope": "tenant",
+      "month": "2026-12",
+      "used": 50000000000,
+      "limit": 50000000000
+    }
+  }
+}

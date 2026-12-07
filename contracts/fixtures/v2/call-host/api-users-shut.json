@@ -1,0 +1,17 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "users/shut",
+  "method": "POST",
+  "case": "users-shut",
+  "title": "A suspension, a ban or a deletion: the person's connections closed, their call ended, their phones forgotten",
+  "request": {
+    "v": 2,
+    "user": "a"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "closed": 1
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "caller-ref",
+  "title": "A ring: Ana rings Cara, whose phone may name Ana in the missed call's notification",
+  "notes": "`callerRef` is how this callee's phone may name the caller should the ring be missed, an opaque reference its app resolves through the host's lookup (docs/design/phone-notification-avatars.md 4): the service keeps it with the ring and puts it in the missed call's push to the iPhones it rang, never a name or a picture. Absent, always for a guest: no person shown.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "1042"
+    ],
+    "media": "audio",
+    "ring": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "relayExempt": true,
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/emp_Ana-01",
+        "peerPath": "app://people/1042",
+        "devices": [
+          {
+            "id": "0044",
+            "platform": "ios",
+            "app": "com.example.acme",
+            "token": "fcm-token-cara-fixture",
+            "voipToken": "voip-token-cara-fixture",
+            "callKey": "call-key-cara-fixture",
+            "calls": 2,
+            "session": "session-cara-fixture",
+            "endpoint": null,
+            "native": true
+          }
+        ],
+        "onScreen": false,
+        "callerRef": "emp_Ana-01"
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    },
+    "apart": []
+  }
+}

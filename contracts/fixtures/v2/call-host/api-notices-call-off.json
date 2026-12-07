@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "notices",
+  "method": "POST",
+  "case": "notices-call-off",
+  "title": "The host turns the assistant's notice off",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "code": "assistant",
+    "call": {
+      "with": "emp_Ana-01",
+      "on": false
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "sent": 1
+  }
+}

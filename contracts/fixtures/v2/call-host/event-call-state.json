@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "call.state",
+  "case": "call.state",
+  "title": "\"In a call\" in a person's status: on every change and once a minute while a call runs (the host's flag lapses after 150 s)",
+  "event": {
+    "v": 2,
+    "id": "1764460805000-3",
+    "tenant": "acme",
+    "type": "call.state",
+    "at": 1764460800000,
+    "data": {
+      "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "inCall": true
+    }
+  }
+}

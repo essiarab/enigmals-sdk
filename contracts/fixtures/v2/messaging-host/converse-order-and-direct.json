@@ -1,0 +1,54 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "converse",
+  "case": "order-and-direct",
+  "title": "Dan opens his order's chat with Ana, whom he may also reach directly",
+  "request": {
+    "v": 2,
+    "from": "a",
+    "key": "order:A-1044:a",
+    "context": {
+      "order": "A-1044"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "order:A-1044:a",
+    "kind": "direct",
+    "pair": [
+      "a",
+      "emp_Ana-01"
+    ],
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "a",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      }
+    ],
+    "context": {
+      "order": "A-1044"
+    },
+    "policy": {
+      "maxMembers": 2,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460800000
+  }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enigmals_callChannelName">Saapuvat puhelut</string>
+    <string name="enigmals_callChannelDescription">%1$s:n puhelut soivat kuin puhelinsoitto.</string>
+    <string name="enigmals_callIncomingVideo">Saapuva videopuhelu</string>
+    <string name="enigmals_callIncomingAudio">Saapuva puhelu</string>
+    <string name="enigmals_callGuestVideo">Saapuva videopuhelu puhelulinkkisi kautta</string>
+    <string name="enigmals_callGuestAudio">Saapuva puhelu puhelulinkkisi kautta</string>
+    <string name="enigmals_callBlurWhole">Taustan sumennus ei ole käytettävissä tällä laitteella, joten koko kuva sumennetaan.</string>
+    <string name="enigmals_callOutgoing">Soitetaan…</string>
+    <string name="enigmals_missedChannelName">Vastaamattomat puhelut</string>
+    <string name="enigmals_missedChannelDescription">Vastaamattomat puhelut ja Soita takaisin -painike.</string>
+    <string name="enigmals_missedCall">Vastaamaton puhelu</string>
+    <string name="enigmals_missedVideoCall">Vastaamaton videopuhelu</string>
+    <string name="enigmals_callBack">Soita takaisin</string>
+    <string name="enigmals_callMessage">Viesti</string>
+    <string name="enigmals_ongoingChannelName">Käynnissä olevat puhelut</string>
+    <string name="enigmals_ongoingCall">Käynnissä oleva puhelu</string>
+    <string name="enigmals_ongoingVideoCall">Käynnissä oleva videopuhelu</string>
+    <string name="enigmals_meetingGrewTitle">%1$s lisäsi puheluun uuden henkilön</string>
+    <string name="enigmals_meetingGrewText">Puhelu jatkuu ryhmäpuheluna. Avaa %1$s liittyäksesi kaikkien seuraan.</string>
+    <string name="enigmals_callStartFailed">Puhelu ei käynnistynyt sovelluksessa. Soita keskustelusta.</string>
+</resources>

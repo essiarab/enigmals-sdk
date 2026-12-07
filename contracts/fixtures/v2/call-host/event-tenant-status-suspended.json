@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "tenant.status",
+  "case": "tenant-status-suspended",
+  "title": "The tenant is suspended: the last event its host is told until it is active again",
+  "notes": "Optional to handle: `reason` is the operator's words for the tenant (or null). From `at`, every door refuses the tenant, its calls and rooms in progress end, and nothing more is told or asked of its host.",
+  "event": {
+    "v": 2,
+    "id": "1765022400000-0",
+    "tenant": "acme",
+    "type": "tenant.status",
+    "at": 1765022400000,
+    "data": {
+      "tenant": "acme",
+      "status": "suspended",
+      "at": 1765022400000,
+      "reason": "Suspended while a leaked secret is replaced"
+    }
+  }
+}

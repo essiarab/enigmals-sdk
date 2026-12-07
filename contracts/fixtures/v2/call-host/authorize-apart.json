@@ -1,0 +1,56 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "apart",
+  "title": "Add someone: Ana may reach Dan, but Dan blocked Ben, who is in the call: Dan is kept apart and is not brought in",
+  "notes": "`allow` is whether the caller may reach the person; `apart` says the person is kept apart (a block or a hide, either way) from the caller or from someone alongside, whatever the reason, and nothing more.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "a"
+    ],
+    "media": "video",
+    "alongside": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "relayExempt": true,
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "a",
+        "name": "Dan Fixture",
+        "img": null,
+        "lang": "nl",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/emp_Ana-01",
+        "peerPath": "app://people/a",
+        "devices": []
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    },
+    "apart": [
+      "a"
+    ]
+  }
+}

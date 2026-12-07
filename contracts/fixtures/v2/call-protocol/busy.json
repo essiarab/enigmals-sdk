@@ -1,0 +1,81 @@
+{
+  "protocol": 2,
+  "name": "busy",
+  "title": "The person rung is in another call: the caller is told so; they get a missed call",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller",
+    "callee"
+  ],
+  "needs": [],
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-busy",
+      "data": {
+        "from": "$callee"
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "ended"
+    },
+    {
+      "at": "caller",
+      "endReason": "busy"
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    },
+    {
+      "at": "callee",
+      "get": "call-missed",
+      "data": {
+        "from": "$caller",
+        "context": null,
+        "name": "Ana Fixture"
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "idle"
+    }
+  ]
+}

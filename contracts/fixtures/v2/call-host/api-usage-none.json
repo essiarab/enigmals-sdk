@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "usage",
+  "method": "GET",
+  "case": "usage-none",
+  "title": "A tenant with nothing counted yet this month and no limits",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "month": "2026-12",
+    "counts": {},
+    "days": [],
+    "limits": {},
+    "warnAt": 0.8
+  }
+}

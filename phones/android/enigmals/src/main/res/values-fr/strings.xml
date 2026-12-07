@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enigmals_callChannelName">Appels entrants</string>
+    <string name="enigmals_callChannelDescription">Les appels sur %1$s sonnent comme un appel téléphonique.</string>
+    <string name="enigmals_callIncomingVideo">Appel vidéo entrant</string>
+    <string name="enigmals_callIncomingAudio">Appel entrant</string>
+    <string name="enigmals_callGuestVideo">Appel vidéo entrant via votre lien d’appel</string>
+    <string name="enigmals_callGuestAudio">Appel entrant via votre lien d’appel</string>
+    <string name="enigmals_callBlurWhole">Le flou d’arrière-plan n’est pas disponible sur cet appareil : toute votre image est donc floutée.</string>
+    <string name="enigmals_callOutgoing">Appel en cours…</string>
+    <string name="enigmals_missedChannelName">Appels manqués</string>
+    <string name="enigmals_missedChannelDescription">Les appels auxquels vous n’avez pas répondu, avec « Rappeler ».</string>
+    <string name="enigmals_missedCall">Appel manqué</string>
+    <string name="enigmals_missedVideoCall">Appel vidéo manqué</string>
+    <string name="enigmals_callBack">Rappeler</string>
+    <string name="enigmals_callMessage">Message</string>
+    <string name="enigmals_ongoingChannelName">Appels en cours</string>
+    <string name="enigmals_ongoingCall">Appel en cours</string>
+    <string name="enigmals_ongoingVideoCall">Appel vidéo en cours</string>
+    <string name="enigmals_meetingGrewTitle">%1$s a ajouté quelqu’un</string>
+    <string name="enigmals_meetingGrewText">L’appel continue en appel de groupe. Ouvrez %1$s pour rejoindre tout le monde.</string>
+    <string name="enigmals_callStartFailed">L’appel n’a pas pu démarrer dans l’application. Veuillez appeler depuis la conversation.</string>
+</resources>

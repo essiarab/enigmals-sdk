@@ -1,0 +1,283 @@
+{
+  "protocol": 2,
+  "name": "hold",
+  "title": "The callee's phone takes a GSM call: its call is held (no audio, the connection and the heartbeat kept); the browser shows it and ends nothing",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller",
+      "shell": true
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller"
+  ],
+  "needs": [
+    "hold"
+  ],
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": null,
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "send": "call-early-answer",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-early-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "answer"
+    },
+    {
+      "at": "callee",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$caller",
+        "since": 1764518400000,
+        "sid": "$sid:callee"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$callee",
+        "since": 1764518400000,
+        "sid": "$sid:caller"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$callee",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$caller",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected"
+    },
+    {
+      "at": "callee",
+      "link": "connected"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "callee",
+      "phase": "inCall"
+    },
+    {
+      "at": "caller",
+      "send": "call-media",
+      "data": {
+        "to": "$callee",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "callee",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "callee",
+      "do": "hold",
+      "on": true
+    },
+    {
+      "at": "callee",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "mic": false,
+        "hold": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-media",
+      "data": {
+        "from": "$callee",
+        "mic": false,
+        "camera": true,
+        "screen": false,
+        "hold": true
+      }
+    },
+    {
+      "wait": 60000
+    },
+    {
+      "at": "callee",
+      "send": "call-heartbeat",
+      "data": {
+        "to": "$caller",
+        "callId": "$callId"
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    },
+    {
+      "at": "callee",
+      "do": "hold",
+      "on": false
+    },
+    {
+      "at": "callee",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "mic": true,
+        "hold": "$absent"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-media",
+      "data": {
+        "from": "$callee",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    }
+  ]
+}

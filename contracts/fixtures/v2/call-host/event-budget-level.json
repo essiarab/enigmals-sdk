@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "budget.level",
+  "case": "budget.level",
+  "title": "A relay budget crossed a level: the host sends the warning mail",
+  "event": {
+    "v": 2,
+    "id": "1764461200000-0",
+    "tenant": "acme",
+    "type": "budget.level",
+    "at": 1764460800000,
+    "data": {
+      "tenant": "acme",
+      "kind": "turn",
+      "level": "warn"
+    }
+  }
+}

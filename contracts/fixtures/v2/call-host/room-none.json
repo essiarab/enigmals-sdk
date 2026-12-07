@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "none",
+  "title": "A host that opens no rooms answers 404: none",
+  "notes": "A callback a host may lack.",
+  "request": {
+    "v": 2,
+    "action": "create",
+    "room": null,
+    "kind": "hd",
+    "host": "emp_Ana-01",
+    "person": "emp_Ana-01"
+  },
+  "status": 404,
+  "answer": null
+}

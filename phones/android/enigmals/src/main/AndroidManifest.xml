@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    EnigmaLS's core, merged into the app that takes it (docs/design/phone-kits.md 4.3).
+
+    Permissions, the least a call needs: POST_NOTIFICATIONS (the ring; Android 13+ asks),
+    USE_FULL_SCREEN_INTENT (the ring over the lock screen; Android 14+ lets the person turn it off),
+    VIBRATE (the ring), INTERNET (the session, the socket, the Decline), MANAGE_OWN_CALLS (a
+    self-managed call with Telecom, the call log on Android 16.1+), the call service's foreground
+    types (phone call from the ring; microphone and camera only while the call screen shows; media
+    projection only after the person's consent to a share; each needs the app's declaration in
+    Play Console), RECORD_AUDIO, CAMERA and BLUETOOTH_CONNECT (asked in the call setup, never at the
+    ring), MODIFY_AUDIO_SETTINGS (WebRTC's audio). No READ_CALL_LOG or WRITE_CALL_LOG.
+
+    Exported: the call-back (Telecom's CALL_BACK from the call log, and the missed call's Call back,
+    which carries this install's own key) and the call-history receiver (the system's broadcast).
+    The app adds its configuration's <meta-data> (com.essiarab.enigmals.config), its push service,
+    and removes FOREGROUND_SERVICE_DATA_SYNC (LiteRT's, never used).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- A new network during a call (an ICE restart), and the reach sensor's network -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- A phone without a camera (or a microphone) still installs the app: its calls go without -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application>
+        <!-- The call's foreground service, run from the ring (phone call) or the call screen; not exported -->
+        <service
+            android:name="com.essiarab.enigmals.service.CallService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|microphone|camera|mediaProjection" />
+
+        <!-- A plain ring's Decline (the notification's, the incoming-call screen's): this app's own PendingIntent only -->
+        <receiver
+            android:name="com.essiarab.enigmals.ring.DeclineReceiver"
+            android:exported="false" />
+
+        <!-- A tap in the phone's call history (Android 16.1+, CALL_BACK with the call's id only) and the
+             missed-call notification's Call back. Nothing shown; it closes at once -->
+        <activity
+            android:name="com.essiarab.enigmals.service.CallBackActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.telecom.action.CALL_BACK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android 17: the person turned the app's call history off; the kit forgets its table of
+             call-backs. Exported for the system's broadcast: the most any sender can do is empty it -->
+        <receiver
+            android:name="com.essiarab.enigmals.service.CallLogBook$PreferenceReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="android.telecom.action.VOIP_CALL_LOG_PREFERENCE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

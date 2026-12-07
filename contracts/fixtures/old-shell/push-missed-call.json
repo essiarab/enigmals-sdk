@@ -1,0 +1,90 @@
+{
+  "oldShell": 1,
+  "name": "push-missed-call",
+  "title": "A ring its caller gave up: an Android phone that does not take calls natively shows the notification, one that does gets `call-missed` with its Recents handle, an iPhone `missed-call` with the caller's reference and its handle",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)",
+    "iPhone 1.2.0"
+  ],
+  "clock": 1764460800000,
+  "fcm": [
+    {
+      "message": {
+        "token": "fcm-token-ben-android-old",
+        "notification": {
+          "title": "Ana Fixture",
+          "body": "Gemiste oproep"
+        },
+        "data": {
+          "url": "/chat/665000000000000000000f10",
+          "tag": "call-c-old-1"
+        },
+        "apns": {
+          "headers": {
+            "apns-push-type": "alert",
+            "apns-priority": "10",
+            "apns-expiration": "1764464400",
+            "apns-collapse-id": "call-c-old-1"
+          },
+          "payload": {
+            "aps": {
+              "sound": "default",
+              "thread-id": "call-c-old-1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "message": {
+        "token": "fcm-token-ben-android",
+        "data": {
+          "kind": "call-missed",
+          "callId": "c-old-1",
+          "name": "Ana Fixture",
+          "media": "video",
+          "url": "/chat/665000000000000000000f10",
+          "tag": "call-c-old-1",
+          "handle": "AaGwiFBjm0H00jw9qtxLRc3Vks499ejmJ_hmIO3WpQiHW1oR4NGvwht1hhfZ-C_VZRvif7zbJgMOq80cn6k2zcaDD2ffu0TjnD8RMHll"
+        },
+        "android": {
+          "priority": "HIGH",
+          "ttl": "3600s"
+        }
+      }
+    },
+    {
+      "message": {
+        "token": "fcm-token-ben-iphone",
+        "notification": {
+          "title": "Ana Fixture",
+          "body": "Gemiste oproep"
+        },
+        "data": {
+          "url": "/chat/665000000000000000000f10",
+          "tag": "call-c-old-1",
+          "kind": "missed-call",
+          "person": "665000000000000000000a01",
+          "media": "video",
+          "handle": "AfcWIoP7kWVw4KjgwI0DrMm9qa252kfJ9YBfTDsxZBwN0Fri9y4M9GMIqEm37GJBVmaNIMhNUDoKpv0XBs306cJ8j1qIG7W5nEU0y1Zf"
+        },
+        "apns": {
+          "headers": {
+            "apns-push-type": "alert",
+            "apns-priority": "10",
+            "apns-expiration": "1764464400",
+            "apns-collapse-id": "call-c-old-1"
+          },
+          "payload": {
+            "aps": {
+              "sound": "default",
+              "thread-id": "call-c-old-1",
+              "mutable-content": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "notes": "Each handle is sealed for the phone it goes to (recents-handle), so its bytes differ at every seal: a test opens it and compares what it names, and compares every other byte as written."
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnigmaLS sample: React</title>
+  <link rel="stylesheet" href="../sample.css">
+  <!-- An app's bundler resolves `react`; with no bundler, an import map does -->
+  <script type="importmap">{ "imports": { "react": "/vendor/react.js", "react-dom/client": "/vendor/react-dom-client.js" } }</script>
+</head>
+<body>
+  <main id="root"></main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

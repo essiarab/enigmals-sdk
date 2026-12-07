@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EnigmaLS's words for the notifications, the channels and the call service; an app overrides one by its name -->
+<resources>
+    <!-- Calls that ring like a phone call (CallNotifications, IncomingCallActivity, CallSetupActivity) -->
+    <string name="enigmals_callChannelName">Incoming calls</string>
+    <string name="enigmals_callChannelDescription">Calls on %1$s ring like a phone call.</string>
+    <string name="enigmals_callIncomingVideo">Incoming video call</string>
+    <string name="enigmals_callIncomingAudio">Incoming call</string>
+    <string name="enigmals_callGuestVideo">Incoming video call via your call link</string>
+    <string name="enigmals_callGuestAudio">Incoming call via your call link</string>
+    <string name="enigmals_callBlurWhole">Background blur isn\'t available on this device, so your whole picture is blurred.</string>
+    <string name="enigmals_callOutgoing">Calling…</string>
+    <string name="enigmals_missedChannelName">Missed calls</string>
+    <string name="enigmals_missedChannelDescription">Calls you did not answer, with Call back.</string>
+    <string name="enigmals_missedCall">Missed call</string>
+    <string name="enigmals_missedVideoCall">Missed video call</string>
+    <string name="enigmals_callBack">Call back</string>
+    <string name="enigmals_callMessage">Message</string>
+    <string name="enigmals_ongoingChannelName">Calls in progress</string>
+    <string name="enigmals_ongoingCall">Ongoing call</string>
+    <string name="enigmals_ongoingVideoCall">Ongoing video call</string>
+    <string name="enigmals_meetingGrewTitle">%1$s added someone</string>
+    <string name="enigmals_meetingGrewText">The call continues as a group call. Open %1$s to join everyone.</string>
+    <string name="enigmals_callStartFailed">The call could not start in the app. Please call from the conversation.</string>
+</resources>

@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "translate",
+  "case": "none",
+  "title": "No translation now (the model is away, a budget is spent): the original stands",
+  "request": {
+    "v": 2,
+    "callId": "call-fixture-1",
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "to": "emp_Ana-01",
+    "text": "Ja, heel goed.",
+    "fromLang": "nl",
+    "toLang": "de"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2
+  }
+}

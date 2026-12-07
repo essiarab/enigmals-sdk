@@ -1,0 +1,51 @@
+{
+  "oldShell": 1,
+  "name": "decline",
+  "title": "Decline on a ring's notification or on CallKit's screen, by the ring's ticket and no session",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)",
+    "iPhone 1.2.0"
+  ],
+  "route": "POST /api/calls/decline",
+  "ticket": {
+    "setting": "a-ticket-key-of-the-old-shell-fixtures",
+    "tenant": "acme",
+    "value": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk",
+    "names": {
+      "callId": "c-old-1",
+      "calleeId": "665000000000000000000b02"
+    },
+    "until": 1764460860000
+  },
+  "cases": [
+    {
+      "case": "declined",
+      "request": {
+        "ticket": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk"
+      },
+      "status": 204,
+      "answer": null
+    },
+    {
+      "case": "not-a-ticket",
+      "request": {
+        "ticket": "not-a-ticket"
+      },
+      "status": 404,
+      "answer": {
+        "msg": "Not found"
+      }
+    },
+    {
+      "case": "no-longer-rings",
+      "request": {
+        "ticket": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk"
+      },
+      "status": 410,
+      "answer": {
+        "msg": "This call no longer rings"
+      }
+    }
+  ],
+  "notes": "The ticket is an HMAC under the tickets' key (`CALLS_TICKET_KEY`, for the tenant `acme`): this one names the call and its callee until the ring ends. Its form does not change in version 2."
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The web's "more" icon (client components/ui/Icon.jsx): three dots, tinted where it is used -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,10.2a1.8,1.8 0 1 1 0,3.6a1.8,1.8 0 1 1 0,-3.6zM12,10.2a1.8,1.8 0 1 1 0,3.6a1.8,1.8 0 1 1 0,-3.6zM19,10.2a1.8,1.8 0 1 1 0,3.6a1.8,1.8 0 1 1 0,-3.6z" />
+</vector>

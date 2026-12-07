@@ -1,0 +1,72 @@
+{
+  "oldShell": 1,
+  "name": "push-message",
+  "title": "A new message's push to a phone: the tenant's name over a generic body, the host's locator (`/` when it gave none), what it is, the sender's reference",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)",
+    "iPhone 1.2.0"
+  ],
+  "clock": 1764460800000,
+  "fcm": [
+    {
+      "message": {
+        "token": "fcm-token-ben-iphone",
+        "notification": {
+          "title": "Acme",
+          "body": "Nieuw bericht"
+        },
+        "data": {
+          "url": "/chat/665000000000000000000f10",
+          "tag": "msg-665000000000000000000c90",
+          "kind": "message",
+          "person": "665000000000000000000a01"
+        },
+        "apns": {
+          "headers": {
+            "apns-push-type": "alert",
+            "apns-priority": "10",
+            "apns-expiration": "1764464400",
+            "apns-collapse-id": "msg-665000000000000000000c90"
+          },
+          "payload": {
+            "aps": {
+              "sound": "default",
+              "badge": 3,
+              "thread-id": "msg-665000000000000000000c90",
+              "mutable-content": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "message": {
+        "token": "fcm-token-ben-android",
+        "notification": {
+          "title": "Acme",
+          "body": "Nieuw bericht"
+        },
+        "data": {
+          "url": "/",
+          "tag": "msg-665000000000000000000c90",
+          "kind": "message"
+        },
+        "apns": {
+          "headers": {
+            "apns-push-type": "alert",
+            "apns-priority": "10",
+            "apns-expiration": "1764464400",
+            "apns-collapse-id": "msg-665000000000000000000c90"
+          },
+          "payload": {
+            "aps": {
+              "sound": "default",
+              "thread-id": "msg-665000000000000000000c90"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "notes": "Sent by messaging's alerts through the calls' FCM sender. An old build opens `url` as a path of its host's site, `/` its home: the push keeps `/` where the host gives no locator."
+}

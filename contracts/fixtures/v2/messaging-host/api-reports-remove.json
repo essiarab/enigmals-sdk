@@ -1,0 +1,17 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "reports/remove",
+  "method": "POST",
+  "case": "remove",
+  "title": "The report is gone: its evidence and the files' keys with it",
+  "request": {
+    "v": 2,
+    "ref": "r-80"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "removed": true
+  }
+}

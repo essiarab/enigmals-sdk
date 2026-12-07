@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "pairs/revoke",
+  "method": "POST",
+  "case": "pairs-revoke",
+  "title": "A block during a call: the call between the two stops relaying",
+  "request": {
+    "v": 2,
+    "a": "emp_Ana-01",
+    "b": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "stopped": true
+  }
+}

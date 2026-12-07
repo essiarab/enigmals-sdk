@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "members",
+  "case": "group",
+  "title": "A group's members Ben may ring with its call",
+  "notes": "A callback a host may lack (404: no group calls on the service).",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "groupId": "team-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "members": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042",
+      "a"
+    ]
+  }
+}

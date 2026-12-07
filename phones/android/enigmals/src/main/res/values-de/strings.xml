@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enigmals_callChannelName">Eingehende Anrufe</string>
+    <string name="enigmals_callChannelDescription">Anrufe auf %1$s klingeln wie ein Telefonanruf.</string>
+    <string name="enigmals_callIncomingVideo">Eingehender Videoanruf</string>
+    <string name="enigmals_callIncomingAudio">Eingehender Anruf</string>
+    <string name="enigmals_callGuestVideo">Eingehender Videoanruf über Ihren Anruf-Link</string>
+    <string name="enigmals_callGuestAudio">Eingehender Anruf über Ihren Anruf-Link</string>
+    <string name="enigmals_callBlurWhole">Hintergrund-Weichzeichnung ist auf diesem Gerät nicht verfügbar, daher wird Ihr ganzes Bild weichgezeichnet.</string>
+    <string name="enigmals_callOutgoing">Anruf wird aufgebaut…</string>
+    <string name="enigmals_missedChannelName">Verpasste Anrufe</string>
+    <string name="enigmals_missedChannelDescription">Anrufe, die Sie nicht angenommen haben, mit „Zurückrufen“.</string>
+    <string name="enigmals_missedCall">Verpasster Anruf</string>
+    <string name="enigmals_missedVideoCall">Verpasster Videoanruf</string>
+    <string name="enigmals_callBack">Zurückrufen</string>
+    <string name="enigmals_callMessage">Nachricht</string>
+    <string name="enigmals_ongoingChannelName">Laufende Anrufe</string>
+    <string name="enigmals_ongoingCall">Laufender Anruf</string>
+    <string name="enigmals_ongoingVideoCall">Laufender Videoanruf</string>
+    <string name="enigmals_meetingGrewTitle">%1$s hat jemanden hinzugefügt</string>
+    <string name="enigmals_meetingGrewText">Der Anruf geht als Gruppenanruf weiter. Öffnen Sie %1$s, um allen beizutreten.</string>
+    <string name="enigmals_callStartFailed">Der Anruf konnte in der App nicht starten. Bitte rufen Sie aus der Unterhaltung an.</string>
+</resources>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnigmaLS sample: a call link's guest</title>
+  <link rel="stylesheet" href="./sample.css">
+</head>
+<body>
+  <main>
+    <h1>A call link</h1>
+    <p id="said">Reading the link…</p>
+    <form id="ring" hidden>
+      <label>Your name <input id="name" maxlength="60" required></label>
+      <button>Call</button>
+    </form>
+  </main>
+  <script type="module">
+    // A guest has no account: the link's token, from the address, is all it needs. The call itself
+    // is the call engine's (calls/engine); this page shows the guest's side up to the ring.
+    import { createLinkGuest } from '/web/client/dist/index.js';
+    import { io } from '/vendor/socket.io.js';
+
+    const config = await (await fetch('/config')).json();
+    const guest = createLinkGuest({ url: config.service.url, link: location.hash.slice(1), io });
+    const said = document.getElementById('said');
+    const link = await guest.describe().catch(() => null);
+    if (!link || (link.state !== 'open' && link.state !== 'rejoin')) {
+      said.textContent = 'This link no longer rings anyone.';
+    } else {
+      said.textContent = `${link.host.name} can be called through this link for ${Math.ceil(link.msLeft / 60000)} more minutes.`;
+      document.getElementById('ring').hidden = false;
+      document.getElementById('ring').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+          const started = await guest.start({ name: document.getElementById('name').value, media: 'audio' });
+          const socket = guest.connect(started.credential);
+          socket.on('connect', () => { said.textContent = `Connected. Ringing ${link.host.name} must start within ${started.ringWithinMs / 1000} seconds.`; });
+        } catch (err) {
+          said.textContent = `The call could not start (${err.code || 'failed'}).`;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

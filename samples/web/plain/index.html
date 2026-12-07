@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnigmaLS sample: plain JavaScript</title>
+  <link rel="stylesheet" href="../sample.css">
+</head>
+<body>
+  <main>
+    <h1>Plain JavaScript</h1>
+    <fieldset id="signin">
+      <label>I am <select id="me"></select></label>
+      <button id="start">Sign in</button>
+    </fieldset>
+    <section id="app" hidden>
+      <p class="status" id="status"></p>
+      <fieldset>
+        <label>Write to <select id="peer"></select></label>
+        <ol class="lines" id="lines"></ol>
+        <form id="compose"><input id="text" autocomplete="off" placeholder="A message" required> <button>Send</button></form>
+      </fieldset>
+      <fieldset>
+        <button id="link">Make a call link</button>
+        <p id="made"></p>
+      </fieldset>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

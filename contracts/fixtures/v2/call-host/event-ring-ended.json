@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "ring.ended",
+  "case": "ring.ended",
+  "title": "A ring is over: the ring's web push is replaced",
+  "event": {
+    "v": 2,
+    "id": "1764460805000-0",
+    "tenant": "acme",
+    "type": "ring.ended",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-1",
+      "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "answered": true
+    }
+  }
+}

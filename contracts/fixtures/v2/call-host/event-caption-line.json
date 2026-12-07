@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "caption.line",
+  "case": "caption.line",
+  "title": "A caption line of a call whose policy said keep: kept for the host's transcript and summary; its speaker is its `from`",
+  "event": {
+    "v": 2,
+    "id": "1764460807000-0",
+    "tenant": "acme",
+    "type": "caption.line",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-1",
+      "from": "emp_Ana-01",
+      "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "text": "Guten Tag, können Sie mich hören?",
+      "at": 1764460807000
+    }
+  }
+}

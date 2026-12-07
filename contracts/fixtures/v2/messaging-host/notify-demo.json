@@ -1,0 +1,40 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "demo",
+  "title": "Ana wrote to Gus, a demo account: notified, with no count on the app's icon",
+  "request": {
+    "v": 2,
+    "conv": "665000000000000000000c93",
+    "key": "order:A-1042:-gus_",
+    "kind": "direct",
+    "context": {
+      "order": "A-1042"
+    },
+    "from": "emp_Ana-01",
+    "to": [
+      "-gus_"
+    ],
+    "message": {
+      "id": "665000000000000000000d98",
+      "seq": 1,
+      "at": 1764460860000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "-gus_",
+        "allow": true,
+        "title": "Ana Fixture",
+        "body": "New message",
+        "url": "orders/A-1042/chat",
+        "tag": "chat-emp_Ana-01-A-1042",
+        "badge": false
+      }
+    ]
+  }
+}

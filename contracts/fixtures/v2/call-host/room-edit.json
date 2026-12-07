@@ -1,0 +1,46 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "edit",
+  "title": "Ana edits her meeting and invites Cara too",
+  "request": {
+    "v": 2,
+    "action": "edit",
+    "room": "room0000000000000000r1",
+    "kind": "hd",
+    "host": "emp_Ana-01",
+    "person": "emp_Ana-01",
+    "invite": [
+      "1042"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "person": {
+      "id": "emp_Ana-01",
+      "name": "Ana",
+      "img": "/pictures/ana.jpg",
+      "lang": "en",
+      "role": "host"
+    },
+    "invitable": [
+      "1042"
+    ],
+    "apart": [],
+    "policy": {
+      "maxPeople": 50,
+      "maxSenders": 12,
+      "guests": true,
+      "chat": true,
+      "ai": {
+        "stt": true,
+        "transcript": true,
+        "recap": true
+      },
+      "recording": "device"
+    }
+  }
+}

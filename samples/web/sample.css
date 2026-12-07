@@ -1,0 +1,10 @@
+/* The samples' own look: the kit draws nothing, so every page brings its own. */
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.4; }
+body { margin: 0; padding: 16px; }
+main { max-width: 640px; margin: 0 auto; }
+fieldset { border: 1px solid #8884; border-radius: 8px; margin: 0 0 16px; padding: 12px; }
+ol.lines { list-style: none; padding: 0; min-height: 4em; }
+ol.lines li { margin: 4px 0; }
+ol.lines li.mine { text-align: end; }
+.status { opacity: 0.7; font-size: 0.9em; }
+input, select, button { font: inherit; }

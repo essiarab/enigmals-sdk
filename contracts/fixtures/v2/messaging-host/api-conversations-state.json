@@ -1,0 +1,35 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "conversations/state",
+  "method": "POST",
+  "case": "state",
+  "title": "The host's board: two keys asked at once, the one the service does not hold left out",
+  "request": {
+    "v": 2,
+    "keys": [
+      "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "order:A-1043:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "user": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "conversations": [
+      {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "seq": 6,
+        "lastAt": 1764460805000,
+        "last": {
+          "seq": 6,
+          "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "application",
+          "at": 1764460805000,
+          "size": 412
+        },
+        "unread": 2
+      }
+    ]
+  }
+}

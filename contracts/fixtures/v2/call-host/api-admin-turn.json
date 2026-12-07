@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "admin/turn",
+  "method": "GET",
+  "case": "admin-turn",
+  "title": "The admin's TURN page",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "configured": true,
+    "estimateBytes": 1048576,
+    "stopBytes": 1073741824,
+    "stoppedAt": null
+  }
+}

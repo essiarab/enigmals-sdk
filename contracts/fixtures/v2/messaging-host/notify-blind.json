@@ -1,0 +1,41 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "blind",
+  "title": "Ben, shown blind to Cara, wrote in the group: Cara may be notified, and her phone names nobody",
+  "notes": "A reader the host shows the sender blind to gets no `person`: no name and no photo on the phone, only the push as it came. The group may still be named.",
+  "request": {
+    "v": 2,
+    "conv": "conv_92",
+    "key": "group:team-7",
+    "kind": "group",
+    "context": {
+      "team": "team-7"
+    },
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "to": [
+      "1042"
+    ],
+    "message": {
+      "id": "665000000000000000000d99",
+      "seq": 6,
+      "at": 1764460980000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "1042",
+        "allow": true,
+        "title": "Quelqu’un",
+        "body": "Nouveau message",
+        "url": "teams/team-7",
+        "tag": "group-team-7",
+        "group": "g-team-7"
+      }
+    ]
+  }
+}

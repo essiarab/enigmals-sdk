@@ -1,0 +1,28 @@
+{
+  "oldShell": 1,
+  "name": "session-too-old",
+  "title": "An old build's session request (it says `v: 1`): 426 APP_TOO_OLD, checked before anything else, and the build opens the call in its page",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)",
+    "iPhone 1.2.0"
+  ],
+  "route": "POST /api/calls/native/session",
+  "request": {
+    "token": "fcm-token-ben-android-0000000000000000",
+    "v": 1,
+    "ts": 1764460800000,
+    "nonce": "nonce-old-shell-0001",
+    "sig": "signature-not-checked",
+    "ticket": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk"
+  },
+  "status": 426,
+  "answer": {
+    "msg": "Please update the Acme app to take calls in it",
+    "code": "APP_TOO_OLD",
+    "min": 2
+  },
+  "relies": [
+    "status"
+  ],
+  "notes": "The old builds read the status alone (NativeSession.kt, NativeSession.swift); `min` is version 2's addition, which they ignore. The request's signature is not read: the version is checked first. `msg` names the tenant's app."
+}

@@ -1,0 +1,65 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "converse",
+  "case": "group",
+  "title": "Ana opens her group: Ana, Ben and Cara joined, Dan invited (he reads nothing until he accepts)",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "key": "group:team-7",
+    "context": {
+      "team": "team-7"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "group:team-7",
+    "kind": "group",
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "1042",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "a",
+        "state": "invited",
+        "can": [],
+        "from": "now"
+      }
+    ],
+    "context": {
+      "team": "team-7"
+    },
+    "policy": {
+      "maxMembers": 4,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460800000
+  }
+}

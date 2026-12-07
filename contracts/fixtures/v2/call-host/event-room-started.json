@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.started",
+  "case": "room-started",
+  "title": "Ana opened the meeting",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-6",
+    "tenant": "acme",
+    "type": "room.started",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "kind": "hd",
+      "at": 1764460800000
+    }
+  }
+}

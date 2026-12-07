@@ -1,0 +1,55 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "relay-limit",
+  "title": "Ana calls Ben: allowed, the relay's time limit the host's own numbers (a warning at 30 s, the end at 60 s), nobody spared",
+  "notes": "The limit counts the time the call goes through a relay. It holds while nobody in the call is `relayExempt`; the service works it out and gives each side the outcome (`call-joined`, `incoming-call`, a meeting's `relayLimit`).",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "media": "video",
+    "context": {
+      "order": "A-1045"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": null,
+      "lang": "de",
+      "device": null
+    },
+    "to": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "name": "Ben Fixture",
+        "img": null,
+        "lang": "nl",
+        "allow": true,
+        "path": "orders/A-1045/chat",
+        "peerPath": "orders/A-1045/chat?with=ben",
+        "devices": []
+      }
+    ],
+    "context": {
+      "order": "A-1045"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": {
+        "warnS": 30,
+        "limitS": 60
+      },
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    }
+  }
+}

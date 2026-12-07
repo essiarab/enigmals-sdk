@@ -1,0 +1,17 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "converse",
+  "case": "suspended",
+  "title": "Finn, whose account is suspended, opens a conversation with Ana: refused",
+  "request": {
+    "v": 2,
+    "from": "emp_ana-01",
+    "key": "dm:emp_Ana-01:emp_ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": false
+  }
+}

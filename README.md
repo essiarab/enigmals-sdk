@@ -1,0 +1,35 @@
+# EnigmaLS SDK
+
+EnigmaLS is an end-to-end encrypted calls, meetings and messaging service that an app adds to its
+own pages and phone apps. This repository holds its kits, their documentation and examples, at
+version 0.11.0. It is made from the service's own repository at each release: changes land
+there, and an issue here reaches the same people.
+
+Documentation: https://enigmals.essiarab.com/docs (also in [`docs/`](docs/guide.md) here).
+
+| Kit | Where | Take it |
+| :--- | :--- | :--- |
+| Host kit, for your app's server: the call token, the host interfaces' contracts and fixtures, the events' readers, the host check | npm | `npm install @essiarab/enigmals-host@0.11.0` |
+| Web kit, for your app's pages: the client, the encryption engine and its WebAssembly core, React hooks, the call engine, rooms | npm | `npm install @essiarab/enigmals-web@0.11.0` |
+| Android kit: the call engine, Telecom, the ring's notifications, the default call screens, a Trusted Web Activity's entries | Maven Central | `implementation("com.essiarab.enigmals:enigmals:0.11.0")` (and `enigmals-callscreen`, `enigmals-twa`) |
+| iPhone kit: the call engine, PushKit and CallKit, the default call screen, the notification and broadcast extensions' bodies | Swift Package Manager, this repository | `.package(url: "https://github.com/essiarab/enigmals-sdk.git", exact: "0.11.0")` |
+
+## What is here
+
+- `docs/`: the developer's guide (`docs/guide.md`), the quick starts and the reference of every
+  contract and protocol.
+- `phones/ios/Sources/`: the iPhone kit's sources, which `Package.swift` builds. Its Rust core
+  (`E2eeCore`) is a binary target, the xcframework attached to this repository's release of the
+  version, checked by its checksum.
+- `phones/android/*/src/main/`: the Android kit's sources, for reading; an app takes the kit from
+  Maven Central, where each artifact has its sources jar.
+- `contracts/fixtures/`: the contract fixtures of protocol 2 and the host interfaces 2.0, the same
+  files the host kit ships for your tests.
+- `samples/`: a made-up app's pages (plain JavaScript and React) and its host server. They run
+  against an EnigmaLS service where the app has a tenant: `npm install` in `samples/`, then
+  `SAMPLE_SECRET=<the tenant's secret> ENIGMALS_URL=<the service> node host/server.js`.
+
+## Licence
+
+Apache License 2.0 (`LICENSE`); third-party parts and their licences: `NOTICE` and
+`THIRD_PARTY_LICENSES`. The EnigmaLS service is not part of this repository.

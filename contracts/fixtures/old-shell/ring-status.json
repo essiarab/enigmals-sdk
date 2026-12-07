@@ -1,0 +1,43 @@
+{
+  "oldShell": 1,
+  "name": "ring-status",
+  "title": "Whether a ring still rings, by its ticket: CallKit's screen asks while it rings and once as it is answered, for the locator the call opens at",
+  "readBy": [
+    "iPhone 1.2.0"
+  ],
+  "route": "POST /api/calls/ring",
+  "cases": [
+    {
+      "case": "ringing",
+      "request": {
+        "ticket": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk"
+      },
+      "status": 200,
+      "answer": {
+        "ringing": true,
+        "url": "/chat/665000000000000000000f10"
+      }
+    },
+    {
+      "case": "over",
+      "request": {
+        "ticket": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk"
+      },
+      "status": 200,
+      "answer": {
+        "ringing": false
+      }
+    },
+    {
+      "case": "not-a-ticket",
+      "request": {
+        "ticket": "not-a-ticket"
+      },
+      "status": 404,
+      "answer": {
+        "msg": "Not found"
+      }
+    }
+  ],
+  "notes": "`url` only while it rings, and only for a ring sent by VoIP: the ring's locator, which an old iPhone opens as a path of its host's site (CallCenter.swift reads `ringing` and `url`)."
+}

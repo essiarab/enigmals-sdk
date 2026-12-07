@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "usage.level",
+  "case": "usage-level-over",
+  "title": "The month's stored bytes reached their limit: the host tells its admin (nothing is stopped)",
+  "event": {
+    "v": 2,
+    "id": "1764720000000-1",
+    "tenant": "acme",
+    "type": "usage.level",
+    "at": 1764720000000,
+    "data": {
+      "tenant": "acme",
+      "item": "storageBytes",
+      "level": "over",
+      "month": "2026-12",
+      "used": 5000000000,
+      "limit": 5000000000
+    }
+  }
+}

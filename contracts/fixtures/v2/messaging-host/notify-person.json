@@ -1,0 +1,41 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "person",
+  "title": "Ana wrote to Ben again: Ben may be notified, and his phone may name Ana (her photo and name, resolved on the phone)",
+  "notes": "`person` is how this reader's phone may name the sender, an opaque reference its app resolves through the host's lookup (docs/design/phone-notification-avatars.md 5): the push carries the reference, never a name or a picture. The host here names the sender by her account id; another host may name her otherwise.",
+  "request": {
+    "v": 2,
+    "conv": "665000000000000000000c90",
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "kind": "direct",
+    "context": {
+      "order": "A-1042"
+    },
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "message": {
+      "id": "665000000000000000000d97",
+      "seq": 3,
+      "at": 1764460920000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "allow": true,
+        "title": "Ana Fixture",
+        "body": "Nieuw bericht",
+        "url": "orders/A-1042/chat",
+        "tag": "chat-emp_Ana-01-A-1042",
+        "person": "emp_Ana-01"
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+# Quick start: iPhone
+
+The iPhone kit lets your app ring like a phone call: a VoIP push wakes the app, CallKit shows the
+ring on the lock screen and the call in the Phone app's Recents, and the call engine runs on the
+phone. It is a Swift package your app takes; your app keeps its own pages, words and icons.
+
+| Product of the Swift package `EnigmaLS` | What | Taken by |
+| :--- | :--- | :--- |
+| `EnigmaLSShell` | the call engine (WebRTC), PushKit and CallKit, the socket, the configuration `EnigmaLSConfiguration` | your app (required) |
+| `EnigmaLSCallScreen` | the default call screen | your app (optional; or your own `EnigmaLSScreens`) |
+| `EnigmaLSNotify` | the other person's photo and name on message and missed-call notifications | your notification service extension (optional) |
+| `EnigmaLSBroadcast` | the screen share's body (`BroadcastSampleHandler`) | your broadcast upload extension (optional) |
+| `EnigmaLSCore` | the pure parts every other product uses | through the others |
+
+The package needs Xcode 26 or later and iOS 15 or later.
+
+## 1. Your tenant knows your app
+
+Whoever runs the service adds your app to your tenant ([your server, step 1](host-server.md#1-your-tenant)):
+
+```sh
+CALLS_TENANT_ACME_APPS=[{"platform":"ios","id":"com.example.acme","credentials":"ACME_APNS"}]
+CALLS_TENANT_ACME_SIGNING_PREFIX=acme-native-session.v1
+ACME_APNS_KEY_ID=...  ACME_APNS_TEAM_ID=...  ACME_APNS_PRIVATE_KEY=<the .p8 key>  ACME_APNS_ENVIRONMENT=production
+```
+
+The service rings your app's phones with that APNs key: VoIP pushes on the topic
+`com.example.acme.voip` (set `topic` to change it), alert pushes for missed calls and messages.
+
+## 2. Take the package
+
+Add the package from the public SDK repository at a release's tag, exactly:
+
+```swift
+.package(url: "https://github.com/essiarab/enigmals-sdk.git", exact: "<version>")
+```
+
+and the products each target needs (table above). The kit is open source under the Apache-2.0
+licence; no token is needed. Its Rust core (`E2eeCore`) is a binary target that Swift Package Manager
+downloads from that repository's release of the version and checks against its checksum.
+
+## 3. Start the kit at launch
+
+A VoIP push may launch your app with no window, and iOS ends an app that does not report that push
+to CallKit at once: start the kit first thing in `application(_:didFinishLaunchingWithOptions:)`.
+
+```swift
+import EnigmaLSShell
+import EnigmaLSCallScreen
+
+func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    let settings = Bundle.main.infoDictionary ?? [:]
+    guard let service = EnigmaLSConfiguration.Service(
+        restBase: URL(string: settings["EnigmaLSURL"] as! String)!,          // your build's setting, never a constant
+        signingPrefix: settings["EnigmaLSSigningPrefix"] as! String,       // the tenant's _SIGNING_PREFIX
+        tenant: "acme"
+    ) else { fatalError("EnigmaLS settings") }
+    var configuration = EnigmaLSConfiguration(
+        service: service,
+        brand: .init(appName: "Acme", callKitIcon: "CallKitIcon"),
+        ids: .init(bundleId: Bundle.main.bundleIdentifier!)
+    )
+    configuration.screens = DefaultCallScreen.shared                      // or your own EnigmaLSScreens
+    EnigmaLS.start(configuration)
+    DefaultCallScreen.start()
+    return true
+}
+```
+
+`ids` are the names the phone keeps between versions (keychain entries, user defaults, the App
+Group, the broadcast extension's id); `StableIds(bundleId:)` gives a new app's. The default
+screen's words are the kit's six languages; your app's own `Calls.strings` overrides them key by
+key.
+
+Once your first screen exists, attach your app: the kit asks it to open targets, and makes no path
+itself (call protocol 2: ids, a call's `context` and a locator are your own, handed back as they are).
+
+```swift
+final class AcmeHost: EnigmaLSHost {
+    func open(_ target: OpenTarget) {
+        switch target {
+        case .conversation(let locator): router.open(locator ?? router.home)      // your locator, or none: your choice
+        case .meeting(let callId): router.openMeeting(callId)
+        case .call(let peerId): router.openPerson(peerId)
+        case .addSomeone(let locator, let peerId, let media): router.continueCall(locator, peerId, media)   // Add someone open
+        }
+    }
+    func answerOnTheWeb(callId: String, locator: String?) { router.answer(callId, locator) }   // a ring the phone could not take itself
+    func updateRequired(min: Int) { updateCard.show() }                   // the service refused this build: its calls open in your page
+    func voipTokenChanged(_ token: String?) { pairing.again() }           // pair again with the new token
+}
+EnigmaLS.attach(host: acmeHost)
+```
+
+## 4. Pair the phone with the person
+
+When your app pairs the phone with the signed-in person on your server (with its push token), add
+what the kit needs for calls:
+
+```swift
+var body: [String: Any] = ["code": code, "token": pushToken, "platform": "ios", "voipToken": EnigmaLS.voipToken as Any]
+if let calls = EnigmaLS.pairingFields(pushToken: pushToken) { body.merge(calls) { _, new in new } }   // callKey, calls (2)
+```
+
+Your server keeps the phone as a device of that person and lists it in `authorize`'s `devices`
+(with its `voipToken` and `callKey`), and answers `device` for its token
+([call-host.md](../reference/call-host.md#callbacks)). From then on, calls ring it through CallKit.
+
+## 5. The extensions (optional)
+
+- **Screen sharing**: a broadcast upload extension `<your bundle id>.broadcast` whose principal
+  class subclasses `BroadcastSampleHandler` (`EnigmaLSBroadcast` alone), sharing an App Group with
+  the app (`EnigmaLSAppGroup` in both `Info.plist`s).
+- **Photos on notifications**: a notification service extension whose class subclasses
+  `EnigmaLSNotificationService` (`EnigmaLSNotify` alone), the Communication Notifications capability
+  on your app, and `EnigmaLSNotify.setSource(lookup:token:)` from your app with your server's
+  lookup of a person by the reference you gave in `authorize`'s `callerRef` and `notify`'s `person`.
+  Every step:
+
+  | Your app | adds |
+  | :--- | :--- |
+  | its notification extension | a target of its own (`<app's bundle id>.notify`, iOS 15): `final class NotificationService: EnigmaLSNotificationService {}`, an `Info.plist` with `NSExtensionPointIdentifier` `com.apple.usernotifications.service`, its principal class and `EnigmaLSAppGroup`; entitlements with the App Group; its own App ID with App Groups and App Store profile |
+  | its own entitlements | `com.apple.developer.usernotifications.communication` = true (the capability Communication Notifications on the app's App ID; the extension's does not take it) |
+  | its own `Info.plist` | `NSUserActivityTypes` with `INSendMessageIntent` and `INStartCallIntent`; `EnigmaLSAppGroup` |
+  | its code | `EnigmaLSNotify.setSource(lookup:token:)` (the address built from your own site, the token your page asks your server for), `EnigmaLSNotify.prefetch(refs:)` (the people your page lists), `EnigmaLSNotify.clear()` at sign-out |
+
+## 6. Try it
+
+Call the person from a browser: the phone rings through CallKit, also locked, and the call shows in
+the Phone app's Recents. When your site runs inside your app, your page hands its calls to the
+phone's engine with the web kit's `createShell` ([web](web.md#5-call-links-meetings-phones)), and
+`EnigmaLS.startCall(code:done:)` places them under CallKit.
+
+## Its sources
+
+The kit's Swift sources are in the public SDK repository, https://github.com/essiarab/enigmals-sdk
+(`phones/ios/Sources`), beside the `Package.swift` your app takes.

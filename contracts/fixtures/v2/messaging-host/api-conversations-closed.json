@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "conversations",
+  "method": "PUT",
+  "case": "closed",
+  "title": "The pair's order was closed: the conversation is closed, both told",
+  "request": {
+    "v": 2,
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "kind": "direct",
+    "pair": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "emp_Ana-01"
+    ],
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      }
+    ],
+    "context": {
+      "order": "A-1042"
+    },
+    "policy": {
+      "maxMembers": 2,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460860000,
+    "closed": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "id": "665000000000000000000c90",
+    "seq": 6
+  }
+}

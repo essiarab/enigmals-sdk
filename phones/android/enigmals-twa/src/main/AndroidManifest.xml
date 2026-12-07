@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EnigmaLS's entries for a Trusted Web Activity, merged into the app that takes them. Exported for
+     Chrome, which hands an intent:// link to this package only; ${enigmalsScheme} is the app's
+     manifestPlaceholders["enigmalsScheme"] (its StableIds.linkScheme) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- "Turn on" on the page: the pairing code, with the nonce of the app's own last launch. Nothing
+             shown; it closes at once -->
+        <activity
+            android:name="com.essiarab.enigmals.twa.PairActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="pair"
+                    android:scheme="${enigmalsScheme}-pair" />
+            </intent-filter>
+        </activity>
+
+        <!-- The page's call checklist opens a setting through here: Android's question for a
+             permission, or the exact settings screen, then back to the page. Shows nothing of its own -->
+        <activity
+            android:name="com.essiarab.enigmals.twa.CallCheckActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="open"
+                    android:scheme="${enigmalsScheme}-check" />
+            </intent-filter>
+        </activity>
+
+        <!-- The page's Call button: a start code only this phone's key can use. Nothing shown -->
+        <activity
+            android:name="com.essiarab.enigmals.twa.CallLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="call"
+                    android:scheme="${enigmalsScheme}-call" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

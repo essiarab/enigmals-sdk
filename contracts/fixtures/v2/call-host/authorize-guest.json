@@ -1,0 +1,61 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "guest",
+  "title": "A \"Call me\" link's guest rings the link's owner: the owner may be rung; the guest is no account of the host",
+  "notes": "from is the guest id the service gave the guest; the host answers the guest with the name the guest typed (it has nothing else), and the owner with their devices.",
+  "request": {
+    "v": 2,
+    "from": "guest_Gia-30",
+    "to": [
+      "emp_Ana-01"
+    ],
+    "media": "video",
+    "context": null,
+    "link": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "guest_Gia-30",
+      "name": "Gus Guest",
+      "img": null,
+      "lang": "en"
+    },
+    "to": [
+      {
+        "id": "emp_Ana-01",
+        "name": "Ana Fixture",
+        "img": "/pictures/ana.webp",
+        "lang": "de",
+        "allow": true,
+        "path": "calls/guests/guest_Gia-30",
+        "peerPath": null,
+        "devices": [
+          {
+            "id": "Phone_0043",
+            "platform": "android",
+            "app": "com.example.acme",
+            "token": "fcm-token-ana-fixture",
+            "voipToken": null,
+            "callKey": "call-key-ana-fixture",
+            "calls": 2,
+            "session": "session-ana-fixture",
+            "endpoint": null,
+            "native": false
+          }
+        ]
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": false,
+      "translate": false
+    }
+  }
+}

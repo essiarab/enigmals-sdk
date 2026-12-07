@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "join-host-lost",
+  "title": "Ben joins a meeting whose host may no longer host HD meetings",
+  "request": {
+    "v": 2,
+    "action": "join",
+    "room": "room0000000000000000r1",
+    "kind": "hd",
+    "host": "emp_Ana-01",
+    "person": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "with": []
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": false,
+    "why": "hd-not-in-plan"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "people",
+  "case": "not-ringable",
+  "title": "A call link's maker who may no longer be rung through it (no longer an admin)",
+  "notes": "`ringable: false`; the link's page then says it is closed.",
+  "request": {
+    "v": 2,
+    "ids": [
+      "emp_Ana-01"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "emp_Ana-01",
+        "name": "Ana Fixture",
+        "img": "/pictures/ana.webp",
+        "lang": "de",
+        "relayExempt": true,
+        "meetings": true,
+        "ringable": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "messaging": 2,
+  "name": "file-ticket-and-ref",
+  "title": "Ben sends a file he encrypted: a ticket, the bytes over HTTP to the service's own door, a ref, the message naming the file, a fresh address for Ana",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    }
+  },
+  "conversations": {
+    "order": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "host": [
+    "converse-order.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone"
+  ],
+  "notes": "The file's key, name, type and thumbnail are inside the seal; the service knows the file by its id and size only. The door takes the file's owner from the ticket; the message may name only files its sender uploaded to that conversation. The type checks and the cleaning of a picture's metadata are the sending client's, before it seals; the receiving client checks the first bytes again before it offers the file.",
+  "steps": [
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "direct",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:order",
+        "users": [
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:order",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:upload",
+      "data": {
+        "conv": "$conv:order",
+        "size": 2048
+      },
+      "ack": {
+        "ok": true,
+        "upload": {
+          "id": "$ticket:cv",
+          "url": "*",
+          "method": "PUT",
+          "maxBytes": 2048,
+          "expiresAt": "*"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "upload": "$ticket:cv",
+      "file": {
+        "size": 2048
+      },
+      "answer": {
+        "ok": true,
+        "ref": "$ref:cv",
+        "file": {
+          "id": "$media:cv",
+          "size": 2048
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "with-cv",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-with-cv",
+        "sealed": "sealed-with-cv",
+        "files": [
+          "$media:cv"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:with-cv",
+          "conv": "$conv:order",
+          "seq": 2,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-with-cv",
+          "sealed": "sealed-with-cv",
+          "size": 14,
+          "files": [
+            "$media:cv"
+          ]
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "msg:new",
+      "data": {
+        "conv": "$conv:order",
+        "message": {
+          "id": "$msg:with-cv",
+          "conv": "$conv:order",
+          "seq": 2,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-with-cv",
+          "sealed": "sealed-with-cv",
+          "size": 14,
+          "files": [
+            "$media:cv"
+          ]
+        },
+        "clientId": "$absent"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:files",
+      "data": {
+        "conv": "$conv:order",
+        "ids": [
+          "$media:cv"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "files": [
+          {
+            "id": "$media:cv",
+            "url": "*",
+            "exp": "*"
+          }
+        ]
+      }
+    },
+    {
+      "told": "message.posted",
+      "data": {
+        "conv": "$conv:order",
+        "to": [
+          "$ana"
+        ],
+        "message": {
+          "id": "$msg:with-cv",
+          "files": 1
+        }
+      }
+    }
+  ]
+}

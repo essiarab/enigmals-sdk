@@ -1,0 +1,17 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "settings",
+  "method": "PUT",
+  "case": "settings",
+  "title": "The host's switches, pushed on change and at each start",
+  "request": {
+    "v": 2,
+    "nativeCalls": "off",
+    "videoCodec": "auto"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2
+  }
+}

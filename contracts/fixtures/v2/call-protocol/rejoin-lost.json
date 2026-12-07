@@ -1,0 +1,334 @@
+{
+  "protocol": 2,
+  "name": "rejoin-lost",
+  "title": "The other side comes back (a rejoin) and goes again before its new connection is up: not up within 10 s, the call ends with the reason (still on at 9.9 s)",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callerNew": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller",
+    "callerNew",
+    "callee"
+  ],
+  "needs": [],
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": null,
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "send": "call-early-answer",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-early-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "answer"
+    },
+    {
+      "at": "callee",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$caller",
+        "since": 1764518400000,
+        "sid": "$sid:callee"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$callee",
+        "since": 1764518400000,
+        "sid": "$sid:caller"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$callee",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$caller",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected"
+    },
+    {
+      "at": "callee",
+      "link": "connected"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "callee",
+      "phase": "inCall"
+    },
+    {
+      "at": "caller",
+      "send": "call-media",
+      "data": {
+        "to": "$callee",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "callee",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "callerNew",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$callee",
+        "since": 1764518400000,
+        "sid": "$sid:caller"
+      }
+    },
+    {
+      "at": "callerNew",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "callerNew",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        }
+      }
+    },
+    {
+      "at": "callerNew",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": 1764518400000,
+        "rejoin": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-moved",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId"
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "ended"
+    },
+    {
+      "at": "caller",
+      "endReason": "moved"
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer2",
+        "context": null,
+        "callId": "$callId",
+        "rejoin": true,
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "inCall"
+    },
+    {
+      "at": "callee",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        }
+      }
+    },
+    {
+      "wait": 9900
+    },
+    {
+      "at": "callee",
+      "never": "hang-up"
+    },
+    {
+      "at": "callee",
+      "phase": "reconnecting"
+    },
+    {
+      "wait": 100
+    },
+    {
+      "at": "callee",
+      "send": "hang-up",
+      "data": {
+        "to": "$caller",
+        "reason": "connection-lost"
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "ended"
+    },
+    {
+      "at": "callee",
+      "endReason": "connection-lost"
+    }
+  ]
+}

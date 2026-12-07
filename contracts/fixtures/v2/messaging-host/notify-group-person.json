@@ -1,0 +1,53 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "group-person",
+  "title": "Ben wrote in the group again: Ana and Cara may be notified, and their phones may name Ben and the group",
+  "notes": "`group` names the group the message was written in, beside the sender's `person`: the phone shows the sender's photo and name with the group's name beneath, both resolved on the phone.",
+  "request": {
+    "v": 2,
+    "conv": "conv_92",
+    "key": "group:team-7",
+    "kind": "group",
+    "context": {
+      "team": "team-7"
+    },
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "to": [
+      "emp_Ana-01",
+      "1042"
+    ],
+    "message": {
+      "id": "665000000000000000000d98",
+      "seq": 5,
+      "at": 1764460920000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "emp_Ana-01",
+        "allow": true,
+        "title": "Ben Fixture",
+        "body": "Neue Nachricht",
+        "url": "teams/team-7",
+        "tag": "group-team-7",
+        "person": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "group": "g-team-7"
+      },
+      {
+        "id": "1042",
+        "allow": true,
+        "title": "Ben Fixture",
+        "body": "Nouveau message",
+        "url": "teams/team-7",
+        "tag": "group-team-7",
+        "person": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "group": "g-team-7"
+      }
+    ]
+  }
+}

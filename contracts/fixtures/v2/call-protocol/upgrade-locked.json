@@ -1,0 +1,531 @@
+{
+  "protocol": 2,
+  "name": "upgrade-locked",
+  "title": "The browser side adds someone while the callee's phone is locked (9.6 C): the shell holds the callee's place in the meeting and stays on the first link; the page takes over when the app opens",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "third": {
+      "id": "_cleo-",
+      "name": "Cleo Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "calleeShell": {
+      "person": "callee",
+      "peer": "caller",
+      "shell": true
+    },
+    "calleePage": {
+      "person": "callee",
+      "peer": "caller",
+      "page": "meeting"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller",
+    "calleePage"
+  ],
+  "needs": [
+    "native-session",
+    "app"
+  ],
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": null,
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "calleeShell",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "video",
+        "codec": {
+          "apple": false
+        },
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "calleeShell",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "calleeShell",
+      "send": "call-early-answer",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-early-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "outgoingRinging"
+    },
+    {
+      "at": "calleeShell",
+      "do": "answer"
+    },
+    {
+      "at": "calleeShell",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "calleeShell",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$caller",
+        "since": 1764518400000,
+        "sid": "$sid:calleeShell"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer",
+        "codec": {
+          "apple": false,
+          "use": "vp9"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-state",
+      "data": {
+        "callId": "$callId",
+        "peerId": "$callee",
+        "since": 1764518400000,
+        "sid": "$sid:caller"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$callee",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "calleeShell",
+      "get": "ice-candidate",
+      "data": {
+        "from": "$caller",
+        "candidate": "$candidate"
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected"
+    },
+    {
+      "at": "calleeShell",
+      "link": "connected"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "calleeShell",
+      "phase": "inCall"
+    },
+    {
+      "at": "caller",
+      "send": "call-media",
+      "data": {
+        "to": "$callee",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "calleeShell",
+      "send": "call-media",
+      "data": {
+        "to": "$caller",
+        "mic": true,
+        "camera": true,
+        "screen": false
+      }
+    },
+    {
+      "at": "caller",
+      "do": "addSomeone",
+      "person": "third"
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "peerId": "$callee",
+        "invite": [
+          "$third"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cleo Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "calleeShell",
+      "get": "meeting-upgraded",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cleo Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ],
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "calleeShell",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "rejoined": true,
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cleo Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "calleeShell",
+      "never": "meeting-signal"
+    },
+    {
+      "at": "caller",
+      "get": "meeting-joined",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$third"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-signal",
+      "data": {
+        "callId": "$meetingId",
+        "from": "$third",
+        "kind": "offer",
+        "description": "$offer",
+        "codec": {
+          "apple": false
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "send": "meeting-signal",
+      "data": {
+        "callId": "$meetingId",
+        "to": "$third",
+        "kind": "answer",
+        "description": {
+          "type": "answer"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected",
+      "with": "third"
+    },
+    {
+      "wait": 15000
+    },
+    {
+      "at": "calleeShell",
+      "send": "meeting-heartbeat",
+      "data": {
+        "callId": "$meetingId"
+      }
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "calleeShell",
+      "do": "open",
+      "target": {
+        "meeting": "$meetingId"
+      }
+    },
+    {
+      "at": "calleePage",
+      "do": "joinMeeting"
+    },
+    {
+      "at": "calleePage",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "rejoined": true,
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cleo Fixture",
+            "image": null,
+            "state": "joined"
+          }
+        ]
+      }
+    },
+    {
+      "at": "calleePage",
+      "send": "meeting-signal",
+      "data": {
+        "callId": "$meetingId",
+        "to": "$caller",
+        "kind": "offer",
+        "description": {
+          "type": "offer"
+        }
+      }
+    },
+    {
+      "at": "calleePage",
+      "send": "meeting-signal",
+      "data": {
+        "callId": "$meetingId",
+        "to": "$third",
+        "kind": "offer",
+        "description": {
+          "type": "offer"
+        }
+      }
+    },
+    {
+      "at": "calleeShell",
+      "get": "call-state",
+      "data": {
+        "callId": "$meetingId",
+        "peerId": "",
+        "since": 1764518400000,
+        "sid": "$sid:calleePage"
+      }
+    },
+    {
+      "at": "calleeShell",
+      "phase": "ended"
+    },
+    {
+      "at": "calleeShell",
+      "never": "hang-up"
+    },
+    {
+      "at": "calleeShell",
+      "never": "meeting-leave"
+    },
+    {
+      "at": "caller",
+      "link": "disconnected"
+    },
+    {
+      "at": "caller",
+      "get": "meeting-signal",
+      "data": {
+        "callId": "$meetingId",
+        "from": "$callee",
+        "kind": "offer",
+        "description": "$offer",
+        "codec": {
+          "apple": false
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "send": "meeting-signal",
+      "data": {
+        "callId": "$meetingId",
+        "to": "$callee",
+        "kind": "answer",
+        "description": {
+          "type": "answer"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected",
+      "with": "callee"
+    },
+    {
+      "wait": 25000
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    },
+    {
+      "at": "caller",
+      "never": "meeting-leave"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    }
+  ]
+}

@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The native call screen (calls/ui/CallActivity), full screen and over the lock screen as
+     WhatsApp's: the other person's picture filling the screen (or their initial), the small picture
+     of this side, the name and the clock, the notices a call screen must show, the caption lines,
+     and the buttons. The buttons are made by CallActivity (call_control.xml) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/callRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/enigmals_callBackground">
+
+    <!-- The engine puts the other side's picture here, shown whole -->
+    <FrameLayout
+        android:id="@+id/remoteVideo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:visibility="gone" />
+
+    <!-- Over a picture: dark veils at the top and the bottom keep the words and buttons readable -->
+    <View
+        android:id="@+id/scrimTop"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_gravity="top"
+        android:background="@drawable/enigmals_scrim_top"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/scrimBottom"
+        android:layout_width="match_parent"
+        android:layout_height="320dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/enigmals_scrim_bottom"
+        android:visibility="gone" />
+
+    <!-- Pointing on the other side's shared screen -->
+    <com.essiarab.enigmals.callscreen.PointerLayer
+        android:id="@+id/pointerLayer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/callContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
+
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageButton
+                    android:id="@+id/minimise"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/enigmals_round_control"
+                    android:contentDescription="@string/enigmals_callMinimise"
+                    android:src="@drawable/enigmals_ic_call_minimise" />
+
+                <!-- While the controls are away (ControlsAutoHide): the other side muted, this
+                     side's camera off. A screen reader keeps the controls, so it never needs these -->
+                <LinearLayout
+                    android:id="@+id/marks"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/markMuted"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/enigmals_round_control_video"
+                        android:padding="7dp"
+                        android:src="@drawable/enigmals_ic_call_mic_off"
+                        tools:ignore="ContentDescription" />
+
+                    <ImageView
+                        android:id="@+id/markCamera"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:background="@drawable/enigmals_round_control_video"
+                        android:padding="7dp"
+                        android:src="@drawable/enigmals_ic_call_video_off"
+                        tools:ignore="ContentDescription" />
+                </LinearLayout>
+            </FrameLayout>
+
+        </LinearLayout>
+
+        <!-- The other person's name and, once the call runs, its path: a turtle (relayed) or a bolt
+             (direct), a button that explains it. A long name gives way, the badge stays -->
+        <LinearLayout
+            android:id="@+id/titleRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/callTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:drawablePadding="8dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="2"
+                android:shadowColor="#80000000"
+                android:shadowRadius="0"
+                android:textColor="@color/enigmals_callText"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                tools:ignore="InefficientWeight" />
+
+            <ImageButton
+                android:id="@+id/pathBadge"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/enigmals_path_badge"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:visibility="gone"
+                tools:ignore="ContentDescription" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/callStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:shadowColor="#80000000"
+            android:shadowRadius="0"
+            android:textColor="@color/enigmals_callTextSecondary"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:id="@+id/notices"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:accessibilityLiveRegion="polite"
+            android:orientation="vertical" />
+
+        <!-- The other person's initial while there is no picture of them -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp">
+
+            <TextView
+                android:id="@+id/avatar"
+                android:layout_width="128dp"
+                android:layout_height="128dp"
+                android:layout_gravity="center"
+                android:background="@drawable/enigmals_avatar_background"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textColor="@color/enigmals_callText"
+                android:textSize="56sp" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/captions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/enigmals_veil_background"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone" />
+
+        <!-- The pointer, and the call grown into a group call: a line and its button -->
+        <LinearLayout
+            android:id="@+id/banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/enigmals_notice_background"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/bannerText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/enigmals_callNoticeText"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/bannerButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/enigmals_button_answer"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:textAllCaps="false"
+                android:textColor="#ffffff"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/mainRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/ringRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- This side's small picture: dragged anywhere, it snaps to the nearest corner (CallActivity
+         places it); a tap swaps it with the big one -->
+    <FrameLayout
+        android:id="@+id/localVideo"
+        android:layout_width="104dp"
+        android:layout_height="152dp"
+        android:layout_gravity="top|left"
+        android:background="@drawable/enigmals_local_video_background"
+        android:clipToOutline="true"
+        android:contentDescription="@string/enigmals_callYourPicture"
+        android:focusable="true"
+        android:importantForAccessibility="yes"
+        android:visibility="gone"
+        tools:ignore="RtlHardcoded" />
+
+    <!-- More: the controls a call needs less often, in a sheet over the bottom of the call; Done,
+         Back or a tap outside closes it -->
+    <FrameLayout
+        android:id="@+id/moreScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/enigmals_callScrim"
+        android:clickable="true"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/moreSheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:accessibilityPaneTitle="@string/enigmals_callMore"
+            android:background="@drawable/enigmals_sheet_background"
+            android:clickable="true"
+            android:focusable="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp">
+
+            <View
+                android:layout_width="36dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/enigmals_sheet_handle"
+                android:importantForAccessibility="no" />
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/moreGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <Button
+                android:id="@+id/moreDone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/enigmals_sheet_done"
+                android:minHeight="48dp"
+                android:stateListAnimator="@null"
+                android:text="@string/enigmals_callDone"
+                android:textAllCaps="false"
+                android:textColor="@color/enigmals_callText"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- The path badge's explanation: its title, a few words, Close; Back, Escape or a tap outside
+         closes it too -->
+    <FrameLayout
+        android:id="@+id/pathScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/enigmals_callScrim"
+        android:clickable="true"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/pathSheet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/enigmals_sheet_background"
+            android:clickable="true"
+            android:focusable="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp">
+
+            <View
+                android:layout_width="36dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/enigmals_sheet_handle"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/pathTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:drawablePadding="10dp"
+                android:gravity="center_vertical|start"
+                android:textAlignment="viewStart"
+                android:textColor="@color/enigmals_callText"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/pathBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textAlignment="viewStart"
+                android:textColor="@color/enigmals_callTextSecondary"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/pathClose"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/enigmals_sheet_done"
+                android:minHeight="48dp"
+                android:stateListAnimator="@null"
+                android:text="@string/enigmals_callClose"
+                android:textAllCaps="false"
+                android:textColor="@color/enigmals_callText"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- "Are you still there?" -->
+    <LinearLayout
+        android:id="@+id/inactivity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_margin="24dp"
+        android:accessibilityLiveRegion="assertive"
+        android:background="@drawable/enigmals_notice_background"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/enigmals_callStillThere"
+            android:textColor="@color/enigmals_callNoticeText"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/inactivityText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/enigmals_callNoticeText"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/keepCall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/enigmals_button_answer"
+            android:minHeight="56dp"
+            android:text="@string/enigmals_callKeep"
+            android:textAllCaps="false"
+            android:textColor="#ffffff"
+            android:textSize="16sp" />
+    </LinearLayout>
+</FrameLayout>

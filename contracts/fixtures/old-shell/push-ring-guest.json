@@ -1,0 +1,30 @@
+{
+  "oldShell": 1,
+  "name": "push-ring-guest",
+  "title": "A call link guest's ring on an Android phone: `guest` says so, there is no person to call back",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)"
+  ],
+  "clock": 1764460800000,
+  "fcm": [
+    {
+      "message": {
+        "token": "fcm-token-ben-android",
+        "data": {
+          "kind": "call",
+          "callId": "c-old-2",
+          "name": "Gia Guest",
+          "media": "video",
+          "url": "/guest-call/guest_665000000000000000000f30",
+          "decline": "eyJjIjoiYy1vbGQtMSIsInUiOiI2NjUwMDAwMDAwMDAwMDAwMDAwMDBiMDIiLCJ4IjoxNzY0NDYwODYwMDAwfQ.cWFpcsiwyWOKkd_GzFOc90ltylW2MNp-gVWPuzJF8hk",
+          "until": "1764460860000",
+          "guest": "1"
+        },
+        "android": {
+          "priority": "HIGH",
+          "ttl": "60s"
+        }
+      }
+    }
+  ]
+}

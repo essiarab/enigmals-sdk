@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enigmals_callChannelName">Inkomende oproepen</string>
+    <string name="enigmals_callChannelDescription">Oproepen op %1$s gaan over als een telefoongesprek.</string>
+    <string name="enigmals_callIncomingVideo">Inkomend videogesprek</string>
+    <string name="enigmals_callIncomingAudio">Inkomend gesprek</string>
+    <string name="enigmals_callGuestVideo">Inkomend videogesprek via uw bellink</string>
+    <string name="enigmals_callGuestAudio">Inkomend gesprek via uw bellink</string>
+    <string name="enigmals_callBlurWhole">Achtergrondvervaging is niet beschikbaar op dit apparaat, daarom wordt uw hele beeld vervaagd.</string>
+    <string name="enigmals_callOutgoing">Bellen…</string>
+    <string name="enigmals_missedChannelName">Gemiste oproepen</string>
+    <string name="enigmals_missedChannelDescription">Oproepen die u niet hebt opgenomen, met Terugbellen.</string>
+    <string name="enigmals_missedCall">Gemiste oproep</string>
+    <string name="enigmals_missedVideoCall">Gemist videogesprek</string>
+    <string name="enigmals_callBack">Terugbellen</string>
+    <string name="enigmals_callMessage">Bericht</string>
+    <string name="enigmals_ongoingChannelName">Lopende gesprekken</string>
+    <string name="enigmals_ongoingCall">Lopend gesprek</string>
+    <string name="enigmals_ongoingVideoCall">Lopend videogesprek</string>
+    <string name="enigmals_meetingGrewTitle">%1$s heeft iemand toegevoegd</string>
+    <string name="enigmals_meetingGrewText">Het gesprek gaat verder als groepsgesprek. Open %1$s om bij iedereen aan te sluiten.</string>
+    <string name="enigmals_callStartFailed">Het gesprek kon niet starten in de app. Belt u alstublieft vanuit de chat.</string>
+</resources>

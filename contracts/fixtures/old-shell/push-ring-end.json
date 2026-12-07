@@ -1,0 +1,38 @@
+{
+  "oldShell": 1,
+  "name": "push-ring-end",
+  "title": "A ring is over (answered, declined, given up): the Android phones stop ringing it",
+  "readBy": [
+    "Android 1.6.5 (the kit of 0.8.2)"
+  ],
+  "clock": 1764460800000,
+  "fcm": [
+    {
+      "message": {
+        "token": "fcm-token-ben-android",
+        "data": {
+          "kind": "call-end",
+          "callId": "c-old-1"
+        },
+        "android": {
+          "priority": "HIGH",
+          "ttl": "60s"
+        }
+      }
+    },
+    {
+      "message": {
+        "token": "fcm-token-ben-android-old",
+        "data": {
+          "kind": "call-end",
+          "callId": "c-old-1"
+        },
+        "android": {
+          "priority": "HIGH",
+          "ttl": "60s"
+        }
+      }
+    }
+  ],
+  "notes": "An iPhone learns it by asking the ring's status."
+}

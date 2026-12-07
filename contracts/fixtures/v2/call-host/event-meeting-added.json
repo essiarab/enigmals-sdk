@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "meeting.added",
+  "case": "meeting-added",
+  "title": "Cara was rung to a small meeting: the host pushes it to her when she is away",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-1",
+    "tenant": "acme",
+    "type": "meeting.added",
+    "at": 1764460800000,
+    "data": {
+      "callId": "mtg_f50-2",
+      "from": "emp_Ana-01",
+      "to": "1042",
+      "people": [
+        "emp_Ana-01",
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "1042"
+      ],
+      "context": null
+    }
+  }
+}

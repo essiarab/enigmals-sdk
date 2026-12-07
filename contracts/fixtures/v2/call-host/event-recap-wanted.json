@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "recap.wanted",
+  "case": "recap-wanted",
+  "title": "The transcript's recap is wanted: the host reads the lines and writes it",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-10",
+    "tenant": "acme",
+    "type": "recap.wanted",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "lines": 2
+    }
+  }
+}

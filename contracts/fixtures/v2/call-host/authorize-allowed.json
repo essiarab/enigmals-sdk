@@ -1,0 +1,72 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "allowed",
+  "title": "Ana calls Ben about an order they share: allowed, the callee's phone named, the lines kept, the assistant's notice allowed; Ana spares the call the relay's limit",
+  "notes": "keepCaptions is true only here: the host keeps the lines of a call about an order the two share. serverCaptions is true for every allowed call but a demo account's. `notices` lists the standing notices the host may turn on in this call (`assistant`, which the kits word themselves); `relayLimit` holds while nobody in the call is `relayExempt`, so Ana's calls run without it.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "media": "video",
+    "context": {
+      "order": "A-1042"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "device": null,
+      "relayExempt": true
+    },
+    "to": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "name": "Ben Fixture",
+        "img": null,
+        "lang": "nl",
+        "allow": true,
+        "path": "orders/A-1042/chat",
+        "peerPath": "orders/A-1042/chat?with=8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "devices": [
+          {
+            "id": "phone-0042",
+            "platform": "ios",
+            "app": "com.example.acme",
+            "token": "fcm-token-ben-fixture",
+            "voipToken": "voip-token-ben-fixture",
+            "callKey": "call-key-ben-fixture",
+            "calls": 2,
+            "session": "session-ben-fixture",
+            "endpoint": "https://push.example/ben-fixture-chrome",
+            "native": true
+          }
+        ]
+      }
+    ],
+    "context": {
+      "order": "A-1042"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": {
+        "warnS": 1500,
+        "limitS": 1800
+      },
+      "notices": [
+        "assistant"
+      ],
+      "keepCaptions": true,
+      "serverCaptions": true,
+      "translate": true
+    }
+  }
+}

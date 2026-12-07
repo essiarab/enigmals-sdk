@@ -1,0 +1,510 @@
+{
+  "messaging": 2,
+  "name": "handover-roster",
+  "title": "Ana hands Ben's conversation to Cara: Cara is in, Ana left; Ben's device is asked to change the MLS group; Cara is welcomed and writes, Ana no longer can",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    }
+  },
+  "conversations": {
+    "order": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "host": [
+    "converse-order.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone",
+    "caraLaptop"
+  ],
+  "notes": "A removal must be committed before anything else is sent (commit_needed). Cara reads from the start, as today's hand-over gives her: the person handing over shares the content keys of the history with her inside the group (a `keys` entry with why: handover, e2ee.md 3.4), which is content and not this scenario's.",
+  "steps": [
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "direct",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:order",
+        "users": [
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:order",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "before-handover",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-before-handover",
+        "sealed": "sealed-before-handover"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:before-handover",
+          "conv": "$conv:order",
+          "seq": 2,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-before-handover",
+          "sealed": "sealed-before-handover",
+          "size": 22
+        }
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "mls:publish",
+      "data": {
+        "device": "cara-laptop-01",
+        "packages": [
+          "kp-caraLaptop-1"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 1,
+        "total": "*"
+      }
+    },
+    {
+      "host": "conversations",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "kind": "direct",
+        "pair": [
+          "1042",
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ],
+        "members": [
+          {
+            "id": "1042",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "emp_Ana-01",
+            "state": "left",
+            "can": [],
+            "from": "start",
+            "until": "now"
+          }
+        ],
+        "context": {
+          "order": "A-1042"
+        },
+        "policy": {
+          "maxMembers": 2,
+          "leaseS": 86400
+        },
+        "rosterRev": 1764460860000
+      },
+      "answer": {
+        "id": "$conv:order",
+        "seq": 2
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "get": "conv:changed",
+      "data": {
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "sendable": true,
+          "mine": {
+            "from": 0
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:needed",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "add": [
+          {
+            "user": "$cara",
+            "device": "cara-laptop-01"
+          }
+        ],
+        "remove": [
+          {
+            "user": "$ana",
+            "device": "ana-laptop-01"
+          }
+        ],
+        "must": true
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "before-commit",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-before-commit",
+        "sealed": "sealed-before-commit"
+      },
+      "ack": {
+        "ok": false,
+        "code": "commit_needed",
+        "needed": true
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:order",
+        "users": [
+          "$cara"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$cara",
+            "device": "cara-laptop-01",
+            "package": "kp-caraLaptop-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "handover",
+        "kind": "commit",
+        "epoch": 1,
+        "body": "commit-handover",
+        "commit": {
+          "adds": [
+            "$cara"
+          ],
+          "removes": [
+            "$ana"
+          ],
+          "devices": {
+            "add": [
+              {
+                "user": "$cara",
+                "device": "cara-laptop-01"
+              }
+            ],
+            "drop": [
+              {
+                "user": "$ana",
+                "device": "ana-laptop-01"
+              }
+            ]
+          }
+        },
+        "info": "info-handover",
+        "welcome": {
+          "to": [
+            {
+              "user": "$cara",
+              "device": "cara-laptop-01"
+            }
+          ],
+          "body": "welcome-handover"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:handover",
+          "conv": "$conv:order",
+          "seq": 3,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "kind": "commit",
+          "epoch": 1,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$cara"
+            ],
+            "removes": [
+              "$ana"
+            ],
+            "devices": {
+              "add": [
+                {
+                  "user": "$cara",
+                  "device": "cara-laptop-01"
+                }
+              ],
+              "drop": [
+                {
+                  "user": "$ana",
+                  "device": "ana-laptop-01"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 2,
+        "body": "welcome-handover"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "too-late",
+        "kind": "application",
+        "epoch": 2,
+        "body": "kf-too-late",
+        "sealed": "sealed-too-late"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "cara-here",
+        "kind": "application",
+        "epoch": 2,
+        "body": "kf-cara-here",
+        "sealed": "sealed-cara-here"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:cara-here",
+          "conv": "$conv:order",
+          "seq": 4,
+          "from": "$cara",
+          "device": "cara-laptop-01",
+          "kind": "application",
+          "epoch": 2,
+          "body": "kf-cara-here",
+          "sealed": "sealed-cara-here",
+          "size": 16
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "msg:new",
+      "data": {
+        "conv": "$conv:order",
+        "message": {
+          "id": "$msg:cara-here",
+          "conv": "$conv:order",
+          "seq": 4,
+          "from": "$cara",
+          "device": "cara-laptop-01",
+          "kind": "application",
+          "epoch": 2,
+          "body": "kf-cara-here",
+          "sealed": "sealed-cara-here",
+          "size": 16
+        },
+        "clientId": "$absent"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "never": "msg:new",
+      "data": {
+        "message": {
+          "seq": 4
+        }
+      }
+    }
+  ]
+}

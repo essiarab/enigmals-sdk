@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "rooms/recap",
+  "method": "PUT",
+  "case": "recap-queued",
+  "title": "The host's AI is away: the recap is queued, and written when it is back",
+  "notes": "`queued` keeps the recap open: the room shows it as queued (the host's page says when it comes, in its own words), `rooms/transcript` still answers its lines, and the host gives it back `ready` (or `failed`) when its AI is back. A queued recap the host has not given back within 7 days reads failed.",
+  "request": {
+    "v": 2,
+    "room": "room0000000000000000r1",
+    "status": "queued"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "kept": true
+  }
+}

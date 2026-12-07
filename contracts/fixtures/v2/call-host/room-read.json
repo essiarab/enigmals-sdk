@@ -1,0 +1,39 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "read",
+  "title": "Cara, never in it, reads an ended link meeting's Q&A she signed up for",
+  "request": {
+    "v": 2,
+    "action": "read",
+    "room": "room0000000000000000r1",
+    "kind": "link",
+    "host": "emp_Ana-01",
+    "person": "1042"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "person": {
+      "id": "1042",
+      "name": "Cara",
+      "img": null,
+      "lang": "fr",
+      "role": "member"
+    },
+    "policy": {
+      "maxPeople": 50,
+      "maxSenders": 12,
+      "guests": false,
+      "chat": true,
+      "ai": {
+        "stt": false,
+        "transcript": false,
+        "recap": false
+      },
+      "recording": "off"
+    }
+  }
+}

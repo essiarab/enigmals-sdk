@@ -1,0 +1,61 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "no-context",
+  "title": "Cara calls Ana with no context: allowed, live captions on demand, nothing kept, the relay's time limit on for the two",
+  "request": {
+    "v": 2,
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "to": [
+      "emp_ana-01"
+    ],
+    "media": "audio",
+    "fromDevice": "fcm-token-ben-fixture"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture",
+      "img": null,
+      "lang": "nl",
+      "device": {
+        "id": "phone-0042",
+        "platform": "ios",
+        "app": "com.example.acme",
+        "token": "fcm-token-ben-fixture",
+        "voipToken": "voip-token-ben-fixture",
+        "callKey": "call-key-ben-fixture",
+        "calls": 2,
+        "session": "session-ben-fixture",
+        "endpoint": "https://push.example/ben-fixture-chrome",
+        "native": true
+      }
+    },
+    "to": [
+      {
+        "id": "emp_ana-01",
+        "name": "Finn Fixture",
+        "img": null,
+        "lang": "fi",
+        "allow": true,
+        "path": "app://people/8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "peerPath": "app://people/emp_ana-01",
+        "devices": []
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": {
+        "warnS": 1500,
+        "limitS": 1800
+      },
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    }
+  }
+}

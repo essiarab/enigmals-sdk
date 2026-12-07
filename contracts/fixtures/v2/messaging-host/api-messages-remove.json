@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "messages/remove",
+  "method": "POST",
+  "case": "remove",
+  "title": "A moderator takes a message down: its ciphertext and files go, a tombstone keeps its place",
+  "request": {
+    "v": 2,
+    "id": "665000000000000000000d91",
+    "by": "moderation"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "removed": true
+  }
+}

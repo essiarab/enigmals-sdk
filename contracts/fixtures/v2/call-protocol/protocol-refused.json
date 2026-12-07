@@ -1,0 +1,101 @@
+{
+  "protocol": 2,
+  "name": "protocol-refused",
+  "title": "A connection that is not of version 2 is refused before anything is read: a socket without v, of v 1 or of v 3; a phone's session of v 1 is answered 426",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "calleeShell": {
+      "person": "callee",
+      "peer": "caller",
+      "shell": true
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [
+    "caller"
+  ],
+  "needs": [
+    "native-session"
+  ],
+  "host": [],
+  "notes": "The refusal is socket.io's connect_error, its data { code: protocol, speaks: [2] }: the web client's state `outdated` (its host reloads the page). The 426 is checked first, as in version 1, and names `min`; a phone kit of 0.10.0 tells its app `updateRequired`, and opens the call in the page as for any 426.",
+  "steps": [
+    {
+      "at": "caller",
+      "connect": {},
+      "refused": {
+        "code": "protocol",
+        "speaks": [
+          2
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "connect": {
+        "v": 1
+      },
+      "refused": {
+        "code": "protocol",
+        "speaks": [
+          2
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "connect": {
+        "v": 3
+      },
+      "refused": {
+        "code": "protocol",
+        "speaks": [
+          2
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "idle"
+    },
+    {
+      "at": "caller",
+      "state": "outdated"
+    },
+    {
+      "at": "calleeShell",
+      "session": {
+        "v": 1,
+        "ticket": "ticket-fixture-1"
+      },
+      "status": 426,
+      "answer": {
+        "code": "APP_TOO_OLD",
+        "min": 2
+      }
+    },
+    {
+      "at": "calleeShell",
+      "updateRequired": true
+    },
+    {
+      "at": "caller",
+      "connect": {
+        "v": 2
+      }
+    }
+  ]
+}

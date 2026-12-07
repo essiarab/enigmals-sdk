@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button of the call screen: a round icon and its name under it (CallActivity.Control, which
+     gives the icon its description) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:minWidth="64dp"
+    android:orientation="vertical"
+    android:paddingHorizontal="4dp">
+
+    <ImageButton
+        android:id="@+id/controlButton"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/enigmals_round_control"
+        android:scaleType="center"
+        tools:ignore="ContentDescription" />
+
+    <TextView
+        android:id="@+id/controlLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="2"
+        android:maxWidth="88dp"
+        android:shadowColor="#80000000"
+        android:shadowRadius="0"
+        android:textColor="@color/enigmals_callText"
+        android:textSize="12sp" />
+</LinearLayout>

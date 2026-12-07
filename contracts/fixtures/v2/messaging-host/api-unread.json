@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "unread",
+  "method": "GET",
+  "case": "unread",
+  "title": "Ben's unread counts, for the badge of a push about to be sent",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "conversations": 2,
+    "messages": 3
+  }
+}

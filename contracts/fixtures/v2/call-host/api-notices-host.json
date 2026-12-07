@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "notices",
+  "method": "POST",
+  "case": "notices-host",
+  "title": "The host's own word to Ana's pages: a transcript of her call with Ben is ready",
+  "notes": "Sent as `host-notice` to the person's pages (never to a phone's call socket), for a code of the tenant's own list; the service does not read `data`.",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01",
+    "code": "transcript-available",
+    "data": {
+      "callId": "c-1",
+      "with": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "sent": 2
+  }
+}

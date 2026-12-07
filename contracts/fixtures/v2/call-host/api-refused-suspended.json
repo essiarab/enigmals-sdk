@@ -1,0 +1,16 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "admin/calls",
+  "method": "GET",
+  "case": "refused-suspended",
+  "title": "A suspended tenant's host asks its live calls: refused, the tenant is suspended",
+  "notes": "While its tenant is suspended, every call of the host API but `status`, `usage`, `users/export` and `DELETE users/:id` answers 403 with `error: tenant-suspended` (REFUSALS), whatever its request. The host does not ask again until `tenant.status` says active, or `status` does.",
+  "request": {
+    "v": 2
+  },
+  "status": 403,
+  "answer": {
+    "error": "tenant-suspended"
+  }
+}

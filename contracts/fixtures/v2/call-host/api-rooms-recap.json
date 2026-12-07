@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "rooms/recap",
+  "method": "PUT",
+  "case": "rooms/recap",
+  "title": "The host's model wrote the recap",
+  "request": {
+    "v": 2,
+    "room": "room0000000000000000r1",
+    "status": "ready",
+    "summary": "A short review of the week.",
+    "keyPoints": [
+      "The numbers are in"
+    ],
+    "actionItems": [
+      "Ben shares the sheet"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "kept": true
+  }
+}

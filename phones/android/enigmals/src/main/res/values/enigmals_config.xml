@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The kit's settings an app may give as resources (docs/design/reach-sensor.md 2). The reach
+     sensor's STUN servers before any call named the service's own (its session's iceServers): STUN
+     only, never a relay; the sensor asks the first two of distinct hosts. None by default: an app
+     names its own, or the sensor waits for the first call's -->
+<resources>
+    <string-array name="enigmals_reach_stun" translatable="false" />
+</resources>

@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-tenant",
+  "title": "The service's light, and the asking tenant's own status: active",
+  "notes": "`tenant.status` is the tenant's own (`pending`, `active`, `suspended`; docs/design/tenants-console.md 3.1). A host may show it to its admin and stop asking what a suspended tenant is refused.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "standalone",
+    "turn": "up",
+    "tenant": {
+      "status": "active"
+    }
+  }
+}

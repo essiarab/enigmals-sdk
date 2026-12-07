@@ -1,0 +1,285 @@
+{
+  "messaging": 2,
+  "name": "group-start-and-welcome",
+  "title": "Ana starts the group's MLS group: Ben and Cara are welcomed; Dan, only invited, is not, and cannot claim nor be claimed",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    },
+    "danLaptop": {
+      "person": "dan",
+      "device": "dan-laptop-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-7"
+    }
+  },
+  "host": [
+    "converse-group.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone",
+    "caraLaptop",
+    "danLaptop"
+  ],
+  "steps": [
+    {
+      "at": "danLaptop",
+      "send": "mls:publish",
+      "data": {
+        "device": "dan-laptop-01",
+        "packages": [
+          "kp-danLaptop-1"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 1,
+        "total": "*"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "mls:publish",
+      "data": {
+        "device": "cara-laptop-01",
+        "packages": [
+          "kp-caraLaptop-1",
+          "kp-caraLaptop-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "group:team-7",
+        "context": {
+          "team": "team-7"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:group",
+          "key": "group:team-7",
+          "kind": "group",
+          "epoch": 0,
+          "members": [
+            {
+              "id": "$ana",
+              "state": "in"
+            },
+            {
+              "id": "$ben",
+              "state": "in"
+            },
+            {
+              "id": "$cara",
+              "state": "in"
+            },
+            {
+              "id": "$dan",
+              "state": "invited"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:group",
+        "users": [
+          "$ben",
+          "$cara"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          },
+          {
+            "user": "$cara",
+            "device": "cara-laptop-01",
+            "package": "kp-caraLaptop-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:group",
+        "clientId": "start",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-start",
+        "commit": {
+          "adds": [
+            "$ben",
+            "$cara"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              },
+              {
+                "user": "$cara",
+                "device": "cara-laptop-01"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-start",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            },
+            {
+              "user": "$cara",
+              "device": "cara-laptop-01"
+            }
+          ],
+          "body": "welcome-start"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:start",
+          "conv": "$conv:group",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben",
+              "$cara"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                },
+                {
+                  "user": "$cara",
+                  "device": "cara-laptop-01"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:group",
+        "epoch": 1,
+        "body": "welcome-start"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:group",
+        "epoch": 1,
+        "body": "welcome-start"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:group",
+        "users": [
+          "$dan"
+        ]
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "danLaptop",
+      "never": "mls:welcome"
+    },
+    {
+      "at": "danLaptop",
+      "never": "msg:new"
+    }
+  ]
+}

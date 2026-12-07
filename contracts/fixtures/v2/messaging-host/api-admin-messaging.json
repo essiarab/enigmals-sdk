@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "admin/messaging",
+  "method": "GET",
+  "case": "admin",
+  "title": "The admin's page: counts by day, no words",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "days": [
+      {
+        "day": "2025-11-30",
+        "messages": 46,
+        "conversations": 8,
+        "senders": 9
+      }
+    ]
+  }
+}

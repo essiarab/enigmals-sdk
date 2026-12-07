@@ -1,0 +1,78 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "group",
+  "title": "A group's call of four, or Add someone: each person answered on their own",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042",
+      "a"
+    ],
+    "media": "video",
+    "context": null,
+    "groupId": "team-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "device": null
+    },
+    "to": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "name": "Ben Fixture",
+        "img": null,
+        "lang": "nl",
+        "allow": true,
+        "path": "teams/team-7",
+        "peerPath": "teams/team-7",
+        "devices": [
+          {
+            "id": "phone-0042",
+            "platform": "ios",
+            "app": "com.example.acme",
+            "token": "fcm-token-ben-fixture",
+            "voipToken": "voip-token-ben-fixture",
+            "callKey": "call-key-ben-fixture",
+            "calls": 2,
+            "session": "session-ben-fixture",
+            "endpoint": "https://push.example/ben-fixture-chrome",
+            "native": true
+          }
+        ]
+      },
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "allow": true,
+        "path": "teams/team-7",
+        "peerPath": "teams/team-7",
+        "devices": []
+      },
+      {
+        "id": "a",
+        "allow": false
+      }
+    ],
+    "context": null,
+    "groupId": "team-7",
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    }
+  }
+}

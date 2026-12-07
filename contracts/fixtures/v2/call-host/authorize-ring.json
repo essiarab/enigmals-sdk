@@ -1,0 +1,53 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "ring",
+  "title": "A ring: Ana rings Cara, whose page is on screen at the host's site",
+  "notes": "`ring: true` says the service rings those allowed now, itself; each allowed person then carries `onScreen`, whether a page of theirs is on screen at the host's site (the host's presence, read with the answer: no second round trip). The service then rings only their phones that take calls natively, and says it in `ring.started`; the host sends no web push.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "1042"
+    ],
+    "media": "video",
+    "ring": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "relayExempt": true,
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/emp_Ana-01",
+        "peerPath": "app://people/1042",
+        "devices": [],
+        "onScreen": true
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    },
+    "apart": []
+  }
+}

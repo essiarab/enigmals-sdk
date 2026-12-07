@@ -1,0 +1,351 @@
+{
+  "messaging": 2,
+  "name": "read-receipt-and-device-sync",
+  "title": "Ben reads on his laptop: Ana sees the receipt, Ben's phone clears its unread at once, the host is told",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "benLaptop": {
+      "person": "ben",
+      "device": "ben-laptop-01"
+    }
+  },
+  "conversations": {
+    "order": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "host": [
+    "converse-order.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone",
+    "benLaptop"
+  ],
+  "steps": [
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "benLaptop",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-laptop-01",
+        "packages": [
+          "kp-benLaptop-1",
+          "kp-benLaptop-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "direct",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:order",
+        "users": [
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          },
+          {
+            "user": "$ben",
+            "device": "ben-laptop-01",
+            "package": "kp-benLaptop-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              },
+              {
+                "user": "$ben",
+                "device": "ben-laptop-01"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            },
+            {
+              "user": "$ben",
+              "device": "ben-laptop-01"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:order",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                },
+                {
+                  "user": "$ben",
+                  "device": "ben-laptop-01"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benLaptop",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "one",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-one",
+        "sealed": "sealed-one"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:one",
+          "conv": "$conv:order",
+          "seq": 2,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-one",
+          "sealed": "sealed-one",
+          "size": 10
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "two",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-two",
+        "sealed": "sealed-two"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:two",
+          "conv": "$conv:order",
+          "seq": 3,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-two",
+          "sealed": "sealed-two",
+          "size": 10
+        }
+      }
+    },
+    {
+      "at": "benLaptop",
+      "get": "msg:new",
+      "data": {
+        "conv": "$conv:order",
+        "message": {
+          "id": "$msg:two",
+          "conv": "$conv:order",
+          "seq": 3,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-two",
+          "sealed": "sealed-two",
+          "size": 10
+        },
+        "clientId": "$absent"
+      }
+    },
+    {
+      "at": "benLaptop",
+      "send": "msg:read",
+      "data": {
+        "conv": "$conv:order",
+        "seq": 3
+      },
+      "ack": {
+        "ok": true,
+        "read": 3,
+        "unread": 0
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "msg:read",
+      "data": {
+        "conv": "$conv:order",
+        "user": "$ben",
+        "seq": 3
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "msg:read",
+      "data": {
+        "conv": "$conv:order",
+        "user": "$ben",
+        "seq": 3
+      }
+    },
+    {
+      "told": "conversation.read",
+      "data": {
+        "conv": "$conv:order",
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "user": "$ben",
+        "seq": 3
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:read",
+      "data": {
+        "conv": "$conv:order",
+        "seq": 2
+      },
+      "ack": {
+        "ok": true,
+        "read": 3,
+        "unread": 0
+      }
+    }
+  ]
+}

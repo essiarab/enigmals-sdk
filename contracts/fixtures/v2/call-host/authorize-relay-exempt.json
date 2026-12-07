@@ -1,0 +1,60 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "relay-exempt",
+  "title": "Ana adds Cara to her call with Ben: Cara is spared the relay's limit, so the meeting has none while she is in it",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "1042"
+    ],
+    "media": "video",
+    "context": {
+      "order": "A-1045"
+    },
+    "alongside": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": null,
+      "lang": "de",
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "allow": true,
+        "path": "orders/A-1045/chat",
+        "peerPath": null,
+        "devices": [],
+        "relayExempt": true,
+        "meetings": true
+      }
+    ],
+    "context": {
+      "order": "A-1045"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": {
+        "warnS": 30,
+        "limitS": 60
+      },
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true
+    },
+    "apart": []
+  }
+}

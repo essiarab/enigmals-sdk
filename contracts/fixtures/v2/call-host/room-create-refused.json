@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "room",
+  "case": "refused-own-code",
+  "title": "Ben may not host an HD meeting: refused with the host's own code, which the room's page is given",
+  "request": {
+    "v": 2,
+    "action": "create",
+    "room": null,
+    "kind": "hd",
+    "host": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "person": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": false,
+    "why": "hd-not-in-plan"
+  }
+}

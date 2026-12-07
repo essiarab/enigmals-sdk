@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "conversation.refused",
+  "case": "conversation.refused",
+  "title": "Dan was refused a conversation (a counter)",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "conversation.refused",
+    "at": 1764460860000,
+    "data": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "from": "a"
+    }
+  }
+}

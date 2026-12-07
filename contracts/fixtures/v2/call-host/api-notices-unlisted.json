@@ -1,0 +1,24 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "notices",
+  "method": "POST",
+  "case": "notices-unlisted",
+  "title": "A notice whose code the call's policy does not list: sent to nobody",
+  "notes": "A standing notice reaches a call only for a code its `authorize` answer listed in `policy.notices`.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "code": "recording",
+    "call": {
+      "with": "emp_Ana-01",
+      "on": true,
+      "text": "Dit gesprek wordt opgenomen."
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "sent": 0
+  }
+}

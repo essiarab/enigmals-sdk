@@ -1,0 +1,67 @@
+{
+  "protocol": 2,
+  "name": "refused",
+  "title": "The caller is in a call on another device: the call is refused",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    }
+  },
+  "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+  "web": [
+    "caller"
+  ],
+  "needs": [],
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-refused",
+      "data": {
+        "to": "$callee",
+        "peerId": "zoe_"
+      }
+    },
+    {
+      "at": "caller",
+      "phase": "ended"
+    },
+    {
+      "at": "caller",
+      "endReason": "refused"
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    }
+  ]
+}

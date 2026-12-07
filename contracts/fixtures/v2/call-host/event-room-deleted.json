@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.deleted",
+  "case": "room-deleted",
+  "title": "The meeting is gone (deleted by its host, or 30 days after its end)",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-4",
+    "tenant": "acme",
+    "type": "room.deleted",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "people": [
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "1042"
+      ]
+    }
+  }
+}

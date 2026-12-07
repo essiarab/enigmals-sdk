@@ -1,0 +1,35 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "users-export",
+  "title": "My data: the person's call records, events and links",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "records": [
+      {
+        "callId": "call-fixture-1",
+        "people": [
+          "emp_Ana-01",
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ],
+        "startedAt": 1764460800000
+      }
+    ],
+    "events": [
+      {
+        "kind": "answered",
+        "callId": "call-fixture-1",
+        "at": 1764460805000
+      }
+    ],
+    "links": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "usage",
+  "method": "GET",
+  "case": "usage",
+  "title": "The admin's usage page: the month so far, by day, and the tenant's limits",
+  "request": {
+    "v": 2,
+    "month": "2026-12"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "month": "2026-12",
+    "counts": {
+      "messages": 1250,
+      "conversations": 40,
+      "calls": 31,
+      "callMinutes": 412,
+      "rooms": 3,
+      "roomMinutes": 540,
+      "pushSends": 96,
+      "storageBytes": 734003200,
+      "turnBytes": 2700000000,
+      "sfuBytes": 1312500000,
+      "turnMeasuredBytes": 2100000000
+    },
+    "days": [
+      {
+        "day": "2026-12-01",
+        "counts": {
+          "messages": 600,
+          "conversations": 25,
+          "calls": 14,
+          "callMinutes": 180,
+          "pushSends": 40,
+          "storageBytes": 712000000
+        }
+      },
+      {
+        "day": "2026-12-02",
+        "counts": {
+          "messages": 650,
+          "conversations": 15,
+          "calls": 17,
+          "callMinutes": 232,
+          "rooms": 3,
+          "roomMinutes": 540,
+          "pushSends": 56,
+          "storageBytes": 734003200
+        }
+      }
+    ],
+    "limits": {
+      "messages": 100000,
+      "storageBytes": 5000000000,
+      "turnBytes": 50000000000,
+      "sfuBytes": 20000000000
+    },
+    "warnAt": 0.8
+  }
+}

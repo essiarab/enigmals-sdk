@@ -1,0 +1,342 @@
+{
+  "protocol": 2,
+  "name": "relay-limit",
+  "title": "The relay's time limit is the host's: warned at its warnS, lifted while someone spared is in the meeting the call grew into, back when they leave, the meeting ended at its limitS",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "third": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "third": {
+      "person": "third",
+      "peer": "caller",
+      "page": "meeting"
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [
+    "caller",
+    "callee",
+    "third"
+  ],
+  "needs": [],
+  "host": [
+    "authorize-relay-limit.json",
+    "authorize-relay-exempt.json"
+  ],
+  "notes": "The limit counts the call's relayed time from its first relayed path, whoever is in it; it applies whenever nobody in the call is spared, so a limit that comes back past its end ends the meeting at once (anyone in it sends meeting-end). A two-person call ends at its limit by either engine's hang-up { reason: relay-limit }.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "video"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "video",
+        "context": {
+          "order": "A-1045"
+        },
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": {
+          "warnS": 30,
+          "limitS": 60
+        }
+      }
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": {
+          "order": "A-1045"
+        },
+        "callId": "$callId",
+        "media": "video",
+        "early": true,
+        "relayLimit": {
+          "warnS": 30,
+          "limitS": 60
+        }
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "answer"
+    },
+    {
+      "at": "callee",
+      "send": "answer-call",
+      "data": {
+        "to": "$caller",
+        "answer": {
+          "type": "answer"
+        },
+        "codec": "*"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-answered",
+      "data": {
+        "from": "$callee",
+        "answer": "$answer"
+      }
+    },
+    {
+      "at": "caller",
+      "link": "connected"
+    },
+    {
+      "at": "callee",
+      "link": "connected"
+    },
+    {
+      "at": "caller",
+      "phase": "inCall"
+    },
+    {
+      "at": "callee",
+      "phase": "inCall"
+    },
+    {
+      "at": "caller",
+      "send": "call-relay",
+      "data": {
+        "relayed": true
+      }
+    },
+    {
+      "at": "callee",
+      "send": "call-relay",
+      "data": {
+        "relayed": true
+      }
+    },
+    {
+      "wait": 30000
+    },
+    {
+      "at": "caller",
+      "notice": "relay-warning"
+    },
+    {
+      "at": "callee",
+      "notice": "relay-warning"
+    },
+    {
+      "wait": 10000
+    },
+    {
+      "at": "caller",
+      "do": "addSomeone",
+      "person": "third"
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "peerId": "$callee",
+        "invite": [
+          "$third"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": {
+          "warnS": 30,
+          "limitS": 60
+        },
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cara Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-upgraded",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": {
+          "warnS": 30,
+          "limitS": 60
+        },
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "third",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": null,
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cara Fixture",
+            "image": null,
+            "state": "joined"
+          }
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-people",
+      "data": {
+        "callId": "$meetingId",
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-people",
+      "data": {
+        "callId": "$meetingId",
+        "relayLimit": null
+      }
+    },
+    {
+      "wait": 30000
+    },
+    {
+      "at": "caller",
+      "never": "meeting-end"
+    },
+    {
+      "at": "callee",
+      "never": "meeting-end"
+    },
+    {
+      "at": "third",
+      "send": "meeting-leave",
+      "data": {
+        "callId": "$meetingId"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-people",
+      "data": {
+        "callId": "$meetingId",
+        "relayLimit": {
+          "warnS": 30,
+          "limitS": 60
+        }
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-people",
+      "data": {
+        "callId": "$meetingId",
+        "relayLimit": {
+          "warnS": 30,
+          "limitS": 60
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "send": "meeting-end",
+      "data": {
+        "callId": "$meetingId",
+        "reason": "relay-limit"
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-ended",
+      "data": {
+        "callId": "$meetingId",
+        "reason": "relay-limit"
+      }
+    },
+    {
+      "at": "caller",
+      "endReason": "relay-limit"
+    },
+    {
+      "at": "callee",
+      "endReason": "relay-limit"
+    }
+  ]
+}

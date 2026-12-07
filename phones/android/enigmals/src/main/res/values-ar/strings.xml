@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enigmals_callChannelName">المكالمات الواردة</string>
+    <string name="enigmals_callChannelDescription">ترن المكالمات على %1$s كما ترن المكالمة الهاتفية.</string>
+    <string name="enigmals_callIncomingVideo">مكالمة فيديو واردة</string>
+    <string name="enigmals_callIncomingAudio">مكالمة واردة</string>
+    <string name="enigmals_callGuestVideo">مكالمة فيديو واردة عبر رابط الاتصال الخاص بك</string>
+    <string name="enigmals_callGuestAudio">مكالمة واردة عبر رابط الاتصال الخاص بك</string>
+    <string name="enigmals_callBlurWhole">تمويه الخلفية غير متاح على هذا الجهاز، لذا تُموه صورتك بالكامل.</string>
+    <string name="enigmals_callOutgoing">جارٍ الاتصال…</string>
+    <string name="enigmals_missedChannelName">المكالمات الفائتة</string>
+    <string name="enigmals_missedChannelDescription">المكالمات التي لم يتم الرد عليها، مع زر معاودة الاتصال.</string>
+    <string name="enigmals_missedCall">مكالمة فائتة</string>
+    <string name="enigmals_missedVideoCall">مكالمة فيديو فائتة</string>
+    <string name="enigmals_callBack">معاودة الاتصال</string>
+    <string name="enigmals_callMessage">رسالة</string>
+    <string name="enigmals_ongoingChannelName">المكالمات الجارية</string>
+    <string name="enigmals_ongoingCall">مكالمة جارية</string>
+    <string name="enigmals_ongoingVideoCall">مكالمة فيديو جارية</string>
+    <string name="enigmals_meetingGrewTitle">%1$s: تمت إضافة شخص إلى المكالمة</string>
+    <string name="enigmals_meetingGrewText">تستمر المكالمة مكالمةً جماعية. يُرجى فتح %1$s للانضمام إلى الجميع.</string>
+    <string name="enigmals_callStartFailed">تعذّر بدء المكالمة في التطبيق. يُرجى الاتصال من المحادثة.</string>
+</resources>

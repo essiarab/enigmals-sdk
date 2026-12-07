@@ -1,0 +1,49 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "users/export",
+  "title": "Ben's data, with his part of the rooms",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "records": [],
+    "events": [],
+    "links": [],
+    "rooms": [
+      {
+        "room": "room0000000000000000r1",
+        "title": "Weekly review",
+        "kind": "hd",
+        "role": "audience",
+        "status": "ended",
+        "startsAt": 1764547200000,
+        "minutes": 60,
+        "state": "left",
+        "invited": true,
+        "consentAt": null,
+        "joinedAt": 1764547200000,
+        "leftAt": 1764550800000,
+        "lines": [
+          {
+            "text": "Thanks, the numbers are in.",
+            "at": 1764547204000
+          }
+        ],
+        "entries": [
+          {
+            "kind": "chat",
+            "text": "Hello",
+            "at": 1764547202000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+# Security overview
+
+How EnigmaLS protects what people say and send: which keys exist and where they live, what is
+sealed and how, what the service can still see, and the limits. It is written from the code as it
+is in release 0.10.0. The exact fields are in the [reference](reference/README.md).
+
+Words used here. **The service**: EnigmaLS, the server side. **The host**: your app and its server.
+**Device**: one installation that holds keys (a browser profile, a phone app). **Sealed**: encrypted
+on a device under a key the service never has.
+
+## In short
+
+- **Messages and files** are end-to-end encrypted with MLS ([RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)).
+  The service stores sealed entries and public keys. It holds no private key.
+- **Two-person calls and small meetings** (up to four people) are peer to peer: the media is
+  encrypted between the devices with DTLS-SRTP, directly or through a relay that cannot open it.
+- **HD meetings** go through a media server (an SFU). A room that is encrypted seals every audio and
+  video frame with SFrame ([RFC 9605](https://www.rfc-editor.org/rfc/rfc9605)) under keys from an MLS
+  group of the room, so the media server forwards frames it cannot open.
+- **Keys are made and kept on people's devices.** Your server never sees one either.
+- **Metadata stays visible** to the service: who talks to whom, when, and how much. The list is
+  below, in full.
+
+## The keys
+
+| Key | Kind | Where its private half lives | What it does |
+| :--- | :--- | :--- | :--- |
+| Account key | ECDSA P-256 | on the person's devices, wrapped under each device's storage key; in the person's backup, wrapped under the backup key | signs the person's list of devices; its hash is the person's security code |
+| Device key | ECDSA P-256, signing only | on that device only, not extractable | proves the device to the service and binds the device's MLS key |
+| Storage key | AES-256-GCM | on that device only, not extractable | wraps everything the device stores: the account key, the MLS state, the content keys, the readable messages |
+| MLS keys | the suite's (X25519, Ed25519) | in the encryption engine's state, under the storage key | the MLS groups |
+| Content key | 32 random bytes, new for every message and every file | on the members' devices; sealed in each member's backup | seals one message or one file |
+| Backup key | 32 random bytes | nowhere in clear: wrapped by the person's passkey or recovery code | opens the person's backup |
+| Guest key | ECDSA P-256 | in the guest's page, in memory only | a guest's place in an encrypted room, for one meeting |
+
+The MLS cipher suite is the mandatory one, `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. The
+library is OpenMLS, inside a Rust core that is compiled to WebAssembly for browsers (it runs in a
+worker) and bound to Kotlin and Swift for the phone kits.
+
+**The key directory** is the service's list of public keys: each person's account key and their
+signed list of devices, with a log in which every revision carries the hash of the one before. A
+device is added only with the account key's signature, so the service cannot add a device of its
+own to a person. Removing a device needs no signature: removing can leak nothing.
+
+## Devices and backup
+
+- **The first device** makes the account key and its own keys when the person first signs in, and
+  publishes the public halves. Nothing is asked of the person.
+- **Another device, with one at hand**: the new device shows a QR code (or a 9-digit code, confirmed
+  by 6 digits on both screens). The two devices agree on a key (ECDH P-256) and the old one sends the
+  account key and the content keys of the history through the service, sealed. The service sees
+  ciphertext.
+- **Another device, with a backup**: the person opens their backup with a passkey (WebAuthn's PRF
+  extension) or a recovery code of 24 words shown once. The backup holds the account key and the
+  content keys, each part sealed with AES-256-GCM and bound to its name and revision. The service
+  stores it and cannot open it.
+- **No device and no backup**: the person's keys are reset by your app (after it checked their
+  sign-in again). Messages and files they could read before are lost for them; their contacts see
+  that the security code changed. Nobody holds a spare key: there is no escrow.
+
+## Messages and files
+
+A message is two parts:
+
+1. **The sealed body**: the content, padded to a step (128, 256, 512 ... 4096 bytes, then every
+   4096) and encrypted with AES-256-GCM under a fresh content key. Its associated data names the
+   conversation, the sender, the sender's device and the message's id.
+2. **The key frame**: an MLS application message that carries the content key and the body's hash to
+   the members' devices.
+
+The service keeps both and can open neither. MLS gives the key's transport forward secrecy,
+recovery after a compromise, and the sender's signature. The sealed body is what lets a person's
+later device, or a restored backup, read the history. The cost is said plainly: the long-term
+secrecy of old messages rests on the devices and on the backup key, as with any messenger that
+keeps history.
+
+- **Who is in a conversation** is your app's answer (the `converse` callback). A removal stops the
+  service from accepting further messages until a member's device has committed the removal to the
+  MLS group.
+- **Edits, reactions, pins and deletions** are entries too, sealed the same way.
+- **Deletion** erases the sealed body and the key frame in the service; a tombstone keeps its place.
+- **Files** are sealed on the device under a content key of their own before upload; the service
+  stores ciphertext.
+- **Search** runs on the device, over what the device has opened.
+- **Notifications** are worded by your server (the `notify` callback) and never carry a message's
+  text.
+- **Reports**: a person who reports a message sends its content key from their own device. It is the
+  one way a message's words reach your server, and it opens only what the reporter chose.
+
+## Calls and meetings
+
+| | Path | Media | What a server in the path sees |
+| :--- | :--- | :--- | :--- |
+| Two-person call | peer to peer, or through a TURN relay | DTLS-SRTP between the two devices | signalling (who calls whom, session descriptions); a relay forwards encrypted packets |
+| Small meeting, up to four people | each pair joined directly (a mesh), no media server | DTLS-SRTP between each pair | the same as a two-person call |
+| HD meeting, encrypted room | through an SFU | each frame sealed with SFrame (AES-128-GCM) before it leaves the device | sealed frames; who sends, how much and when |
+| HD meeting, room not encrypted | through an SFU | encrypted in transit to the SFU | the SFU can open the media |
+
+**An encrypted room** has one MLS group. Every page in the room is a member; a new epoch starts at
+every join and every leave, so someone who left cannot open what follows. The SFrame keys come from
+the group's exporter, as RFC 9605 says. The room's chat, its Q&A and its caption lines are sealed
+with keys of the same group. A guest without an account joins with a one-time key and is shown as a
+guest. Everyone in the same group sees the same **meeting code** (from MLS's epoch authenticator),
+to compare aloud. A participant the room's record does not know is shown as unknown: the service
+can seat nobody unseen.
+
+Your pages choose to encrypt a room (the web kit's `live.encrypt`), and tell a person before they
+join when their browser cannot. Encrypted rooms are tested in Chromium and Firefox; video is VP8 or
+VP9.
+
+**Recording** is made on the recorder's own device and is never uploaded to the service.
+
+**Captions** are off at the start of every call. When a side turns them on, each side's lines go to
+the other side through the service; they are kept only if your `authorize` policy says so, and then
+by your server. A device without speech recognition of its own may, when your policy allows it, send
+its microphone's audio in short pieces to the service's speech-to-text, which keeps none of it. In
+an encrypted room the lines are sealed; while that room's transcript is on, a line's text also goes
+to the service for the transcript.
+
+## What the service sees
+
+The service must route and count, so this stays visible to it:
+
+- **Who talks to whom**: a conversation's members and your key for it; who called whom.
+- **When and how much**: the time, the sender, the sending device and the padded size of every
+  entry; that an entry was deleted; the number and size of files.
+- **Reading**: each member's read position and each device's delivery position.
+- **Devices**: how many a person has, their kind, when each was added or removed; public keys.
+- **Calls**: when, how long, voice or video, relayed or direct, the network candidates in the
+  signalling, a guest's typed name, a room's people, roles, raised hands and reactions.
+- **Network**: addresses in transit (the access log keeps them masked), push tokens.
+- **What your server told it**: opaque ids, display names, a picture's address, a language. Never an
+  e-mail address, a password or your session.
+
+And what it never has: a private key, a message's words, a file's content, a recording, or the
+media of a peer-to-peer call or of an encrypted room.
+
+## Tenants
+
+One deployment serves many tenants. Every record carries its tenant and every query is scoped to
+it. A tenant has a shared secret of its own; your server signs a call token of at most an hour for
+each session, and the service takes it only from the origins your tenant lists. The service asks
+your server's callbacks with a host token of 60 seconds. A tenant's secrets in the registry are
+sealed with AES-256-GCM, and the console signs in with passkeys only.
+
+## Limits
+
+End-to-end encryption protects stored data, backups, the relays and a passive network. It has
+limits, and they are these:
+
+1. **The code a page runs comes from your site.** A server that turned hostile could serve a page
+   that sends plain text elsewhere. A strict Content-Security-Policy, no third-party script and
+   Subresource Integrity on the kit's files are the guards a site can add.
+2. **A person's own device**: malware, an unlocked phone, a screenshot, a participant who records
+   with another tool.
+3. **A person's own choices**: reporting a message, turning captions on, sharing a file.
+4. **First contact.** The first time two people talk, each takes the other's account key from the
+   key directory. Comparing security codes (60 digits, or a QR code) closes that; a public
+   transparency log is not built.
+5. **A call's signalling.** The devices' DTLS fingerprints travel in the signalling. Binding them to
+   the devices' keys, so that a hostile signalling server could not sit between two callers, is
+   designed and not yet in the call engines.
+6. **Other members** can copy what they can read. Breakout rooms are separated by what the media
+   server forwards and by a different SFrame context, not by separate groups.
+7. **Availability.** The service can drop, delay or refuse; it cannot read or forge.
+8. **Safari** in encrypted rooms is not checked yet.
+9. **No outside audit** of EnigmaLS's own code has been made. OpenMLS has a published third-party
+   audit.
+
+## Where to read more
+
+- [The messaging protocol](reference/messaging-protocol.md) and [the call protocol](reference/call-protocol.md): every event on the wire.
+- [The key directory's host interface](reference/keys-host.md): a person's key reset, export and deletion.
+- [Versions and deprecation](reference/versions.md).

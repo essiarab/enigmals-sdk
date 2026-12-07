@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "call.event",
+  "case": "call.event",
+  "title": "One step of a call, for the host's own log",
+  "event": {
+    "v": 2,
+    "id": "1764460805000-2",
+    "tenant": "acme",
+    "type": "call.event",
+    "at": 1764460800000,
+    "data": {
+      "kind": "answered",
+      "callId": "call-fixture-1",
+      "from": "emp_Ana-01",
+      "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "at": 1764460805000
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "notify",
+  "case": "away",
+  "title": "Ana wrote to Ben, who has no Acme page on screen: Ben may be notified, in Acme's words and his language, on today's tag and page",
+  "notes": "The service asks once a message (the owner, 2026-12-02: it sends the notification itself). A browser shows the title and the text; a phone shows the tenant's name over the text. Never a word of the message.",
+  "request": {
+    "v": 2,
+    "conv": "665000000000000000000c90",
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "kind": "direct",
+    "context": {
+      "order": "A-1042"
+    },
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "message": {
+      "id": "665000000000000000000d93",
+      "seq": 2,
+      "at": 1764460860000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "allow": true,
+        "title": "Ana Fixture",
+        "body": "Nieuw bericht",
+        "url": "orders/A-1042/chat",
+        "tag": "chat-emp_Ana-01-A-1042"
+      }
+    ]
+  }
+}

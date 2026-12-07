@@ -1,0 +1,32 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "room.changed",
+  "case": "room-changed",
+  "title": "Ana moved her meeting an hour and invited Cara",
+  "event": {
+    "v": 2,
+    "id": "1764460800000-2",
+    "tenant": "acme",
+    "type": "room.changed",
+    "at": 1764460800000,
+    "data": {
+      "room": "room0000000000000000r1",
+      "host": "emp_Ana-01",
+      "kind": "hd",
+      "title": "Weekly review",
+      "startsAt": 1764550800000,
+      "minutes": 60,
+      "sequence": 1,
+      "people": [
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "1042"
+      ],
+      "added": [
+        "1042"
+      ],
+      "removed": [],
+      "moved": true
+    }
+  }
+}

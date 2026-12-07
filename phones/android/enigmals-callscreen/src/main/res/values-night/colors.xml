@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The call screens' colours in the dark system theme, the defaults an app may override by name -->
+<resources>
+    <color name="enigmals_callBackground">#0e0e13</color>
+    <color name="enigmals_callText">#ffffff</color>
+    <color name="enigmals_callTextSecondary">#c7c7d6</color>
+    <color name="enigmals_callControl">#2a2a3a</color>
+    <color name="enigmals_callControlIcon">#ffffff</color>
+    <color name="enigmals_callControlActive">#ffffff</color>
+    <color name="enigmals_callControlActiveIcon">#0e0e13</color>
+    <color name="enigmals_callNotice">#3a3120</color>
+    <color name="enigmals_callNoticeText">#ffe9b0</color>
+</resources>

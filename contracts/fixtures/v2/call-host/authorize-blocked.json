@@ -1,0 +1,44 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "blocked",
+  "title": "A call to someone who blocked the caller (or whom the caller may not reach): refused, and nothing else said about them",
+  "notes": "A block either way, nothing in common the host lets them call over, a suspended or a demo account: all answer allow false with the id alone.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "to": [
+      "a"
+    ],
+    "media": "video",
+    "context": {
+      "order": "A-1042"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture",
+      "img": "/pictures/ana.webp",
+      "lang": "de",
+      "device": null
+    },
+    "to": [
+      {
+        "id": "a",
+        "allow": false
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": false,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": false,
+      "translate": false
+    }
+  }
+}

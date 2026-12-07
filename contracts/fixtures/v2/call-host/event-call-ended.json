@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "call.ended",
+  "case": "call.ended",
+  "title": "A call ended: the kept lines end, the summary is written, the transcript offered",
+  "event": {
+    "v": 2,
+    "id": "1764461405000-0",
+    "tenant": "acme",
+    "type": "call.ended",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-1",
+      "people": [
+        "emp_Ana-01",
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+      ],
+      "reason": "hang-up",
+      "startedAt": 1764460800000,
+      "answeredAt": 1764460805000,
+      "endedAt": 1764461405000,
+      "relayed": false,
+      "context": {
+        "order": "A-1042"
+      }
+    }
+  }
+}

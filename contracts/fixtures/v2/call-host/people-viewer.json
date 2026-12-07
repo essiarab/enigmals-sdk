@@ -1,0 +1,39 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "people",
+  "case": "viewer",
+  "title": "A meeting's people as Ana sees them: Eve chose to be shown blind to people she has not met",
+  "notes": "With `viewer`, each person as that viewer is shown them (`blind`: without their own name and picture); `relayExempt`, `meetings` and `ringable` say the rest.",
+  "request": {
+    "v": 2,
+    "ids": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "Eve_0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUV"
+    ],
+    "viewer": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "name": "Ben Fixture",
+        "img": null,
+        "lang": "nl",
+        "meetings": true,
+        "ringable": true
+      },
+      {
+        "id": "Eve_0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJKLMNOPQRSTUV",
+        "name": "Someone",
+        "img": null,
+        "lang": "fi",
+        "meetings": true,
+        "ringable": true,
+        "blind": true
+      }
+    ]
+  }
+}

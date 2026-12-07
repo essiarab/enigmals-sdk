@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "usage.level",
+  "case": "usage-level-warn",
+  "title": "80 % of the month's messages: the host tells its admin",
+  "event": {
+    "v": 2,
+    "id": "1764720000000-0",
+    "tenant": "acme",
+    "type": "usage.level",
+    "at": 1764720000000,
+    "data": {
+      "tenant": "acme",
+      "item": "messages",
+      "level": "warn",
+      "month": "2026-12",
+      "used": 80000,
+      "limit": 100000
+    }
+  }
+}

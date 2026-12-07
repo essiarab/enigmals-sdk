@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "users/delete",
+  "method": "DELETE",
+  "case": "users/delete",
+  "title": "Ana's account goes: her rooms are deleted, her rows in others' are a former participant's",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "deleted": {
+      "records": 0,
+      "events": 0,
+      "links": 0,
+      "rooms": 1,
+      "places": 2
+    }
+  }
+}

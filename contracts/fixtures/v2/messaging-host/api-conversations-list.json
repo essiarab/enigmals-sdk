@@ -1,0 +1,34 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "conversations/list",
+  "method": "GET",
+  "case": "list",
+  "title": "Ana's conversations for the host's own board: metadata only",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "conversations": [
+      {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        },
+        "seq": 6,
+        "unread": 2,
+        "lastAt": 1764460805000,
+        "last": {
+          "seq": 6,
+          "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "application",
+          "at": 1764460805000,
+          "size": 412
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "hostInterface": "2.0",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-suspended",
+  "title": "A suspended tenant still asks the service's status, and reads that it is suspended",
+  "notes": "`status` is one of the four calls a suspended tenant's host is still answered (WHILE_SUSPENDED, with `usage`, `users/export` and `DELETE users/:id`): the service itself is up, the tenant is not served.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "standalone",
+    "turn": "up",
+    "tenant": {
+      "status": "suspended"
+    }
+  }
+}

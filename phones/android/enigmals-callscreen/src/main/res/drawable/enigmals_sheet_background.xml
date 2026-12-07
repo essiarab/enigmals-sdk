@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The call screen's More sheet: the screen's colour, round at the top -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/enigmals_callBackground" />
+    <corners android:topLeftRadius="24dp" android:topRightRadius="24dp" />
+</shape>

@@ -1,0 +1,13 @@
+{
+  "hostInterface": "2.0",
+  "kind": "callback",
+  "name": "device",
+  "case": "unknown",
+  "title": "A phone the host does not know (unpaired, or never paired): 404, null through the port",
+  "request": {
+    "v": 2,
+    "token": "fcm-token-nobody-fixture"
+  },
+  "status": 404,
+  "answer": null
+}

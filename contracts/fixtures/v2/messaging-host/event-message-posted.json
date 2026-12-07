@@ -1,0 +1,37 @@
+{
+  "hostInterface": "2.0",
+  "kind": "event",
+  "name": "message.posted",
+  "case": "message.posted",
+  "title": "Ana wrote to Ben: the host decides the alerts (push, browser notification, unread e-mail) from this alone",
+  "notes": "Metadata only: the words are end to end encrypted, so an alert names the sender, never the words. Every alert of a new message is Acme's (the owner, 2026-12-01); the service sends none.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "message.posted",
+    "at": 1764460860000,
+    "data": {
+      "conv": "665000000000000000000c90",
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "kind": "direct",
+      "context": {
+        "order": "A-1042"
+      },
+      "to": [
+        "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+      ],
+      "first": true,
+      "message": {
+        "id": "665000000000000000000d93",
+        "seq": 2,
+        "from": "emp_Ana-01",
+        "device": "ana-laptop-01",
+        "kind": "application",
+        "at": 1764460860000,
+        "size": 96,
+        "files": 0
+      }
+    }
+  }
+}
