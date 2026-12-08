@@ -1,0 +1,30 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "phones/list",
+  "method": "GET",
+  "case": "phones-list",
+  "title": "Ben's phones for the host's \"your devices\" page: `GET phones?user`",
+  "notes": "Served at `GET phones` (the call's name is `phones/list`). The phones the service keeps of the person, most recently seen first: the row's id, its tag (`dev`, as the person's pages and the call lock name it), its platform and app, the call protocol its app speaks, whether it takes calls natively now (its call key, its protocol, its checklist and the tenant's rollout, `calls.native`), what its app said is missing, when it was paired and last seen. Never a token, a key or a session.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "phones": [
+      {
+        "id": "phone-0042",
+        "dev": "q8vD2kXc0bTj3mWn",
+        "platform": "ios",
+        "app": "com.example.acme",
+        "calls": 2,
+        "native": true,
+        "missing": null,
+        "registeredAt": 1764460000000,
+        "seenAt": 1764466200000
+      }
+    ]
+  }
+}

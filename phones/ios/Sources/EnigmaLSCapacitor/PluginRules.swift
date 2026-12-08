@@ -15,6 +15,13 @@ public enum PluginRules {
     public static let settingItems: Set<String> = ["notifications", "microphone", "camera"]
     /// A rejection's code for a page that is not the host's own (the host may give its own).
     public static let notHereCode = "NOT_HERE"
+    /// The service's pairing route on the site (docs/design/host-completeness.md S1: a tenant whose
+    /// phones the service keeps; the host's load balancer sends `/api/calls/` to the service): the
+    /// plugin's `pairPath` unless the host names its own.
+    public static let servicePairPath = "api/calls/native/pair"
+    /// The service's lookup of a notification's people on the site (`GET <it>/<ref>`): the plugin's
+    /// `peopleLookup` unless the host names its own.
+    public static let servicePeoplePath = "api/calls/native/people"
 
     /// A call's one-time start code (`startCall`), as the service makes them.
     public static func isStartCode(_ code: String?) -> Bool {

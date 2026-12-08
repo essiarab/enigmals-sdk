@@ -1,0 +1,33 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "phones",
+  "method": "PUT",
+  "case": "phones-put-forwarded",
+  "title": "An older store build paired at the host's own route: the host forwards the pairing it checked",
+  "notes": "A store build of before the service's pairing posts its code to the host's route; the host checks its own code and forwards the row it would have kept, without an `id` (the service makes one) and with the session of the page that asked for the code (its end forgets the phone). Kept until the tenant's minimum build is raised (docs/design/host-completeness.md 9, decision 4).",
+  "request": {
+    "v": 2,
+    "phones": [
+      {
+        "user": "1042",
+        "token": "fcm-token-cara-fixture:APA91bH-0123456789abcdefghijklmnopqrstuvwxyz",
+        "platform": "android",
+        "callKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElgtqFk5bC2YXpYPhioGZuuLJMu+dgj+eK00xaWxb6t6JrUAhm7joFMb4U+mWtId5IDHIKuExBgjdYbUcRs383g==",
+        "calls": 2,
+        "missing": [],
+        "endpoint": "https://push.example/cara-fixture-chrome",
+        "session": "session-cara-fixture"
+      }
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "dryRun": false,
+    "added": 1,
+    "updated": 0,
+    "unchanged": 0,
+    "moved": 0
+  }
+}

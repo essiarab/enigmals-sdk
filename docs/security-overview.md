@@ -93,7 +93,9 @@ keeps history.
   device to the service. The service opens exactly those messages and keeps them as a record, which
   your server collects (`reports/evidence`); a record that is not collected is gone after an hour.
   It is the one way a message's words reach the service and your server, and it opens only what the
-  reporter chose.
+  reporter chose. A reported file's type is checked as the kits check a chat's files (the type list
+  and the first bytes): `reports/file` answers the type to serve its bytes as, `application/octet-stream`
+  for a page or a drawing declared a picture.
 
 ## Calls and meetings
 
@@ -188,12 +190,15 @@ The service must route and count, so this stays visible to it:
   person's state (asked, in, declined, left, removed) and when. The name (at most 60 characters) is
   the only free text. **The group's messages stay end to end encrypted**: the service orders and
   delivers them and never reads them.
+  Your server reads a group back (`groups/get`, `groups/of`, 2.5) with its admin token, as it reads
+  its conversations: the same metadata, never a message.
 - **Your server's notifications** (`push/send`, 2.3): the title, text, address, tag and badge your
   server wrote for each person, in the service's memory while it encrypts each for one browser (Web
   Push) or hands it to Google's FCM (and Apple's push service for an iPhone) for a phone, then gone:
-  never written to its database or its logs. Counted (`pushSends`), never kept. A ring's
-  notification (`policy.ringPush`): the caller's display name and your locator for the person rung,
-  kept in the service's store until the ring ends (a minute at most).
+  never written to its database or its logs, but for one that waits for a person's quiet hours to
+  end (below). Counted (`pushSends`). A ring's notification (`policy.ringPush`): the caller's display
+  name and your locator for the person rung, kept in the service's store until the ring ends (a
+  minute at most).
 - **Your server's notices**: each one's code, the people it went to, and its `data` (an object of at
   most 2 KiB that the service passes on and does not read). Your server should keep it to ids, kinds
   and counts and let your pages read the rest from your server: nothing but the 2 KiB cap enforces
@@ -240,11 +245,47 @@ What presence and notices keep:
   removed at its end; in their export (`users/export`'s `presence`) and deleted with their account;
 - no notice: it is delivered, not stored.
 
+What the phones' registry keeps, where your tenant's record says `phones: 'service'` (calls host
+interface 2.5): one row a phone in `phones`, for as long as it is paired and at most 180 days after
+it was last seen (a TTL index): the person's id, the app's push token (FCM's, as messaging's
+notifications already keep a phone's token, the address the push service is asked to deliver to)
+and platform and app, an iPhone's PushKit token, the public half of the app's call key, the call
+protocol it speaks, what its app said is missing for its calls (permission names), the same phone's
+browser subscription address, the session whose page paired it, the language its page said, when it
+was paired and last seen (written at most once a day), and the SHA-256 of its avatars' lookup token
+(never the token). Tokens are never in an answer, an export or a log line. A pairing code is kept
+only as its hash, five minutes, once. Device metadata only: the service was handed all of it at
+every ring before. The row goes when its person signs out there, when the session that paired it
+ends, when the account is shut out or deleted, when the push service no longer knows the token, and
+when the token moves to another account (the old account's row goes). A notification extension's
+lookup asks your server's `people` callback each time; nothing of its answer is kept.
+
+What quiet hours keep, where your tenant's record turns them on (calls host interface 2.5): a
+person's window in `quietHours` (on or off, its start and end, a time zone), until they or your
+server change it or their account is deleted. A notification that may wait (your server's
+`push/send` that says `hold`, never an urgent one; a message's notification unless your `notify`
+answer says `hold: false`) to a person inside their window is **held sealed until their quiet hours
+end, then deleted**: its title, your locator, its tag and the line a phone would show, never its
+text, sealed before it is written in `heldPushes` (AES-256-GCM under your tenant's quiet key,
+derived from the service's seal key, `CALLS_SEAL_KEY` or your tenant's own, with your tenant's id,
+bound to the person), with the account it is about and when its summary goes. When the window ends
+the service opens them once to send one summary (your tenant's name over up to five titles), then
+deletes them; a held one is gone a day after its window by a TTL index whatever happens, at most 200
+are kept a person, and a block (`pairs/revoke`) or a shut account (`users/shut`) takes out what is
+about that person at once. A person's export holds their window and what waits for them, opened; the
+deletion of their account removes both, and what is held for others about them. Without the seal
+key nothing is held: the notification is sent. Without the switch, nothing is held and no sweep runs.
+
 What the groups the service keeps hold, where your tenant turned them on: one document a group in
 `msggroups` (its id, its name, its creator, a row a person ever asked with their state, who asked
 them and the times, its roster's revision), kept until your server removes the group
 (`groups/remove`) or the last person in it is deleted; and, a day each, two counters a person a day
 (groups made, people asked) for the budgets. Never a message.
+
+A block your server asks with `rooms: true` (`pairs/revoke`, calls' host interface 2.5) also takes
+each person's rows out of the rooms the other hosts that are not over, so an invitation or a
+sign-up made before the block no longer opens such a room or its meeting link's details: your
+`room` callback is asked again at their next read or join.
 
 What the unread reminder keeps, where your tenant set its delay: one sorted set of your tenant in
 the store that never evicts, a member `<person id>|<conversation id>` scored by when the first
@@ -270,7 +311,9 @@ for an account's deletion, messaging's and the key directory's `users/delete` an
   where the service keeps it (2.4), their presence choice (`presence`; deleted with the account,
   `deleted.presence`) and the kept lines they said in each two-person call whose lines are kept
   (`lines`; an account's deletion deletes both people's lines of every such call it was in,
-  `deleted.lines`).
+  `deleted.lines`), and, where the service keeps your phones (2.5), their phones (`phones`: the
+  platform, app, call protocol, checklist and when each was paired and last seen, never a token, a
+  key or a session; deleted with the account, `deleted.phones`).
 - **Messaging**: their conversations (your key, kind and context) and their own entries as stored,
   still sealed (the readable copy is made on their device), and, from messaging's host interface
   2.2, the devices they registered for message notifications: browser or app, an app's platform, a

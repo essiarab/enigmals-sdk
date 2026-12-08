@@ -1,0 +1,62 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "reports/evidence",
+  "method": "GET",
+  "case": "evidence-types",
+  "title": "A report's files as the sender declared them: a type not on the kits' list said as application/octet-stream, a thumbnail that is no picture left out",
+  "notes": "A type on the list is still only declared here: the bytes are checked when the file is opened (`reports/file`'s `type`).",
+  "request": {
+    "v": 2,
+    "ref": "r-80",
+    "by": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "messages": [
+      {
+        "id": "m-e60",
+        "seq": 1,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "device": "ben-phone-0001",
+        "at": 1764460801000,
+        "content": {
+          "v": 1,
+          "t": "text",
+          "text": "Fixture words of Ben's",
+          "files": [
+            {
+              "id": "file_71",
+              "name": "photo.png",
+              "type": "image/png",
+              "size": 70,
+              "thumb": "_9j_4AAQSkZJRgABAQAAAQABAAD_2w"
+            },
+            {
+              "id": "file_72",
+              "name": "invoice.svg",
+              "type": "application/octet-stream",
+              "size": 24
+            },
+            {
+              "id": "file_73",
+              "name": "page.html",
+              "type": "application/octet-stream",
+              "size": 54
+            }
+          ]
+        }
+      },
+      {
+        "id": "m-e61",
+        "seq": 2,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "device": "ben-phone-0001",
+        "at": 1764460802000,
+        "content": null
+      }
+    ]
+  }
+}

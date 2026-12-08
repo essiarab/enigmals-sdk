@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.5",
+  "kind": "event",
+  "name": "quiet.released",
+  "case": "quiet.released",
+  "title": "Ben's quiet hours ended: the three notifications held for him went in one summary",
+  "notes": "`held` (2.5): how many held notifications the summary told of (0: none was left, nothing sent). Optional to handle: a host that holds its own mail by `quiet/of` may send its summary now.",
+  "event": {
+    "v": 2,
+    "id": "1764482820000-0",
+    "tenant": "acme",
+    "type": "quiet.released",
+    "at": 1764482820000,
+    "data": {
+      "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "held": 3
+    }
+  }
+}

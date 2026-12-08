@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.5",
+  "kind": "callback",
+  "name": "people",
+  "case": "avatar",
+  "title": "Who Cara is on Ben's iPhone's notification: her name as Ben sees her, and her picture",
+  "notes": "`avatar: true` (2.5): asked for a phone the service keeps, when its notification extension looks a reference up (`GET /api/calls/native/people/<ref>` with the phone's lookup token; docs/design/phone-notification-avatars.md 5). The host answers only a person it would name to this viewer in a notification (leaving out anyone else, or answering them `blind`: the phone is answered 404) and `avatar`, a JPEG, PNG or WebP of at most 48 KB in base64, or null. The service passes them on, keeps nothing, and asks again at the next lookup.",
+  "request": {
+    "v": 2,
+    "ids": [
+      "1042"
+    ],
+    "viewer": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "avatar": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "avatar": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBteWhtwAAAABJRU5ErkJggg=="
+      }
+    ]
+  }
+}

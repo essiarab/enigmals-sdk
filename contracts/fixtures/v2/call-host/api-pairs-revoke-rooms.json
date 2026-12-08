@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "pairs/revoke",
+  "method": "POST",
+  "case": "pairs-revoke-rooms",
+  "title": "A block that also takes each out of the rooms the other hosts: Ben's invitation to Ana's meeting and Ana's sign-up to Ben's link meeting",
+  "notes": "`rooms` (2.5): besides what `pairs/revoke` does, each person's rows in the rooms the other hosts that are not over (HD and link rooms) are taken out, out of the room first where they are in it, wait for it or are signed up to it (`room.left`), so the `room` callback is asked again at their next read or join there, as for someone never invited. A row a moderator removed stays. `removed`: the rows taken out, answered only when `rooms` is asked.",
+  "request": {
+    "v": 2,
+    "a": "emp_Ana-01",
+    "b": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "rooms": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "stopped": true,
+    "removed": 2
+  }
+}

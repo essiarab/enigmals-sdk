@@ -170,9 +170,11 @@ public final class AcmeAppPlugin: EnigmaLSShellPlugin, CAPBridgedPlugin {
     public let identifier = "AcmeAppPlugin"
     public let jsName = "AcmeApp"
     public let pluginMethods = [CAPPluginMethod(name: "info", returnType: CAPPluginReturnPromise)] + EnigmaLSShellPlugin.shellMethods
-    override public var pairPath: String? { "api/phones/pair/confirm" }                       // your server's route (step 4's body)
     override public func pairPushToken(_ done: @escaping (String?) -> Void) { pushes.token(done) }   // your push token
-    override public func peopleLookup(site: URL) -> URL? { site.appendingPathComponent("api/push/people") }
+    // The pairing and the people's lookup are the service's routes by default (a tenant whose record
+    // says `phones: 'service'`); a server that keeps its phones itself names its own:
+    // override public var pairPath: String? { "api/phones/pair/confirm" }
+    // override public func peopleLookup(site: URL) -> URL? { site.appendingPathComponent("api/push/people") }
     @objc func info(_ call: CAPPluginCall) { guard onOwnPage() else { return call.reject("Not available here", notHereCode) }; call.resolve([:]) }
 }
 ```

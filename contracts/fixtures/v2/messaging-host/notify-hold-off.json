@@ -1,0 +1,38 @@
+{
+  "hostInterface": "2.5",
+  "kind": "callback",
+  "name": "notify",
+  "case": "hold-off",
+  "title": "Ana wrote to Ben inside his quiet hours, and she is his favourite: the host lets it through",
+  "notes": "`hold` (2.5): at a tenant whose record turns quiet hours on, a message's notification to a person inside their window is held for its summary unless the answer says `hold: false`; a host's own rule (a favourite, an urgent conversation) lets it through. Without the field the service holds it.",
+  "request": {
+    "v": 2,
+    "conv": "665000000000000000000c90",
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "kind": "direct",
+    "context": {
+      "order": "A-1042"
+    },
+    "from": "emp_Ana-01",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "message": {
+      "id": "665000000000000000000d98",
+      "seq": 4,
+      "at": 1764460980000
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "people": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "allow": true,
+        "title": "Ana Fixture",
+        "hold": false
+      }
+    ]
+  }
+}

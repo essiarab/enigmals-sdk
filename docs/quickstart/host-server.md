@@ -247,7 +247,7 @@ const calls = createApiClient({ url: process.env.ENIGMALS_INTERNAL_URL, token: (
 
 await calls.ask('sessions/end', { v: 2, user, sid });   // a sign-out: that session's sockets close
 await calls.ask('users/shut', { v: 2, user });          // a suspension: their call ends, their phones are forgotten
-await calls.ask('pairs/revoke', { v: 2, a, b });        // a block: a call between the two stops
+await calls.ask('pairs/revoke', { v: 2, a, b, rooms: true }); // a block: a call between the two stops, each out of the other's rooms
 // A standing notice a call screen must show, while the two are in a call whose policy lists it;
 // without `call`, your own word to the person's pages (host-notice, for a code of your tenant's list)
 await calls.ask('notices', { v: 2, user, code: 'assistant', call: { with: other, on: true } });
@@ -326,6 +326,47 @@ refused (400). Past `CALLS_NOTICES_PER_MINUTE` calls a minute (1,200 by default)
 `429 { error: 'too-many' }`: a live notice is best effort, so drop it, and let your pages read again
 when they reconnect. Your usage (`notices`) counts each person a call names, whether or not they
 have a page open.
+
+**Phones kept by the service (2.5).** Where your tenant's record says `phones: 'service'` (your
+operator's `registry phones <tenant> service`), the service keeps your people's phones: your page
+asks `client.native.pair()` for the app's one-time code (the app pairs at the service by itself, the
+kits' default routes), `client.native.status({ token })` whether this phone rings and takes calls,
+`client.native.peopleToken(token)` for the notification extension's lookup; your `authorize` answer
+may leave `devices` out, and you are never asked `device`. Who is named on a phone's notification
+stays your rule: answer `people` with `avatar: true` only for those you would name to the `viewer`
+(with their picture, a JPEG, PNG or WebP of at most 48 KB in base64). Hand your rows over first, a
+dry run, then for real, and once more after the switch (idempotent: the pairings made in between);
+keep your row ids (`id`: the phones' tags and their call logs' Recents handles are made from them):
+
+```js
+const rows = myPhones.map((p) => ({ id: p.id, user: p.userId, token: p.token, platform: p.platform, voipToken: p.voipToken, callKey: p.callKey,
+  calls: p.calls, missing: p.missing, endpoint: p.endpoint, session: p.session, lookup: p.lookupHash, seenAt: p.lastSeenAt }));
+for (let i = 0; i < rows.length; i += 100) console.log(await askCalls('PUT', 'phones', { v: 2, phones: rows.slice(i, i + 100), dryRun: true }));
+// ... read the counts (added, updated, unchanged, moved), then the same without dryRun
+const { phones } = await askCalls('GET', `phones?user=${encodeURIComponent(user)}`);   // your "your devices" page: no token, no key
+```
+
+Until your oldest store build is refused, forward its pairing (its body, at your old route) to
+`PUT phones` with the row you would have kept (no `id`), or have your load balancer send that route to
+the service's `POST /api/calls/native/pair` once your pages ask the code of the service.
+
+**Quiet hours kept by the service (2.5).** Where your tenant's record turns them on (your operator's
+`registry quiet <tenant> on`), the service keeps each person's window (their page's
+`client.quiet.set(...)`, or `PUT quiet` from your settings page) and holds what may wait for those
+inside it: say `hold: true` on a `push/send` person (never with `urgent`; `about`: the account it is
+about, so a block takes it out), and answer `notify` without your own quiet-hours check (`hold: false`
+lets one through). When the window ends the service sends one summary (your tenant's name over the
+held titles) and tells you `quiet.released`. Your mail stays yours to hold: ask `quiet/of` before
+sending it. Hand your people's windows over first, a dry run, then for real (each person once, 100 a
+call; the same windows again change nothing):
+
+```js
+const people = myWindows.map((w) => ({ user: w.userId, enabled: w.enabled, start: w.start, end: w.end, timeZone: w.timeZone }));
+for (let i = 0; i < people.length; i += 100) console.log(await askCalls('PUT', 'quiet', { v: 2, people: people.slice(i, i + 100), dryRun: true }));
+// ... read the counts (added, updated, unchanged), then the same without dryRun, then the operator's switch
+await askCalls('POST', 'push/send', { v: 2, people: [{ user, title: 'A new follower', body: '...', url: '/people/ana', hold: true, about: ana }] });
+const { quiet } = await askCalls('POST', 'quiet/of', { v: 2, users: [user] });   // [{ user, until }] for those inside: hold your mail to `until`
+```
 
 Messaging and the key directory have their own calls (a roster change, a system line, a report's
 evidence, a person's key reset): [messaging-host.md](../reference/messaging-host.md#the-host-api-your-server-asks-the-service)

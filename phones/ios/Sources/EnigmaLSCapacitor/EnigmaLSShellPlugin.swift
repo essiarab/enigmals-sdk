@@ -17,11 +17,14 @@ import EnigmaLSShell
 ///     public let identifier = "AcmeAppPlugin"
 ///     public let jsName = "AcmeApp"
 ///     public let pluginMethods = [CAPPluginMethod(name: "info", returnType: CAPPluginReturnPromise)] + EnigmaLSShellPlugin.shellMethods
-///     override public var pairPath: String? { "api/phones/pair/confirm" }
 ///     override public func pairPushToken(_ done: @escaping (String?) -> Void) { pushes.token(done) }
-///     override public func peopleLookup(site: URL) -> URL? { site.appendingPathComponent("api/push/people") }
 /// }
 /// ```
+///
+/// The pairing and the people's lookup are the service's by default (a tenant whose phones the service
+/// keeps: `PluginRules.servicePairPath`, `servicePeoplePath`); a host that keeps its phones itself
+/// names its own routes (`override public var pairPath: String? { "api/phones/pair/confirm" }`, and
+/// `peopleLookup(site:)`).
 ///
 /// - `voipToken() → { voipToken }`: this iPhone's PushKit token, or null.
 /// - `pair({ code }) → { registered }`: posts the one-time code the signed-in page got from the host's
@@ -58,9 +61,9 @@ open class EnigmaLSShellPlugin: CAPPlugin {
     /// The rejection's code for a page that is not the site's.
     open var notHereCode: String { PluginRules.notHereCode }
 
-    /// The host's pairing route, relative to the site (its server's confirmation of the one-time code);
-    /// nil: `pair` is rejected `UNAVAILABLE`.
-    open var pairPath: String? { nil }
+    /// The pairing route, relative to the site: the service's (`PluginRules.servicePairPath`), or the
+    /// host's own where it keeps its phones itself; nil: `pair` is rejected `UNAVAILABLE`.
+    open var pairPath: String? { PluginRules.servicePairPath }
 
     /// The host's push token of this iPhone (its own notifications' service), or nil: `pair` is then
     /// rejected `NO_TOKEN`. The kit's own: the PushKit token.
@@ -68,8 +71,9 @@ open class EnigmaLSShellPlugin: CAPPlugin {
         DispatchQueue.main.async { done(EnigmaLS.voipToken) }
     }
 
-    /// The host's lookup address of its notifications' people on the site, or nil (no such lookup).
-    open func peopleLookup(site: URL) -> URL? { nil }
+    /// The lookup address of the notifications' people on the site: the service's
+    /// (`PluginRules.servicePeoplePath`), or the host's own; nil: no such lookup.
+    open func peopleLookup(site: URL) -> URL? { site.appendingPathComponent(PluginRules.servicePeoplePath) }
 
     /// The site the app shows: the server's address, https only.
     public var siteURL: URL? { PluginRules.site(bridge?.config.serverURL) }

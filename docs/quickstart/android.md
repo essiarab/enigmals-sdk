@@ -73,8 +73,9 @@ class AcmeCalls : EnigmalsConfigProvider {
         ),
         brand = Brand(appName = context.getString(R.string.app_name), smallIcon = R.drawable.ic_notification),
         host = object : HostBridge {
-            // Your server's own routes: the pairing and the checklist (the kit has no default)
-            override val api = HttpHostApi(BuildConfig.SITE_URL, pairPath = "/api/phones/pair", checksPath = "/api/phones/checks")
+            // The pairing and the checklist: the service's routes by default (a tenant whose record says
+            // phones 'service'); a server that keeps its phones itself names its own (pairPath, checksPath)
+            override val api = HttpHostApi(BuildConfig.SITE_URL)
             // What the kit asks to open; it makes no path: your app decides where each is
             override fun openIntent(context: Context, target: OpenTarget): Intent {
                 val intent = Intent(context, MainActivity::class.java)

@@ -1,0 +1,26 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "users/delete",
+  "method": "DELETE",
+  "case": "users-delete-phones",
+  "title": "Ben's account deleted at a tenant whose record has the service keep its phones: his phones go too",
+  "notes": "`deleted.phones` (K4a): how many phones the service kept of the person, gone with their account (their tokens, keys and lookup tokens with them).",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "deleted": {
+      "records": 0,
+      "events": 0,
+      "links": 0,
+      "rooms": 0,
+      "places": 0,
+      "lines": 0,
+      "phones": 1
+    }
+  }
+}

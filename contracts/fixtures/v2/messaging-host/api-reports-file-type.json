@@ -1,0 +1,20 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "reports/file",
+  "method": "GET",
+  "case": "file-type",
+  "title": "A reported file whose bytes begin as its declared type's do: its type is that one",
+  "notes": "`type` is checked by the service as the kits check a chat's files: the declared type on their list (image/jpeg, image/png, image/gif, image/webp, application/pdf, audio/webm, audio/mpeg, audio/ogg, audio/mp4, audio/wav) and the opened bytes' first bytes of that type. The host serves the bytes as `type`, never as the evidence's declared type.",
+  "request": {
+    "v": 2,
+    "ref": "r-80",
+    "id": "file_71"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "type": "image/png"
+  }
+}

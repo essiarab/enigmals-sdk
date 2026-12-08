@@ -1,0 +1,40 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "push/send",
+  "method": "POST",
+  "case": "push-send-hold",
+  "title": "A new follower for Ben at night, inside his quiet hours: held for his summary; Cara's goes now",
+  "notes": "`hold` (2.5): at a tenant whose record turns quiet hours on, a person inside their window is not notified now: the title, the locator, the tag and the phone's title are kept sealed until the window ends, then told in one summary (`quiet.released`) and deleted. An `urgent` one is never held. `about` names the account it is about: it goes from the summary when the two are kept apart (`pairs/revoke`) or that account is shut out. `held`: the people whose notification waits.",
+  "request": {
+    "v": 2,
+    "people": [
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "title": "A new follower",
+        "body": "Ana liked your profile",
+        "url": "app://people/emp_Ana-01",
+        "tag": "follower-emp_Ana-01",
+        "hold": true,
+        "about": "emp_Ana-01",
+        "phone": {
+          "title": "Acme",
+          "body": "Something new"
+        }
+      },
+      {
+        "user": "1042",
+        "title": "Your order shipped",
+        "body": "Order A-1042 is on its way",
+        "url": "app://orders/A-1042",
+        "hold": true
+      }
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "sent": 2,
+    "held": 1
+  }
+}

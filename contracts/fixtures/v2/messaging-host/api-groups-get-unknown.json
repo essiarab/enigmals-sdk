@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "groups/get",
+  "method": "GET",
+  "case": "groups-get-unknown",
+  "title": "A group the service does not keep: not found",
+  "notes": "Also the answer for a tenant whose groups the service does not keep.",
+  "request": {
+    "v": 2,
+    "id": "team-9"
+  },
+  "status": 404,
+  "answer": {
+    "v": 2,
+    "code": "not_found"
+  }
+}

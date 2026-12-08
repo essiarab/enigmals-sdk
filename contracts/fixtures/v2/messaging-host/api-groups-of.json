@@ -1,0 +1,70 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "groups/of",
+  "method": "POST",
+  "case": "groups-of",
+  "title": "The groups Ana or Ben are in, a page of one: Ana's, then `next` for the page after it",
+  "notes": "The groups any of the people named has a row in, by their ids' order; with `states`, only rows in one of them (Ben's declined invitation to Cara's other group is left out). A page holds at most `limit` (100 by default and at most); `next` is the `after` of the next page and is absent on the last. Two people's groups side by side tell a host whether they were in one together. `not_found` for a tenant whose groups the service does not keep.",
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "states": [
+      "joined",
+      "left"
+    ],
+    "limit": 1
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "groups": [
+      {
+        "id": "team-7",
+        "key": "group:team-7",
+        "name": "Order A-1042",
+        "creator": "emp_Ana-01",
+        "members": [
+          {
+            "user": "emp_Ana-01",
+            "state": "joined",
+            "by": null,
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460800000,
+            "leftAt": null
+          },
+          {
+            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "joined",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460801000,
+            "leftAt": null
+          },
+          {
+            "user": "1042",
+            "state": "left",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460802000,
+            "leftAt": 1764460830000
+          },
+          {
+            "user": "a",
+            "state": "invited",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460840000,
+            "joinedAt": null,
+            "leftAt": null
+          }
+        ],
+        "createdAt": 1764460800000,
+        "rosterRev": 1764460840000
+      }
+    ],
+    "next": "team-7"
+  }
+}

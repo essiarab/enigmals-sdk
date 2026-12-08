@@ -1,0 +1,33 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "users-export-phones",
+  "title": "My data at a tenant whose record has the service keep its phones: Ben's iPhone is in it",
+  "notes": "`phones` (K4a): the phones the service keeps of the person, each its platform, app, call protocol, checklist and when it was paired and last seen; never a token, a key or a session. Absent where the host keeps the phones itself.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "records": [],
+    "events": [],
+    "links": [],
+    "rooms": [],
+    "lines": [],
+    "phones": [
+      {
+        "platform": "ios",
+        "app": "com.example.acme",
+        "calls": 2,
+        "missing": null,
+        "registeredAt": 1764460000000,
+        "seenAt": 1764466200000
+      }
+    ]
+  }
+}

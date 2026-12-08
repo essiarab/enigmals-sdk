@@ -75,6 +75,10 @@ The fields are the top level of each payload (`?`: optional).
 | `presence:idle` | boolean |
 | `presence:of` | `ids` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 200 items) |
 | `presence:choose` | `mode` `"available"`, `"busy"`, `"hidden"`, `until?` integer (0 or more) or null |
+| `phone:pair` | `endpoint?` string (1 to 2000 characters, matching `^https:\/\/`) |
+| `phone:people-token` | `token` string (32 to 4096 characters, matching `^[A-Za-z0-9_:-]+$`) |
+| `quiet:get` | none |
+| `quiet:set` | `enabled` boolean, `start` integer (0 to 1439), `end` integer (0 to 1439), `timeZone` string (1 to 64 characters) |
 
 ### What a call link's guest sends
 
@@ -110,6 +114,7 @@ The fields are the top level of each payload (`?`: optional).
 | `host-notice` | `code` string (matching `^[a-z0-9-]{1,40}$`), `data` object |
 | `presence:status` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `s` `"online"`, `"away"`, `"busy"`, `"in_call"`, `"offline"`, `u?` integer (0 or more) |
 | `presence:own` | `mode` `"available"`, `"busy"`, `"hidden"`, `until` integer (0 or more) or null |
+| `phone:checks` | `dev` string (1 to 100 characters) |
 | `meeting-upgraded` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) |
 | `meeting-people` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items) |
 
@@ -119,6 +124,10 @@ Acknowledged:
 | :--- | :--- |
 | `presence:of` | `on` boolean, `statuses` object |
 | `presence:choose` | `ok` `true`, `own` object; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
+| `phone:pair` | `ok` `true`, `code` string (matching `^[A-Za-z0-9_-]{43}$`), `expiresInS` integer (1 or more); or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"unavailable"` |
+| `quiet:get` | `ok` `true`, `quiet` object, `until` integer (0 or more) or null; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
+| `quiet:set` | `ok` `true`, `quiet` object, `until` integer (0 or more) or null; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
+| `phone:people-token` | `ok` `true`, `token` string (matching `^[A-Za-z0-9_-]{43}$`); or `ok` `false`, `code` `"not_enabled"`, `"not_found"` |
 | `meeting-start` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items); or `ok` `false` |
 | `meeting-join` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `rejoined?` boolean; or `ok` `false` |
 

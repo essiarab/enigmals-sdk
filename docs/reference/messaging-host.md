@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.4 (a host of 2.0 or 2.1 or 2.2 or 2.3 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.5 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -254,8 +254,9 @@ Answer:
 | `people[].badge` | boolean | no |
 | `people[].person` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | no |
 | `people[].group` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | no |
+| `people[].hold` | boolean | no |
 
-Cases (10):
+Cases (11):
 
 - `messaging-host/notify-away.json`: Ana wrote to Ben, who has no Acme page on screen: Ben may be notified, in Acme's words and his language, on today's tag and page
 - `messaging-host/notify-blind.json`: Ben, shown blind to Cara, wrote in the group: Cara may be notified, and her phone names nobody
@@ -263,6 +264,7 @@ Cases (10):
 - `messaging-host/notify-group-blocked.json`: Dan, who joined the group, wrote in it: Ben, who blocked him, is never notified of him; Ana and Cara are
 - `messaging-host/notify-group-person.json`: Ben wrote in the group again: Ana and Cara may be notified, and their phones may name Ben and the group
 - `messaging-host/notify-group.json`: Ben wrote in the group: Ana and Cara may be notified, each in her own language, on the group's tag and page
+- `messaging-host/notify-hold-off.json`: Ana wrote to Ben inside his quiet hours, and she is his favourite: the host lets it through
 - `messaging-host/notify-on-screen.json`: Ben wrote to Ana, who has a page of Acme on screen: she sees it there, no notification
 - `messaging-host/notify-person.json`: Ana wrote to Ben again: Ben may be notified, and his phone may name Ana (her photo and name, resolved on the phone)
 - `messaging-host/notify-quiet-hours.json`: Ana wrote to Dan inside his quiet hours: held, Acme tells him in its summary when they end
@@ -385,6 +387,8 @@ Cases (3):
 | [`users/delete`](#call-usersdelete) | DELETE /internal/msg/v2/users/delete?<fields> | 2.0 |
 | [`groups`](#call-groups) | PUT /internal/msg/v2/groups | 2.4 |
 | [`groups/remove`](#call-groupsremove) | POST /internal/msg/v2/groups/remove | 2.4 |
+| [`groups/get`](#call-groupsget) | GET /internal/msg/v2/groups/get?<fields> | 2.5 |
+| [`groups/of`](#call-groupsof) | POST /internal/msg/v2/groups/of | 2.5 |
 | [`admin/messaging`](#call-adminmessaging) | GET /internal/msg/v2/admin/messaging?<fields> | 2.0 |
 | [`alerts/devices`](#call-alertsdevices) | PUT /internal/msg/v2/alerts/devices | 2.0 |
 | [`status`](#call-status) | GET /internal/msg/v2/status?<fields> | 2.0 |
@@ -906,9 +910,10 @@ Answer:
 | `messages[].content.v` | integer (1 or more) | yes |
 | `messages[].content.t` | string (1 to 20 characters) | yes |
 
-Cases (2):
+Cases (3):
 
 - `messaging-host/api-reports-evidence-other.json`: Another person's report: nothing, as for none
+- `messaging-host/api-reports-evidence-types.json`: A report's files as the sender declared them: a type not on the kits' list said as application/octet-stream, a thumbnail that is no picture left out
 - `messaging-host/api-reports-evidence.json`: A report's evidence the reporter's device had the service open: the messages as opened, the file without its key, a key that did not fit opening nothing
 
 <details><summary>Example: `messaging-host/api-reports-evidence-other.json`</summary>
@@ -987,23 +992,27 @@ Answer:
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
 | `data` | string (at most 37748736 characters) | yes |
+| `type` | string (1 to 100 characters) | no |
 
-Cases (1):
+Cases (3):
 
+- `messaging-host/api-reports-file-type.json`: A reported file whose bytes begin as its declared type's do: its type is that one
+- `messaging-host/api-reports-file-unchecked.json`: A reported file declared a picture whose bytes are a page: its type is application/octet-stream
 - `messaging-host/api-reports-file.json`: A reported file opened whole for the host's admin, with the key the service keeps
 
-<details><summary>Example: `messaging-host/api-reports-file.json`</summary>
+<details><summary>Example: `messaging-host/api-reports-file-type.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
     "ref": "r-80",
-    "id": "file_70"
+    "id": "file_71"
   },
   "answer": {
     "v": 2,
-    "data": "JVBERi0xLjcgYSBtYWRlLXVwIG9mZmVyIGZpbGU="
+    "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "type": "image/png"
   }
 }
 ```
@@ -1356,6 +1365,152 @@ Cases (1):
 
 </details>
 
+#### Call `groups/get`
+
+`GET /internal/msg/v2/groups/get?<fields>`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `key` | string (1 to 200 characters) | yes |
+| `name` | string (at most 60 characters) | yes |
+| `creator` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `members` | list of object (at most 50 items) | yes |
+| `members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `members[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
+| `members[].invitedAt` | integer (0 or more) | yes |
+| `members[].joinedAt` | integer (0 or more) or null | yes |
+| `members[].leftAt` | integer (0 or more) or null | yes |
+| `createdAt` | integer (0 or more) | yes |
+| `rosterRev` | integer (0 or more) | yes |
+
+Cases (2):
+
+- `messaging-host/api-groups-get-unknown.json`: A group the service does not keep: not found
+- `messaging-host/api-groups-get.json`: The host reads one of the groups the service keeps: its name, who made it, and every row
+
+<details><summary>Example: `messaging-host/api-groups-get-unknown.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "id": "team-9"
+  },
+  "status": 404,
+  "answer": {
+    "v": 2,
+    "code": "not_found"
+  }
+}
+```
+
+</details>
+
+#### Call `groups/of`
+
+`POST /internal/msg/v2/groups/of`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 100 items) | yes |
+| `states` | list of `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` (1 to 5 items) | no |
+| `after` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `limit` | integer (1 to 100) | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `groups` | list of object (at most 100 items) | yes |
+| `groups[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].key` | string (1 to 200 characters) | yes |
+| `groups[].name` | string (at most 60 characters) | yes |
+| `groups[].creator` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].members` | list of object (at most 50 items) | yes |
+| `groups[].members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `groups[].members[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
+| `groups[].members[].invitedAt` | integer (0 or more) | yes |
+| `groups[].members[].joinedAt` | integer (0 or more) or null | yes |
+| `groups[].members[].leftAt` | integer (0 or more) or null | yes |
+| `groups[].createdAt` | integer (0 or more) | yes |
+| `groups[].rosterRev` | integer (0 or more) | yes |
+| `next` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+
+Cases (2):
+
+- `messaging-host/api-groups-of-next.json`: The page after it: Cara's group Ben is in, the last
+- `messaging-host/api-groups-of.json`: The groups Ana or Ben are in, a page of one: Ana's, then `next` for the page after it
+
+<details><summary>Example: `messaging-host/api-groups-of-next.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "states": [
+      "joined",
+      "left"
+    ],
+    "after": "team-7",
+    "limit": 1
+  },
+  "answer": {
+    "v": 2,
+    "groups": [
+      {
+        "id": "team-8",
+        "key": "group:team-8",
+        "name": "Order A-1043",
+        "creator": "1042",
+        "members": [
+          {
+            "user": "1042",
+            "state": "joined",
+            "by": null,
+            "invitedAt": 1764460860000,
+            "joinedAt": 1764460860000,
+            "leftAt": null
+          },
+          {
+            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "joined",
+            "by": "1042",
+            "invitedAt": 1764460860000,
+            "joinedAt": 1764460861000,
+            "leftAt": null
+          }
+        ],
+        "createdAt": 1764460860000,
+        "rosterRev": 1764460861000
+      }
+    ]
+  }
+}
+```
+
+</details>
+
 #### Call `admin/messaging`
 
 `GET /internal/msg/v2/admin/messaging?<fields>`
@@ -1500,11 +1655,12 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (5):
+Cases (6):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
+- `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 

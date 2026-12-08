@@ -1,0 +1,30 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "quiet",
+  "method": "PUT",
+  "case": "quiet-put-dry-run",
+  "title": "The hand-over's dry run: what it would do, nothing written",
+  "notes": "`dryRun: true`: each person counted as they would be kept (`added`, `updated`, `unchanged`), nothing written. Run it first, read the counts, then the same people without `dryRun`.",
+  "request": {
+    "v": 2,
+    "dryRun": true,
+    "people": [
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "enabled": true,
+        "start": 1320,
+        "end": 420,
+        "timeZone": "Europe/Brussels"
+      }
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "dryRun": true,
+    "added": 0,
+    "updated": 0,
+    "unchanged": 1
+  }
+}

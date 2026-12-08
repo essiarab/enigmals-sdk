@@ -1,0 +1,50 @@
+{
+  "hostInterface": "2.5",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "phones-kept",
+  "title": "Cara rings Ben at a tenant whose record has the service keep its phones: the host names no phone",
+  "notes": "`to[].devices` and `from.device` (2.5) may be left out by the host of a tenant whose record says `phones: 'service'`: the service rings the phones it keeps of Ben (paired by code, handed over by `PUT phones`), those that take calls natively by their app, and is never asked `device`. A host that still names them is answered as before: the phones it names ring.",
+  "request": {
+    "v": 2,
+    "from": "1042",
+    "to": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "media": "video",
+    "ring": true
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "1042",
+      "name": "Cara Fixture",
+      "img": null,
+      "lang": "fr",
+      "meetings": true
+    },
+    "to": [
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "name": "Ben Fixture",
+        "img": null,
+        "lang": "nl",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/1042/chat",
+        "peerPath": "app://people/8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f/chat",
+        "onScreen": false,
+        "callerRef": "1042"
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": false,
+      "translate": false
+    }
+  }
+}

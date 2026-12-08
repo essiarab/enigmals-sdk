@@ -123,16 +123,17 @@ data class Pairing(
 )
 
 /**
- * The usual host: a JSON POST over HTTPS to its own server, no cookie, no redirect followed, 8 s; a
- * 2xx is OK, a 404 FORGOTTEN, anything else (or no network) FAILED. The two routes are the host's own,
- * named by the app (the kit has no default).
+ * The usual host: a JSON POST over HTTPS to its site, no cookie, no redirect followed, 8 s; a 2xx is
+ * OK, a 404 FORGOTTEN, anything else (or no network) FAILED. The two routes are the service's by
+ * default (a tenant whose phones the service keeps, docs/design/host-completeness.md S1: the host's
+ * load balancer sends `/api/calls/` to the service), or the host's own where it keeps its phones itself.
  */
 class HttpHostApi(
     base: String,
-    /** The host's pairing route (`{ code, token, platform, missing, callKey?, calls? }`). */
-    private val pairPath: String,
-    /** The host's checklist route (`{ token, missing }`). */
-    private val checksPath: String,
+    /** The pairing route (`{ code, token, platform, missing, callKey?, calls? }`): the service's, or the host's own. */
+    private val pairPath: String = SERVICE_PAIR_PATH,
+    /** The checklist route (`{ token, missing }`): the service's, or the host's own. */
+    private val checksPath: String = SERVICE_CHECKS_PATH,
 ) : HostApi {
     private val base = base.trimEnd('/')
 
@@ -141,9 +142,15 @@ class HttpHostApi(
     override fun reportChecks(pushToken: String, missing: List<String>): HostAnswer =
         answer { JsonPost.post(base + checksPath, checksBody(pushToken, missing)) }
 
-    internal companion object {
+    companion object {
+        /** The service's pairing route on the site (service/calls/src/door.js `POST /api/calls/native/pair`). */
+        const val SERVICE_PAIR_PATH = "/api/calls/native/pair"
+
+        /** The service's checklist route on the site (`POST /api/calls/native/checks`). */
+        const val SERVICE_CHECKS_PATH = "/api/calls/native/checks"
+
         /** `{ code, token, platform, missing, callKey?, calls? }` (the host's `device`, `calls` the protocol's version). */
-        fun pairingBody(pairing: Pairing): org.json.JSONObject {
+        internal fun pairingBody(pairing: Pairing): org.json.JSONObject {
             val body = org.json.JSONObject().put("code", pairing.code).put("token", pairing.pushToken).put("platform", pairing.platform)
                 .put("missing", org.json.JSONArray(pairing.missing))
             if (pairing.callKey != null) body.put("callKey", pairing.callKey).put("calls", pairing.protocol)
@@ -151,7 +158,7 @@ class HttpHostApi(
         }
 
         /** `{ token, missing }`: the checklist's items, the required first, in their fixed order. */
-        fun checksBody(pushToken: String, missing: List<String>): org.json.JSONObject =
+        internal fun checksBody(pushToken: String, missing: List<String>): org.json.JSONObject =
             org.json.JSONObject().put("token", pushToken).put("missing", org.json.JSONArray(missing))
     }
 

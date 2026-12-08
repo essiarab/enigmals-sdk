@@ -1,0 +1,57 @@
+{
+  "hostInterface": "2.5",
+  "kind": "api",
+  "name": "groups/get",
+  "method": "GET",
+  "case": "groups-get",
+  "title": "The host reads one of the groups the service keeps: its name, who made it, and every row",
+  "notes": "For a host that names a group's people to each other, rings its call, or trusts those who were in it together, without a copy of its own. Every row a person was ever asked (`joined`, `invited`, `declined`, `left`, `removed`), who asked them and the times, as `groups` (PUT) hands them over; `rosterRev`, the roster's revision. Names and pictures are the host's.",
+  "request": {
+    "v": 2,
+    "id": "team-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "id": "team-7",
+    "key": "group:team-7",
+    "name": "Order A-1042",
+    "creator": "emp_Ana-01",
+    "members": [
+      {
+        "user": "emp_Ana-01",
+        "state": "joined",
+        "by": null,
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460800000,
+        "leftAt": null
+      },
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "joined",
+        "by": "emp_Ana-01",
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460801000,
+        "leftAt": null
+      },
+      {
+        "user": "1042",
+        "state": "left",
+        "by": "emp_Ana-01",
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460802000,
+        "leftAt": 1764460830000
+      },
+      {
+        "user": "a",
+        "state": "invited",
+        "by": "emp_Ana-01",
+        "invitedAt": 1764460840000,
+        "joinedAt": null,
+        "leftAt": null
+      }
+    ],
+    "createdAt": 1764460800000,
+    "rosterRev": 1764460840000
+  }
+}

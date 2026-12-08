@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.4 (a host of 2.0 or 2.1 or 2.2 or 2.3 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.5 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -231,7 +231,7 @@ Answer:
 | `to[].allow` | `true` | yes | `allow` is `true` |
 | `to[].path` | string (1 to 500 characters) or null | yes | `allow` is `true` |
 | `to[].peerPath` | string (1 to 500 characters) or null | yes | `allow` is `true` |
-| `to[].devices` | list of object (at most 20 items) | yes | `allow` is `true` |
+| `to[].devices` | list of object (at most 20 items) | no | `allow` is `true` |
 | `to[].devices[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes | `allow` is `true` |
 | `to[].devices[].platform` | `"ios"`, `"android"` | yes | `allow` is `true` |
 | `to[].devices[].app` | string (3 to 200 characters) | no | `allow` is `true` |
@@ -262,7 +262,7 @@ Answer:
 | `policy.keepLines` | boolean | no |  |
 | `apart` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 3 items) | no |  |
 
-Cases (21):
+Cases (22):
 
 - `call-host/authorize-admin.json`: An administrator calls an account they share nothing with: allowed (the host applies its own rights)
 - `call-host/authorize-allowed.json`: Ana calls Ben about an order they share: allowed, the callee's phone named, the lines kept, the assistant's notice allowed; Ana spares the call the relay's limit
@@ -280,6 +280,7 @@ Cases (21):
 - `call-host/authorize-no-context.json`: Cara calls Ana with no context: allowed, live captions on demand, nothing kept, the relay's time limit on for the two
 - `call-host/authorize-no-path.json`: Ana calls Ben, and the host names no locator for either side: the service and the kits make none
 - `call-host/authorize-notices.json`: Ana calls Ben: the host may turn on two standing notices in this call, its assistant and a supervisor of its own
+- `call-host/authorize-phones-kept.json`: Cara rings Ben at a tenant whose record has the service keep its phones: the host names no phone
 - `call-host/authorize-relay-exempt.json`: Ana adds Cara to her call with Ben: Cara is spared the relay's limit, so the meeting has none while she is in it
 - `call-host/authorize-relay-limit.json`: Ana calls Ben: allowed, the relay's time limit the host's own numbers (a warning at 30 s, the end at 60 s), nobody spared
 - `call-host/authorize-ring-push.json`: A ring the service notifies of itself: Ana rings Cara, who is away
@@ -422,6 +423,7 @@ Request:
 | `v` | `2` | yes |
 | `ids` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 50 items) | yes |
 | `viewer` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `avatar` | `true` | no |
 
 Answer:
 
@@ -437,34 +439,36 @@ Answer:
 | `people[].meetings` | boolean | no |
 | `people[].ringable` | boolean | no |
 | `people[].blind` | `true` | no |
+| `people[].avatar` | string (at most 65536 characters, matching `^[A-Za-z0-9+/]*={0,2}$`) or null | no |
 
-Cases (3):
+Cases (4):
 
+- `call-host/people-avatar.json`: Who Cara is on Ben's iPhone's notification: her name as Ben sees her, and her picture
 - `call-host/people-not-ringable.json`: A call link's maker who may no longer be rung through it (no longer an admin)
 - `call-host/people-viewer.json`: A meeting's people as Ana sees them: Eve chose to be shown blind to people she has not met
 - `call-host/people.json`: Name, picture and language of accounts (a link's owner, a meeting's list); an id the host does not know is left out
 
-<details><summary>Example: `call-host/people-not-ringable.json`</summary>
+<details><summary>Example: `call-host/people-avatar.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
     "ids": [
-      "emp_Ana-01"
-    ]
+      "1042"
+    ],
+    "viewer": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "avatar": true
   },
   "answer": {
     "v": 2,
     "people": [
       {
-        "id": "emp_Ana-01",
-        "name": "Ana Fixture",
-        "img": "/pictures/ana.webp",
-        "lang": "de",
-        "relayExempt": true,
-        "meetings": true,
-        "ringable": false
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "avatar": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBteWhtwAAAABJRU5ErkJggg=="
       }
     ]
   }
@@ -722,6 +726,8 @@ Cases (4):
 | [`pairs/revoke`](#call-pairsrevoke) | POST /internal/call/v2/pairs/revoke | 2.0 |
 | [`calls/of`](#call-callsof) | POST /internal/call/v2/calls/of | 2.2 |
 | [`push/send`](#call-pushsend) | POST /internal/call/v2/push/send | 2.3 |
+| [`quiet/of`](#call-quietof) | POST /internal/call/v2/quiet/of | 2.5 |
+| [`quiet`](#call-quiet) | PUT /internal/call/v2/quiet | 2.5 |
 | [`devices/forget`](#call-devicesforget) | POST /internal/call/v2/devices/forget | 2.0 |
 | [`notices`](#call-notices) | POST /internal/call/v2/notices | 2.0 |
 | [`presence/set`](#call-presenceset) | POST /internal/call/v2/presence/set | 2.1 |
@@ -733,6 +739,8 @@ Cases (4):
 | [`calls/recent`](#call-callsrecent) | GET /internal/call/v2/calls/recent?<fields> | 2.4 |
 | [`calls/transcript`](#call-callstranscript) | GET /internal/call/v2/calls/transcript?<fields> | 2.4 |
 | [`calls/transcript/remove`](#call-callstranscriptremove) | POST /internal/call/v2/calls/transcript/remove | 2.4 |
+| [`phones`](#call-phones) | PUT /internal/call/v2/phones | 2.5 |
+| [`phones/list`](#call-phoneslist) | GET /internal/call/v2/phones?<fields> | 2.5 |
 | [`ice`](#call-ice) | POST /internal/call/v2/ice | 2.0 |
 | [`users/export`](#call-usersexport) | GET /internal/call/v2/users/<user>/export | 2.0 |
 | [`users/delete`](#call-usersdelete) | DELETE /internal/call/v2/users/<user> | 2.0 |
@@ -841,6 +849,7 @@ Request:
 | `v` | `2` | yes |
 | `a` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `b` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `rooms` | boolean | no |
 
 Answer:
 
@@ -848,23 +857,27 @@ Answer:
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
 | `stopped` | boolean | yes |
+| `removed` | integer (0 or more) | no |
 
-Cases (1):
+Cases (2):
 
+- `call-host/api-pairs-revoke-rooms.json`: A block that also takes each out of the rooms the other hosts: Ben's invitation to Ana's meeting and Ana's sign-up to Ben's link meeting
 - `call-host/api-pairs-revoke.json`: A block during a call: the call between the two stops relaying
 
-<details><summary>Example: `call-host/api-pairs-revoke.json`</summary>
+<details><summary>Example: `call-host/api-pairs-revoke-rooms.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
     "a": "emp_Ana-01",
-    "b": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    "b": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "rooms": true
   },
   "answer": {
     "v": 2,
-    "stopped": true
+    "stopped": true,
+    "removed": 2
   }
 }
 ```
@@ -938,6 +951,8 @@ Request:
 | `people[].phone` | object or `false` | no |
 | `people[].phone.title` | string (1 to 120 characters) | yes |
 | `people[].phone.body` | string (at most 400 characters) | yes |
+| `people[].hold` | boolean | no |
+| `people[].about` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
 
 Answer:
 
@@ -945,14 +960,16 @@ Answer:
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
 | `sent` | integer (0 or more) | yes |
+| `held` | integer (0 or more) | no |
 
-Cases (3):
+Cases (4):
 
+- `call-host/api-push-send-hold.json`: A new follower for Ben at night, inside his quiet hours: held for his summary; Cara's goes now
 - `call-host/api-push-send-too-many.json`: The tenant's host sent more notifications this minute than the service takes: refused
 - `call-host/api-push-send-unavailable.json`: A tenant whose notifications are off: refused
 - `call-host/api-push-send.json`: The host's own notifications, in its words, delivered by the service
 
-<details><summary>Example: `call-host/api-push-send-too-many.json`</summary>
+<details><summary>Example: `call-host/api-push-send-hold.json`</summary>
 
 ```json
 {
@@ -960,22 +977,141 @@ Cases (3):
     "v": 2,
     "people": [
       {
-        "user": "emp_Ana-01",
-        "title": "New appointment",
-        "body": "Thursday 10:00 with Bo",
-        "url": "app://agenda/a-17",
-        "tag": "appointment-a-17",
-        "badge": 3,
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "title": "A new follower",
+        "body": "Ana liked your profile",
+        "url": "app://people/emp_Ana-01",
+        "tag": "follower-emp_Ana-01",
+        "hold": true,
+        "about": "emp_Ana-01",
         "phone": {
           "title": "Acme",
           "body": "Something new"
         }
+      },
+      {
+        "user": "1042",
+        "title": "Your order shipped",
+        "body": "Order A-1042 is on its way",
+        "url": "app://orders/A-1042",
+        "hold": true
       }
     ]
   },
-  "status": 429,
   "answer": {
-    "error": "too-many"
+    "v": 2,
+    "sent": 2,
+    "held": 1
+  }
+}
+```
+
+</details>
+
+#### Call `quiet/of`
+
+`POST /internal/call/v2/quiet/of`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 500 items) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `quiet` | list of object (at most 500 items) | yes |
+| `quiet[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `quiet[].until` | integer (0 or more) | yes |
+
+Cases (1):
+
+- `call-host/api-quiet-of.json`: Before a reminder mail: Ben is inside his quiet hours until 07:00 his time, Cara is not
+
+<details><summary>Example: `call-host/api-quiet-of.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "users": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "quiet": [
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "until": 1764482400000
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+#### Call `quiet`
+
+`PUT /internal/call/v2/quiet`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `people` | list of object (1 to 100 items) | yes |
+| `people[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `people[].enabled` | boolean | yes |
+| `people[].start` | integer (0 to 1439) | yes |
+| `people[].end` | integer (0 to 1439) | yes |
+| `people[].timeZone` | string | yes |
+| `dryRun` | boolean | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `dryRun` | boolean | yes |
+| `added` | integer (0 or more) | yes |
+| `updated` | integer (0 or more) | yes |
+| `unchanged` | integer (0 or more) | yes |
+
+Cases (2):
+
+- `call-host/api-quiet-put-dry-run.json`: The hand-over's dry run: what it would do, nothing written
+- `call-host/api-quiet-put.json`: The hand-over: the quiet hours a host kept, now kept by the service
+
+<details><summary>Example: `call-host/api-quiet-put-dry-run.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "dryRun": true,
+    "people": [
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "enabled": true,
+        "start": 1320,
+        "end": 420,
+        "timeZone": "Europe/Brussels"
+      }
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "dryRun": true,
+    "added": 0,
+    "updated": 0,
+    "unchanged": 1
   }
 }
 ```
@@ -1535,6 +1671,162 @@ Cases (1):
 
 </details>
 
+#### Call `phones`
+
+`PUT /internal/call/v2/phones`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `phones` | list of object (1 to 100 items) | yes |
+| `phones[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `phones[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `phones[].token` | string (32 to 4096 characters, matching `^[A-Za-z0-9_:-]+$`) | yes |
+| `phones[].platform` | `"ios"`, `"android"` | yes |
+| `phones[].app` | string (3 to 200 characters) or null | no |
+| `phones[].voipToken` | string (matching `^[0-9a-fA-F]{64,200}$`) or null | no |
+| `phones[].callKey` | string (at most 200 characters) or null | no |
+| `phones[].calls` | integer (0 to 1000) or null | no |
+| `phones[].missing` | list of `"notifications"`, `"channel"`, `"fullScreen"`, `"microphone"`, `"telecom"`, `"voip"`, `"camera"`, `"bluetooth"`, `"battery"` (at most 18 items) or null | no |
+| `phones[].endpoint` | string (1 to 2000 characters) or null | no |
+| `phones[].session` | string (1 to 200 characters) or null | no |
+| `phones[].lookup` | string (matching `^[0-9a-f]{64}$`) or null | no |
+| `phones[].seenAt` | integer (0 or more) | no |
+| `dryRun` | boolean | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `dryRun` | boolean | yes |
+| `added` | integer (0 or more) | yes |
+| `updated` | integer (0 or more) | yes |
+| `unchanged` | integer (0 or more) | yes |
+| `moved` | integer (0 or more) | yes |
+
+Cases (3):
+
+- `call-host/api-phones-put-dry-run.json`: The hand-over's dry run: what it would do, nothing written
+- `call-host/api-phones-put-forwarded.json`: An older store build paired at the host's own route: the host forwards the pairing it checked
+- `call-host/api-phones-put.json`: The host hands its phones over to the service: Ben's iPhone and Ana's Android phone, as its rows keep them
+
+<details><summary>Example: `call-host/api-phones-put-dry-run.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "phones": [
+      {
+        "id": "phone-0042",
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "token": "fcm-token-ben-fixture:APA91bH-0123456789abcdefghijklmnopqrstuvwxyz",
+        "platform": "ios",
+        "app": "com.example.acme",
+        "voipToken": "a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1",
+        "callKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElgtqFk5bC2YXpYPhioGZuuLJMu+dgj+eK00xaWxb6t6JrUAhm7joFMb4U+mWtId5IDHIKuExBgjdYbUcRs383g==",
+        "calls": 2,
+        "missing": null,
+        "endpoint": null,
+        "session": "session-ben-fixture",
+        "lookup": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "seenAt": 1764460000000
+      },
+      {
+        "id": "phone-0043",
+        "user": "emp_Ana-01",
+        "token": "fcm-token-ana-fixture:APA91bH-0123456789abcdefghijklmnopqrstuvwxyz",
+        "platform": "android",
+        "app": "com.example.acme",
+        "voipToken": null,
+        "callKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElgtqFk5bC2YXpYPhioGZuuLJMu+dgj+eK00xaWxb6t6JrUAhm7joFMb4U+mWtId5IDHIKuExBgjdYbUcRs383g==",
+        "calls": 2,
+        "missing": [
+          "camera"
+        ],
+        "endpoint": "https://push.example/ana-fixture-chrome",
+        "session": "session-ana-fixture",
+        "seenAt": 1764460500000
+      }
+    ],
+    "dryRun": true
+  },
+  "answer": {
+    "v": 2,
+    "dryRun": true,
+    "added": 2,
+    "updated": 0,
+    "unchanged": 0,
+    "moved": 0
+  }
+}
+```
+
+</details>
+
+#### Call `phones/list`
+
+`GET /internal/call/v2/phones?<fields>`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `phones` | list of object (at most 5 items) | yes |
+| `phones[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `phones[].dev` | string (1 to 100 characters) | yes |
+| `phones[].platform` | `"ios"`, `"android"` | yes |
+| `phones[].app` | string (at most 200 characters) or null | yes |
+| `phones[].calls` | integer (0 or more) | yes |
+| `phones[].native` | boolean | yes |
+| `phones[].missing` | list of `"notifications"`, `"channel"`, `"fullScreen"`, `"microphone"`, `"telecom"`, `"voip"`, `"camera"`, `"bluetooth"`, `"battery"` (at most 18 items) or null | yes |
+| `phones[].registeredAt` | integer (0 or more) | yes |
+| `phones[].seenAt` | integer (0 or more) | yes |
+
+Cases (1):
+
+- `call-host/api-phones-list.json`: Ben's phones for the host's "your devices" page: `GET phones?user`
+
+<details><summary>Example: `call-host/api-phones-list.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "answer": {
+    "v": 2,
+    "phones": [
+      {
+        "id": "phone-0042",
+        "dev": "q8vD2kXc0bTj3mWn",
+        "platform": "ios",
+        "app": "com.example.acme",
+        "calls": 2,
+        "native": true,
+        "missing": null,
+        "registeredAt": 1764460000000,
+        "seenAt": 1764466200000
+      }
+    ]
+  }
+}
+```
+
+</details>
+
 #### Call `ice`
 
 `POST /internal/call/v2/ice`
@@ -1613,10 +1905,29 @@ Answer:
 | `lines[].lines` | list of object (at most 2000 items) | yes |
 | `lines[].lines[].text` | string (1 to 500 characters) | yes |
 | `lines[].lines[].at` | integer (0 or more) | yes |
+| `phones` | list of object (at most 5 items) | no |
+| `phones[].platform` | `"ios"`, `"android"` | yes |
+| `phones[].app` | string (at most 200 characters) or null | yes |
+| `phones[].calls` | integer (0 or more) | yes |
+| `phones[].missing` | list of `"notifications"`, `"channel"`, `"fullScreen"`, `"microphone"`, `"telecom"`, `"voip"`, `"camera"`, `"bluetooth"`, `"battery"` (at most 18 items) or null | yes |
+| `phones[].registeredAt` | integer (0 or more) | yes |
+| `phones[].seenAt` | integer (0 or more) | yes |
+| `quiet` | object or null | no |
+| `quiet.enabled` | boolean | yes |
+| `quiet.start` | integer (0 to 1439) | yes |
+| `quiet.end` | integer (0 to 1439) | yes |
+| `quiet.timeZone` | string | yes |
+| `held` | list of object (at most 200 items) | no |
+| `held[].title` | string (1 to 120 characters) | yes |
+| `held[].url` | string (at most 1000 characters) or null | yes |
+| `held[].at` | integer (0 or more) | yes |
+| `held[].releaseAt` | integer (0 or more) | yes |
 
-Cases (4):
+Cases (6):
 
 - `call-host/api-users-export-lines.json`: Cara's data while the service keeps the lines of a call she was in: the lines she said
+- `call-host/api-users-export-phones.json`: My data at a tenant whose record has the service keep its phones: Ben's iPhone is in it
+- `call-host/api-users-export-quiet.json`: My data at a tenant whose record turns quiet hours on, at night: my window and what waits for its end
 - `call-host/api-users-export-rooms.json`: Ben's data, with his part of the rooms
 - `call-host/api-users-export-service-choice.json`: My data at a tenant whose record has the service keep the presence choice: the choice is in it
 - `call-host/api-users-export.json`: My data: the person's call records, events and links
@@ -1680,10 +1991,15 @@ Answer:
 | `deleted.places` | integer (0 or more) | no |
 | `deleted.presence` | integer (0 or more) | no |
 | `deleted.lines` | integer (0 or more) | no |
+| `deleted.phones` | integer (0 or more) | no |
+| `deleted.quiet` | integer (0 or more) | no |
+| `deleted.held` | integer (0 or more) | no |
 
-Cases (4):
+Cases (6):
 
 - `call-host/api-users-delete-lines.json`: Cara's account goes: the kept lines of the calls she was in go with it
+- `call-host/api-users-delete-phones.json`: Ben's account deleted at a tenant whose record has the service keep its phones: his phones go too
+- `call-host/api-users-delete-quiet.json`: Ben's account deleted at a tenant whose record turns quiet hours on: his window and what was held go
 - `call-host/api-users-delete-rooms.json`: Ana's account goes: her rooms are deleted, her rows in others' are a former participant's
 - `call-host/api-users-delete-service-choice.json`: An account's deletion at a tenant whose record has the service keep the presence choice: the choice goes too
 - `call-host/api-users-delete.json`: An account's deletion: the person's call data deleted, with counts
@@ -2284,6 +2600,7 @@ Cases (2):
 | [`room.left`](#event-roomleft) | event | 2.0 |
 | [`room.ended`](#event-roomended) | event | 2.0 |
 | [`recap.wanted`](#event-recapwanted) | event | 2.0 |
+| [`quiet.released`](#event-quietreleased) | event | 2.5 |
 | [`tenant.status`](#event-tenantstatus) | event | 2.0 |
 
 #### Event `ring.started`
@@ -3303,6 +3620,37 @@ Cases (1):
     "room": "room0000000000000000r1",
     "host": "emp_Ana-01",
     "lines": 2
+  }
+}
+```
+
+</details>
+
+#### Event `quiet.released`
+
+`data`:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `held` | integer (0 or more) | yes |
+
+Cases (1):
+
+- `call-host/event-quiet-released.json`: Ben's quiet hours ended: the three notifications held for him went in one summary
+
+<details><summary>Example: `call-host/event-quiet-released.json`</summary>
+
+```json
+{
+  "v": 2,
+  "id": "1764482820000-0",
+  "tenant": "acme",
+  "type": "quiet.released",
+  "at": 1764482820000,
+  "data": {
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "held": 3
   }
 }
 ```
