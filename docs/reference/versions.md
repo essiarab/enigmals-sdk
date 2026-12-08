@@ -37,7 +37,15 @@ interface 2.2: a person's devices of the message notifications in `users/export`
 their count in `users/delete` (`deleted.devices`), two optional answer fields a host of 2.0 or 2.1
 reads past. **Release 0.17.0** adds three events to messaging protocol 2 (`msg:extras`, `msg:gifs`,
 `msg:preview`: the chat extras); a client that does not send them is told nothing, and the host
-interfaces stay as they were.
+interfaces stay as they were. **Release 0.19.0** adds the calls' host interface 2.4 (a person's
+recent calls, a two-person call's kept lines, the tenant's call settings, the presence choice kept
+by the service) and messaging's 2.3 and 2.4 (the event `conversation.unread`; the groups the service
+keeps, with the optional callback `group`), `presence:choose` to call protocol 2 and the `grp:*`
+events to messaging protocol 2. **Release 0.20.0** adds the calls' host interface 2.5 (the phones
+the service keeps, quiet hours for notifications, a block that closes rooms) and messaging's 2.5 (a
+reported file's checked type, `notify`'s `hold`, a host's read of its groups), and `phone:pair`,
+`phone:people-token`, `phone:checks`, `quiet:get` and `quiet:set` to call protocol 2. All of it is
+additive: a host of an earlier 2.x is served as before.
 
 ## Inside a version: only additions
 
@@ -76,7 +84,7 @@ meaning, or adds a callback a host must answer. What that needs is a new major v
 
 **Each minor version's cases are new fixtures.** A case is never rewritten: a version's cases stay
 what a host of that version must answer, and the next version's are new files, each naming its
-version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` and `"2.2"` for those each added, all under
+version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` to `"2.5"` for those each added, all under
 `contracts/fixtures/v2/`). The host check takes the version your door speaks (`--interface`).
 
 ## A new major version

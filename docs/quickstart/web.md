@@ -27,7 +27,9 @@ it.
 | `@essiarab/enigmals-web` | `createClient`, framework-free: the connection, keys and devices, backup, conversations, messages, notifications, call links, rooms; `createLinkGuest`, `createRoomGuest`, `createShell` |
 | `@essiarab/enigmals-web/react` | `EnigmaLSProvider` and hooks over the client |
 | `@essiarab/enigmals-web/calls/engine` | the two-person call engine, framework-free |
-| `@essiarab/enigmals-web/calls/react` | React hooks over the call engine: `useCall`, `useMesh`, `useCallQuality`, `useCallDevices`, `useCallGlance`, `useRemotePointer`, `useLiveTranscript` |
+| `@essiarab/enigmals-web/calls/react` | React hooks over the call engine: `useCall`, `useMesh`, `useCallQuality`, `useCallDevices`, `useCallGlance`, `useRemotePointer`, `useLiveTranscript`, `useBursts` |
+| `@essiarab/enigmals-web/calls/media`, `calls/media/react` | the call screen's media helpers and their hooks (step 4, "Blur, voice isolation, devices and the rest") |
+| `@essiarab/enigmals-web/calls/reach` | the reach sensor, which the client starts itself when you give it `reach` |
 | `@essiarab/enigmals-web/calls/rooms` | the parts of rooms (HD meetings) below the client's `client.rooms` |
 | `@essiarab/enigmals-web/keys/engine/<path>.js` | the encryption engine: start it with `keys/engine/store/leader.js`; its worker is `keys/engine/store/entry.js` |
 
@@ -212,6 +214,9 @@ WebAssembly; files from another origin need it in `script-src` and `connect-src`
   ([Android](android.md), [iPhone](iphone.md)). Your server's status answer for the phone says the
   call protocol its app speaks (`calls: 2`) and, for an app too old to take calls, `update: true`:
   the bridge's state is then `outdated`, and your page shows your own card asking for the update.
+  Where your tenant has the service keep its phones (calls 2.5, from release 0.20.0), the status is
+  the service's (`client.native.status({ token })`), and your page asks the app's one-time pairing
+  code with `client.native.pair()` ([your server, step 6](host-server.md#6-tell-the-service-what-changes-on-your-side)).
 
 ## 6. Presence and your server's live notices
 
@@ -259,7 +264,10 @@ function Team({ ids }) {
   answers no status for anyone while the person hides their own (`own.mode` `hidden`).
 - `client.presence.state().own` (and the hook's `own`) is `null` until your server calls
   `presence/set` for the person while this page is connected: it is not sent at connection. Read the
-  person's current choice (available, busy, hidden) from your own server, which holds it.
+  person's current choice (available, busy, hidden) from your own server, which holds it. Where your
+  tenant has the service keep the choice (calls 2.4, from release 0.19.0), the service tells each
+  page the person's standing as it connects, and your page sets it with
+  `client.presence.choose(mode, until)` (the hook's `choose`).
 - `busy` has `u` (its end, ms) when your server gave one; a Busy with no end has none.
 
 ## 7. A pair room: two people, no ring

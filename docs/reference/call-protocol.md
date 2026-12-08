@@ -211,12 +211,13 @@ Below the service's minimum (426):
 | `code` | `"APP_TOO_OLD"` | yes |
 | `min` | `2` | yes |
 
-### Scenarios (30)
+### Scenarios (31)
 
 - `v2/call-protocol/answer-lost.json`: The callee answered here after another of its devices: told the call moved, it lets go quietly
 - `v2/call-protocol/answered-elsewhere.json`: Answered on another device of the callee: this window stops ringing, answers nothing and hangs nothing up
 - `v2/call-protocol/busy.json`: The person rung is in another call: the caller is told so; they get a missed call
 - `v2/call-protocol/call-notice.json`: A standing notice of the host's: on, told again to a window that connects during the call, off, gone with the call; a code the call's policy does not list reaches nobody
+- `v2/call-protocol/call-state-ask.json`: A page asks what call its person is in: with nothing, or with an empty object (as the web kit of 0.20.0 and the phones' kits ask), answered alike
 - `v2/call-protocol/captions.json`: Captions: off at the start; one side turns them on, both sides then caption their speech; a translated line; a side that cannot
 - `v2/call-protocol/connection-lost.json`: A lost connection not back within 10 s: the call ends on both sides with the reason (one back by 9.9 s goes on)
 - `v2/call-protocol/context-kept.json`: A call's context: asked with what the page has, corrected by the host, and the host's given unchanged to the ring, the missed call, the phone's session and the events

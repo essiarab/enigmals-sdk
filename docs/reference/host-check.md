@@ -2,7 +2,7 @@
 
 The contract's test harness, packaged for your server. It asks your door every case of the host
 interfaces' fixtures, exactly as the service would ask it, and tells you which answers are outside
-the contract. It speaks the calls' host interface 2.2 and messaging's 2.1, and an older minor version for a door that says so (protocol 2): it asks your callbacks at
+the contract. It speaks the calls' host interface 2.5 and messaging's 2.5, and an older minor version for a door that says so (protocol 2): it asks your callbacks at
 `/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>`, with `v: 2` in every request. Run it in your tests, in your CI and before you go live. It ships in the host kit:
 
 - the command `enigmals-host-check` (`npx enigmals-host-check`);
@@ -15,7 +15,7 @@ door of the host interfaces 1.x is checked by the host kit of its own release, 0
 
 | Check | Passes when |
 | :--- | :--- |
-| Every callback case of the fixtures (`authorize`, `people`, `device`, `translate`, `members`, `room` (a pair room's entry from 2.2), `presence` from 2.1, `converse`, `notify`) | your door answers within the service's 2 seconds, HTTP 200 (or the 404 that means none for `device`, `members`, `room` and `presence`), and the answer is inside the contract |
+| Every callback case of the fixtures (`authorize`, `people`, `device`, `translate`, `members`, `room` (a pair room's entry from 2.2), `presence` from 2.1, `converse`, `notify`, `group` from messaging's 2.4) | your door answers within the service's 2 seconds, HTTP 200 (or the 404 that means none for `device`, `members`, `room`, `presence` and `group`), and the answer is inside the contract |
 | With `--exact`, the same cases | each answer is also the fixture's own answer (for a test server that has the fixtures' people: below) |
 | Your own cases (`--cases`) | the request is inside the contract, and your door's answer has the fields and values your case expects |
 | The lock, once an area | your door refuses, with a 401 or a 403: no token, a token under another secret, another tenant's token, an admin token, a person's call token, a token that ended |
@@ -35,7 +35,7 @@ ENIGMALS_TENANT_SECRET="$(cat /run/secrets/enigmals-tenant)" \
 ```
 
 ```text
-host check: http://localhost:3000/, tenant acme, host interface up to 2.2
+host check: http://localhost:3000/, tenant acme, host interface up to 2.5
 ok    calls/authorize  authorize-blocked.json  A call to someone who blocked the caller (or whom the caller may not reach): refused, and nothing else said about them
 ...
 FAIL  calls/people  people.json  takes a field it does not know
@@ -117,10 +117,10 @@ test('our authorize refuses as the fixtures do', async () => {
 | `checkDoor(options)` | the whole check; `options`: `url`, `tenant`, `secret`, and `areas`, `version`, `skip`, `exact`, `own` (your cases: `ownCases(folder)`), `timeoutMs`, `fetch`. Answers `{ results: [{ area, name, file, title, ok, problems }], passed, failed, ... }` |
 | `format(report)` | the report as the command prints it |
 | `ownCases(folder)` | your cases, read from a folder |
-| `cases(area, { kind, name, version })` | the fixtures of an area (version 2's: 2.0's and those 2.1 and 2.2 added): `kind` `callback`, `api` or `event`; up to a version |
+| `cases(area, { kind, name, version })` | the fixtures of an area (version 2's: 2.0's and those each later minor version added): `kind` `callback`, `api` or `event`; up to a version |
 | `sameAnswer(area, fixture, answer)` | whether your answer is the fixture's, as `--exact` compares it |
 | `doorCases({ areas, version, skip })` | the callback cases the check asks |
-| `NEWEST`, `MAJOR` | the newest version it knows (`2.2`) and the major version it checks (`2`) |
+| `NEWEST`, `MAJOR` | the newest version it knows (`2.5`) and the major version it checks (`2`) |
 
 For events, test your handlers with `cases(area, { kind: 'event' })`: each fixture's `event` is an
 envelope your handler must take, twice without harm.

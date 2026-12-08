@@ -1,0 +1,46 @@
+{
+  "protocol": 2,
+  "name": "call-state-ask",
+  "title": "A page asks what call its person is in: with nothing, or with an empty object (as the web kit of 0.20.0 and the phones' kits ask), answered alike",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee",
+      "connects": "later"
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [],
+  "needs": [],
+  "host": [],
+  "notes": "The service's side of the ask, played by the service's replay: `call-state` carries no payload in version 2, and an empty object is the same ask (the web kit's shell sent `{}` up to 0.20.0, the phones' kits send one); anything in it is no ask. The kits' own asks are their tests' (the web page's ask in the web replay and the crossed run).",
+  "steps": [
+    {
+      "at": "caller",
+      "connect": {
+        "v": 2
+      }
+    },
+    {
+      "at": "caller",
+      "send": "call-state",
+      "ack": null
+    },
+    {
+      "at": "caller",
+      "send": "call-state",
+      "data": {},
+      "ack": null
+    }
+  ]
+}

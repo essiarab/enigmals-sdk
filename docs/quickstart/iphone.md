@@ -41,7 +41,7 @@ and the products each target needs (table above). The kit is open source under t
 licence; no token is needed. None of these products needs the Rust core (`E2eeCore`, the encryption's
 formats): the package offers it only at a release that carries its binary, an xcframework attached
 to that repository's release, which Swift Package Manager downloads and checks against its checksum.
-Release 0.11.0 carries none.
+No release up to 0.20.0 carries one.
 
 ## 3. Start the kit at launch
 
@@ -109,6 +109,10 @@ if let calls = EnigmaLS.pairingFields(pushToken: pushToken) { body.merge(calls) 
 Your server keeps the phone as a device of that person and lists it in `authorize`'s `devices`
 (with its `voipToken` and `callKey`), and answers `device` for its token
 ([call-host.md](../reference/call-host.md#callbacks)). From then on, calls ring it through CallKit.
+Where the service keeps your tenant's phones (calls 2.5, from release 0.20.0), the code is the
+service's (your page asks `client.native.pair()`), the app sends the same body to the service's
+`POST /api/calls/native/pair`, and your server does neither
+([your server, step 6](host-server.md#6-tell-the-service-what-changes-on-your-side)).
 
 ## 5. The extensions (optional)
 
@@ -117,8 +121,9 @@ Your server keeps the phone as a device of that person and lists it in `authoriz
   the app (`EnigmaLSAppGroup` in both `Info.plist`s).
 - **Photos on notifications**: a notification service extension whose class subclasses
   `EnigmaLSNotificationService` (`EnigmaLSNotify` alone), the Communication Notifications capability
-  on your app, and `EnigmaLSNotify.setSource(lookup:token:)` from your app with your server's
-  lookup of a person by the reference you gave in `authorize`'s `callerRef` and `notify`'s `person`.
+  on your app, and `EnigmaLSNotify.setSource(lookup:token:)` from your app with the lookup of a
+  person (your server's, or the service's `GET /api/calls/native/people/<ref>` where it keeps your
+  tenant's phones) by the reference you gave in `authorize`'s `callerRef` and `notify`'s `person`.
   Every step:
 
   | Your app | adds |
@@ -126,7 +131,7 @@ Your server keeps the phone as a device of that person and lists it in `authoriz
   | its notification extension | a target of its own (`<app's bundle id>.notify`, iOS 15): `final class NotificationService: EnigmaLSNotificationService {}`, an `Info.plist` with `NSExtensionPointIdentifier` `com.apple.usernotifications.service`, its principal class and `EnigmaLSAppGroup`; entitlements with the App Group; its own App ID with App Groups and App Store profile |
   | its own entitlements | `com.apple.developer.usernotifications.communication` = true (the capability Communication Notifications on the app's App ID; the extension's does not take it) |
   | its own `Info.plist` | `NSUserActivityTypes` with `INSendMessageIntent` and `INStartCallIntent`; `EnigmaLSAppGroup` |
-  | its code | `EnigmaLSNotify.setSource(lookup:token:)` (the address built from your own site, the token your page asks your server for), `EnigmaLSNotify.prefetch(refs:)` (the people your page lists), `EnigmaLSNotify.clear()` at sign-out |
+  | its code | `EnigmaLSNotify.setSource(lookup:token:)` (the address built from your own site, the token your page asks your server for, or the service with `client.native.peopleToken(token)` where it keeps your tenant's phones), `EnigmaLSNotify.prefetch(refs:)` (the people your page lists), `EnigmaLSNotify.clear()` at sign-out |
 
 ## 6. A page in Capacitor's web view (optional)
 

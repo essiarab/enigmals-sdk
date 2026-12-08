@@ -617,7 +617,7 @@ Answer:
 | `policy.guests` | boolean | yes | `v` is `2`, `allow` is `true` |
 | `policy.chat` | boolean | yes | `v` is `2`, `allow` is `true` |
 | `policy.ai` | object | yes | `v` is `2`, `allow` is `true` |
-| `policy.ai.stt` | boolean | yes | `v` is `2`, `allow` is `true` |
+| `policy.ai.stt` | boolean | no | `v` is `2`, `allow` is `true` |
 | `policy.ai.transcript` | boolean | yes | `v` is `2`, `allow` is `true` |
 | `policy.ai.recap` | boolean | yes | `v` is `2`, `allow` is `true` |
 | `policy.recording` | `"device"`, `"off"` | yes | `v` is `2`, `allow` is `true` |

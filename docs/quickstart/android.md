@@ -95,8 +95,10 @@ class AcmeCalls : EnigmalsConfigProvider {
 }
 ```
 
-`HttpHostApi` posts the pairing and the checklist to the two routes you name on your site, or write
-your own `HostApi`. The names the phone keeps between versions (notification channels, preference
+`HttpHostApi` posts the pairing and the checklist to the service's two routes under the address you
+give it (`/api/calls/native/pair` and `/api/calls/native/checks`, which your site sends on to the
+service), or to the two routes you name on your own server (`pairPath`, `checksPath`); or write your
+own `HostApi`. The names the phone keeps between versions (notification channels, preference
 files, the key's alias) are `StableIds`, with defaults for a new app.
 
 The kit speaks call protocol 2 ([call-protocol.md](../reference/call-protocol.md)): ids are your
@@ -125,17 +127,20 @@ class AcmeMessaging : FirebaseMessagingService() {
 
 ## 5. Pair the phone with the person
 
-Your server makes a one-time pairing code for the signed-in person (on your page or screen), and
-your app pairs with it, on a worker thread:
+A one-time pairing code is made for the signed-in person, on your page or screen: by the service
+where it keeps your tenant's phones (calls 2.5: your page asks `client.native.pair()`), by your
+server otherwise. Your app pairs with it, on a worker thread:
 
 ```kotlin
 val answer = Enigmals.pair(context, code, pushToken)   // HostAnswer.OK, FORGOTTEN or FAILED
 ```
 
-Your server receives `{ code, token, platform, missing, callKey?, calls? }` (`calls`: the protocol
-the kit speaks, 2), keeps the phone as a
+Where your server keeps its phones, it receives `{ code, token, platform, missing, callKey?, calls? }`
+(`calls`: the protocol the kit speaks, 2), keeps the phone as a
 device of that person, and from then on lists it in `authorize`'s `devices` and answers `device`
-for its token ([call-host.md](../reference/call-host.md#callbacks)). The phone rings natively once
+for its token ([call-host.md](../reference/call-host.md#callbacks)). Where the service keeps them,
+it takes the same body at its own route and your server does neither
+([your server, step 6](host-server.md#6-tell-the-service-what-changes-on-your-side)). The phone rings natively once
 your server has its `callKey` and nothing required is missing (`missing`: the call checklist, sent
 again whenever it changes).
 

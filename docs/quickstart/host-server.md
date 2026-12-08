@@ -71,7 +71,7 @@ id that is no credential (never the value of a session cookie or an access token
 ## 4. Answer the callbacks
 
 The service asks your door `POST /internal/call-host/v2/<name>` (calls) and
-`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface 2.3 and messaging's 2.2:
+`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface 2.5 and messaging's 2.5:
 JSON both ways, `v: 2` in
 every message, with its host token. Serve these on your internal network only, check the token on
 each request, and answer within 2 seconds.
@@ -162,7 +162,7 @@ framework:
 const { createDoor } = require('@essiarab/enigmals-host/door');
 
 const calls = createDoor({
-  area: 'calls',                      // or 'messaging' (converse, notify)
+  area: 'calls',                      // or 'messaging' (converse, notify, group)
   tenants, tenant: tenant.id,         // as above: your tenant's id and secrets
   answers: { authorize, people, device: async ({ token }) => (await phones.find(token)) ?? null },
   logger: console
@@ -283,7 +283,9 @@ await outbox.send('call', { name: 'users/delete', request: { v: 2, user } }, `de
 **Live notices and presence (2.1, from release 0.12.0).** Your backends need no socket server of
 their own: your live events go to people's pages as host notices, on the connection the web kit
 already holds, and the service works out their statuses once you answer the `presence` callback
-(step 4).
+(step 4). In the examples below, `askCalls(method, path, body)` stands for your own request to the
+host API with an admin token; the host kit's `calls.ask(name, request)` above does the same by the
+call's name (`phones/list` for `GET phones`).
 
 ```js
 // Your own word to many people's pages at once (up to 500): keep `data` to ids, kinds and counts

@@ -2,7 +2,7 @@
 
 How EnigmaLS protects what people say and send: which keys exist and where they live, what is
 sealed and how, what the service can still see, and the limits. It is written from the code as it
-is in release 0.12.0. The exact fields are in the [reference](reference/README.md).
+is in release 0.20.0. The exact fields are in the [reference](reference/README.md).
 
 Words used here. **The service**: EnigmaLS, the server side. **The host**: your app and its server.
 **Device**: one installation that holds keys (a browser profile, a phone app). **Sealed**: encrypted
@@ -166,8 +166,9 @@ The service must route and count, so this stays visible to it:
   id your call token gives a session (`sid`, a name of your choosing). Never an e-mail address, a
   password or your session's credential.
 - **A person's pages**, for every tenant, whether or not your server answers the `presence`
-  callback: how many pages they have connected, whether each says it is on screen (the web kit of
-  0.12.0 says `visibility` on every page) and whether it is idle (when your page says so). Your
+  callback: how many pages they have connected, whether each says it is on screen (the web kit
+  says `visibility` on every page, from 0.12.0) and whether it is idle (when your page says so, or
+  the kit by its own rule where your client sets `presence.idleAfterMs`, from 0.18.0). Your
   server can ask it: who has a page connected or on screen (`presence/shown`, `presence/online`,
   `notices`' `shown`), and the service says it in messaging's `notify` request (`shown`) and a
   ring's `onScreen`, also for a person who hides.
@@ -187,7 +188,7 @@ The service must route and count, so this stays visible to it:
   stored in clear, as metadata** (the owner's decision of 8 December 2026), as a room's title and
   its sign-ups are: a person who is asked must see the group's name and its people before they
   join, before they hold any of its keys. With them: who made the group, who asked whom, each
-  person's state (asked, in, declined, left, removed) and when. The name (at most 60 characters) is
+  person's state (`invited`, `joined`, `declined`, `left`, `removed`) and when. The name (at most 60 characters) is
   the only free text. **The group's messages stay end to end encrypted**: the service orders and
   delivers them and never reads them.
   Your server reads a group back (`groups/get`, `groups/of`, 2.5) with its admin token, as it reads
@@ -198,7 +199,7 @@ The service must route and count, so this stays visible to it:
   never written to its database or its logs, but for one that waits for a person's quiet hours to
   end (below). Counted (`pushSends`). A ring's notification (`policy.ringPush`): the caller's display
   name and your locator for the person rung, kept in the service's store until the ring ends (a
-  minute at most).
+  minute at most; a ring to a small meeting, `policy.meetingPush` of 2.4, two minutes).
 - **Your server's notices**: each one's code, the people it went to, and its `data` (an object of at
   most 2 KiB that the service passes on and does not read). Your server should keep it to ids, kinds
   and counts and let your pages read the rest from your server: nothing but the 2 KiB cap enforces

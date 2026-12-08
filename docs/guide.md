@@ -84,8 +84,10 @@ it only from a page served from an origin your tenant lists.
   callback (a viewer's own standing, and which of the people their page asks about they may see)
   and the service works out statuses (`online`, `away`, `busy`, `in_call`, `offline`) from the
   connections it holds (`away` once every page of the person says it is idle, which your page tells
-  with `client.presence.idle`); tell it a person's choice with `presence/set` and a change of who
-  sees whom with `presence/refresh`. What it
+  with `client.presence.idle`, or the kit by its own rule with the client's `presence.idleAfterMs`,
+  from 0.18.0); tell it a person's choice with `presence/set` (or, calls 2.4 from release 0.19.0, have
+  the service keep the choice for your tenant: your pages then choose with `client.presence.choose`)
+  and a change of who sees whom with `presence/refresh`. What it
   sees and keeps of it: [the security overview](security-overview.md#what-the-service-sees).
 - **GIFs and link previews in the chat** (from release 0.17.0): the service's chat extras, each off
   for your tenant until the service's operator switches it on (link previews; a GIF provider, the
@@ -113,6 +115,13 @@ it only from a page served from an origin your tenant lists.
   you keep no subscriptions and no sender. The service sees the text you send while it sends it
   and keeps none. A ring's notification can be the service's too: `authorize`'s `policy.ringPush`
   (the caller's name, Answer and Decline, its end and its missed call, in the callee's language).
+- **What your tenant may have the service keep, so that you keep no copy** (each off until your
+  tenant's record turns it on; [your server](quickstart/host-server.md) has the steps): a two-person
+  call's caption lines, sealed and deleted after your hours (`policy.keepLines`), the person's
+  presence choice, the unread reminder (`conversation.unread`) and group conversations (calls 2.4,
+  messaging 2.3 and 2.4, from release 0.19.0); your people's phones and their quiet hours for
+  notifications (calls and messaging 2.5, from release 0.20.0). What the service then holds:
+  [the security overview](security-overview.md#what-the-service-sees).
 - **A locator is yours**: `authorize`'s `path` and `peerPath`, `notify`'s `url` (a path of your
   site, a deep link, a screen's name), handed to your apps unchanged; the service and the kits make
   none.
@@ -122,7 +131,7 @@ it only from a page served from an origin your tenant lists.
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
 `POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the calls'
-host interface 2.3 and messaging's 2.2, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
+host interface 2.5 and messaging's 2.5, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
 Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |
@@ -134,6 +143,10 @@ Bearer` that you check with `verifyHostToken`. The sample answers:
 | `presence` (optional) | this viewer's standing, and which of these people they may see | none (404): presence off |
 | `converse` | may this person open this conversation, and who is in it? | `dm:<id>:<id>` of two of its people |
 | `notify` | what does a message notification say, and to whom? | the writer's name and "New message", in its own words |
+
+Three more callbacks are optional and the sample has none of them: the calls' `members` (whom a person may
+ring with a group's call) and `room` (rooms and pair rooms), and messaging's `group` (2.4: who may bring whom
+into a group the service keeps).
 
 The contracts, with a fixture for every case: [call-host.md](reference/call-host.md),
 [messaging-host.md](reference/messaging-host.md), and `@essiarab/enigmals-host/fixtures/*`.
@@ -201,7 +214,7 @@ when the client's `connection` event says it is up (`thread.reopen()`), as both 
 use the hooks of `@essiarab/enigmals-web/react`: `useConversation({ key })`, `useConversations()`,
 `useUnread()`, `useConnection()`, `useIdentity()`, `useBackup()`, `useDevices()`, `useLinks()`,
 `useMsLeft()`, `usePresence(ids)`, `useHostNotice(code, handler)`, `useChatExtras()`, `useGifs(query)`,
-`useLinkPreview(url)`, `useLinkQa(code)`, and the others of `docs/design/web-client.md`. They answer state and functions,
+`useLinkPreview(url)`, `useLinkQa(code)`, `useGroups()`, `useQuietHours()`, and the others of `docs/design/web-client.md`. They answer state and functions,
 never an element. React is an optional peer: the root entry loads none.
 
 **Words are yours.** The kit shows nothing and holds one sentence only: the protocol's standing
