@@ -46,6 +46,9 @@ The fields are the top level of each payload (`?`: optional).
 | `msg:report` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `items` list of object (1 to 50 items) | `ok` `true`, `ref` id (1 to 64 of `A-Z a-z 0-9 _ -`) |
 | `msg:push` | `web?` object, `phone?` object, `lang?` string (matching `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`) | `ok` `true` |
 | `msg:push:off` | `endpoint?` string (1 to 1024 characters), `token?` string (32 to 4096 characters, matching `^[A-Za-z0-9_:-]+$`) | `ok` `true`, `removed` boolean |
+| `msg:extras` | none | `ok` `true`, `gifs` boolean, `gifsReady` boolean, `previews` boolean |
+| `msg:gifs` | `q?` string (at most 200 characters), `lang?` string (matching `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`) | `ok` `true`, `gifs` list of object (at most 50 items) |
+| `msg:preview` | `url` string (1 to 2000 characters) | `ok` `true`, `preview` object or null |
 | `mls:publish` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `packages` list of string (1 to 16384 characters, matching `^[A-Za-z0-9_-]+$`) (1 to 100 items) | `ok` `true`, `stored` integer (0 or more), `total` integer (0 or more) |
 | `mls:claim` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `users` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | `ok` `true`, `packages` list of object |
 | `mls:welcomes` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`) | `ok` `true`, `welcomes` list of object (at most 100 items) |

@@ -35,7 +35,9 @@ reaches a host only once the operator has switched pair rooms on for its tenant 
 notifications; a ring's notification when `authorize` says `ringPush`) and messaging's host
 interface 2.2: a person's devices of the message notifications in `users/export` (`devices`) and
 their count in `users/delete` (`deleted.devices`), two optional answer fields a host of 2.0 or 2.1
-reads past.
+reads past. **Release 0.17.0** adds three events to messaging protocol 2 (`msg:extras`, `msg:gifs`,
+`msg:preview`: the chat extras); a client that does not send them is told nothing, and the host
+interfaces stay as they were.
 
 ## Inside a version: only additions
 

@@ -169,6 +169,30 @@ The service must route and count, so this stays visible to it:
   most 2 KiB that the service passes on and does not read). Your server should keep it to ids, kinds
   and counts and let your pages read the rest from your server: nothing but the 2 KiB cap enforces
   that.
+- **Chat extras**, only for a tenant whose operator switched them on (each is off until then,
+  `registry messaging <tenant> previews|gifs`; the tenant's server cannot switch them):
+  - **A link preview**: the web address a person's own page asks a preview of. The page chooses it
+    (the web kit's `firstLink` takes a message's first address, on the device, from the words it
+    already opened); the service sees that address and the person who asked, never the message it
+    is in nor the conversation. It reads the page from the public internet only (never a private,
+    loopback, link-local or other reserved address, checked again at every redirect, at most three),
+    only where the site's robots.txt allows it for the service's agent name (a site that refuses
+    gets no request for the page; its robots.txt rules are kept a day),
+    with its own user agent and nothing of the person (no cookie, no referrer), at most 256 KiB
+    within 5 seconds, and answers its title, description and site name as text, never an image or a
+    script. The page's site sees the service's address, never the person's. The answer is kept a day
+    in the service's store, per tenant, under the address's SHA-256 (a page that says nothing too),
+    so that a conversation's readers ask the site once.
+  - **A GIF search**: the words searched and the person who searched. The service asks the
+    tenant's provider (GIPHY) with the tenant's key, from the service's own address: the provider
+    never learns who searched. The answers are kept an hour per tenant, rating, language and the
+    words' SHA-256. The pictures (the picker's and a GIF a message carries) are then loaded by the
+    person's browser from the provider's media hosts, so the provider sees that browser's network
+    address and which GIFs it shows, as with any picture on the web: the service does not proxy
+    them. The address a GIF message carries is inside the message, end to end encrypted, and every
+    receiving device refuses one that is not on the provider's media hosts.
+  - Counters: a person's searches and previews against their budget (30 a minute and 300 an hour
+    each), keyed by their id and gone with their window.
 
 What presence and notices keep:
 

@@ -87,6 +87,12 @@ it only from a page served from an origin your tenant lists.
   with `client.presence.idle`); tell it a person's choice with `presence/set` and a change of who
   sees whom with `presence/refresh`. What it
   sees and keeps of it: [the security overview](security-overview.md#what-the-service-sees).
+- **GIFs and link previews in the chat** (from release 0.17.0): the service's chat extras, each off
+  for your tenant until the service's operator switches it on (link previews; a GIF provider, the
+  name of the setting that holds its key, and a rating). Your pages offer them with
+  `client.extras` (`status`, `gifs`, `preview`) or the hooks `useChatExtras`, `useGifs` and
+  `useLinkPreview`; your server does nothing. What each tells whom:
+  [the security overview](security-overview.md#what-the-service-sees).
 - **A pair room for a context of yours** (calls 2.2, from release 0.13.0): two people who see each
   other with nothing ringing and no call lock (a practice session, an appointment). Your `room`
   callback answers each entry (`kind: 'pair'`, your `context`) and the name the other side sees;
@@ -194,7 +200,8 @@ when the client's `connection` event says it is up (`thread.reopen()`), as both 
 **React** (`samples/web/react/app.js`): put the client in `<EnigmaLSProvider client={client}>` and
 use the hooks of `@essiarab/enigmals-web/react`: `useConversation({ key })`, `useConversations()`,
 `useUnread()`, `useConnection()`, `useIdentity()`, `useBackup()`, `useDevices()`, `useLinks()`,
-`useMsLeft()`, `usePresence(ids)`, `useHostNotice(code, handler)`, and the others of `docs/design/web-client.md`. They answer state and functions,
+`useMsLeft()`, `usePresence(ids)`, `useHostNotice(code, handler)`, `useChatExtras()`, `useGifs(query)`,
+`useLinkPreview(url)`, and the others of `docs/design/web-client.md`. They answer state and functions,
 never an element. React is an optional peer: the root entry loads none.
 
 **Words are yours.** The kit shows nothing and holds one sentence only: the protocol's standing

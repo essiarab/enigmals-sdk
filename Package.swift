@@ -12,6 +12,10 @@ import PackageDescription
 // - EnigmaLSBroadcast: the broadcast upload extension's body; it depends on nothing.
 // - EnigmaLSNotify: the notification service extension's body; it depends on nothing.
 // - EnigmaLSCallScreen: the default call screen, which an app may replace with its own.
+// - EnigmaLSKeys: the end-to-end encryption's keys of the phone (Secure Enclave, Keychain) under the
+//   names the app gives (EnigmaLSKeysConfiguration).
+// - EnigmaLSCapacitor: for a page in Capacitor's web view, the keys plugin and the calls' plugin the
+//   app's own plugins subclass; the only product that needs Capacitor.
 // - E2eeCore: the Rust core's bindings over its xcframework, a binary target attached to this
 //   repository's release of the version, checked by its checksum (offered once a release has one).
 //
@@ -28,11 +32,15 @@ let package = Package(
         .library(name: "EnigmaLSBroadcast", targets: ["EnigmaLSBroadcast"]),
         .library(name: "EnigmaLSNotify", targets: ["EnigmaLSNotify"]),
         .library(name: "EnigmaLSShell", targets: ["EnigmaLSShell"]),
-        .library(name: "EnigmaLSCallScreen", targets: ["EnigmaLSCallScreen"])
+        .library(name: "EnigmaLSCallScreen", targets: ["EnigmaLSCallScreen"]),
+        .library(name: "EnigmaLSKeys", targets: ["EnigmaLSKeys"]),
+        .library(name: "EnigmaLSCapacitor", targets: ["EnigmaLSCapacitor"])
     ],
     dependencies: [
         // WebRTC of the calls: LiveKit's build (module WebRTC, RTC classes), pinned exact
-        .package(url: "https://github.com/webrtc-sdk/Specs.git", exact: "150.7871.09")
+        .package(url: "https://github.com/webrtc-sdk/Specs.git", exact: "150.7871.09"),
+        // Capacitor, for EnigmaLSCapacitor alone: its 8th major version, the app's own pin within it
+        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", "8.0.0"..<"9.0.0")
     ],
     targets: [
         .target(name: "EnigmaLSCore", path: "\(kit)/Sources/EnigmaLSCore"),
@@ -42,7 +50,14 @@ let package = Package(
                 dependencies: ["EnigmaLSCore", "EnigmaLSBroadcast", .product(name: "WebRTC", package: "Specs")],
                 path: "\(kit)/Sources/EnigmaLSShell",
                 resources: [.process("Resources")]),
-        .target(name: "EnigmaLSCallScreen", dependencies: ["EnigmaLSCore", "EnigmaLSShell"], path: "\(kit)/Sources/EnigmaLSCallScreen")
+        .target(name: "EnigmaLSCallScreen", dependencies: ["EnigmaLSCore", "EnigmaLSShell"], path: "\(kit)/Sources/EnigmaLSCallScreen"),
+        .target(name: "EnigmaLSKeys", path: "\(kit)/Sources/EnigmaLSKeys"),
+        .target(name: "EnigmaLSCapacitor",
+                dependencies: ["EnigmaLSKeys", "EnigmaLSShell", "EnigmaLSNotify",
+                               .product(name: "Capacitor", package: "capacitor-swift-pm"),
+                               // Capacitor's headers import Cordova's module (as Capacitor's own plugin template takes both)
+                               .product(name: "Cordova", package: "capacitor-swift-pm")],
+                path: "\(kit)/Sources/EnigmaLSCapacitor")
     ]
 )
 

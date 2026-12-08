@@ -11,6 +11,8 @@ phone. It is a Swift package your app takes; your app keeps its own pages, words
 | `EnigmaLSNotify` | the other person's photo and name on message and missed-call notifications | your notification service extension (optional) |
 | `EnigmaLSBroadcast` | the screen share's body (`BroadcastSampleHandler`) | your broadcast upload extension (optional) |
 | `EnigmaLSCore` | the call engine's pure logic, which the shell and the call screen use | through those two |
+| `EnigmaLSKeys` | the end-to-end encryption's keys of the phone: the device key in the Secure Enclave, the storage key and the page's secrets in the Keychain, under your names | your app, when its page encrypts (optional) |
+| `EnigmaLSCapacitor` | the keys plugin and the calls' plugin your Capacitor plugins subclass (needs Capacitor 8) | your plugin package, when your page runs in Capacitor's web view (optional) |
 
 The package needs Xcode 26 or later and iOS 15 or later.
 
@@ -126,7 +128,59 @@ Your server keeps the phone as a device of that person and lists it in `authoriz
   | its own `Info.plist` | `NSUserActivityTypes` with `INSendMessageIntent` and `INStartCallIntent`; `EnigmaLSAppGroup` |
   | its code | `EnigmaLSNotify.setSource(lookup:token:)` (the address built from your own site, the token your page asks your server for), `EnigmaLSNotify.prefetch(refs:)` (the people your page lists), `EnigmaLSNotify.clear()` at sign-out |
 
-## 6. Try it
+## 6. A page in Capacitor's web view (optional)
+
+When your app is your site in Capacitor's web view, the kit has the two plugins its page calls; your
+own plugin package (the one Capacitor's CLI finds in `node_modules`) subclasses them under names of
+its own, and adds what is only your app's. Capacitor's CLI lists a plugin's class by the `@objc` name
+in your package's files, so the subclass is where the name is.
+
+**The page's keys.** The web kit's encryption keeps the person's device key in the Secure Enclave and
+its storage key and secrets in the Keychain when its page is your app (`iosKeys('<your plugin>')`,
+[web](web.md)). The names they are kept under are stored on every phone: choose them once, never
+change them.
+
+```swift
+import Capacitor
+import EnigmaLSCapacitor
+import EnigmaLSKeys
+
+@objc(AcmeKeysPlugin)
+public final class AcmeKeysPlugin: EnigmaLSKeysPlugin, CAPBridgedPlugin {
+    public let identifier = "AcmeKeysPlugin"
+    public let jsName = "AcmeKeys"                                  // the page's iosKeys('AcmeKeys')
+    public let pluginMethods = EnigmaLSKeysPlugin.keysMethods
+    // <prefix>.device-key, .storage-key, .identity, .backup; a keychain service or access group only if you want one
+    override public class var keys: EnigmaLSKeysConfiguration? { EnigmaLSKeysConfiguration(prefix: "com.example.acme.e2ee") }
+}
+```
+
+An app that kept these keys before it took the kit gives its own names one by one
+(`EnigmaLSKeysConfiguration(deviceKeyTag:storageKeyAccount:secretAccounts:keychainService:accessGroup:)`),
+exactly as its phones hold them, and pins them in a test of its own: a wrong name makes the phone a new
+device, and what was sealed for the old one is lost there.
+
+**The calls' methods.** The web kit's shell (`createShell({ ios: { plugin: 'AcmeApp' } })`) calls
+`startCall`, `showCall`, `callChecks`, `voipToken` and `openCallSetting` on your app's plugin; `pair`,
+`notifyPeople` and `notifyPrefetch` are there for your page too:
+
+```swift
+@objc(AcmeAppPlugin)
+public final class AcmeAppPlugin: EnigmaLSShellPlugin, CAPBridgedPlugin {
+    public let identifier = "AcmeAppPlugin"
+    public let jsName = "AcmeApp"
+    public let pluginMethods = [CAPPluginMethod(name: "info", returnType: CAPPluginReturnPromise)] + EnigmaLSShellPlugin.shellMethods
+    override public var pairPath: String? { "api/phones/pair/confirm" }                       // your server's route (step 4's body)
+    override public func pairPushToken(_ done: @escaping (String?) -> Void) { pushes.token(done) }   // your push token
+    override public func peopleLookup(site: URL) -> URL? { site.appendingPathComponent("api/push/people") }
+    @objc func info(_ call: CAPPluginCall) { guard onOwnPage() else { return call.reject("Not available here", notHereCode) }; call.resolve([:]) }
+}
+```
+
+Both answer only while the web view shows the site of Capacitor's server address (https, its host and
+its port); refuse the bridge to any other frame or site in your own guard.
+
+## 7. Try it
 
 Call the person from a browser: the phone rings through CallKit, also locked, and the call shows in
 the Phone app's Recents. When your site runs inside your app, your page hands its calls to the
