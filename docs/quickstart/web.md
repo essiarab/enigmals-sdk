@@ -107,8 +107,10 @@ function Chat({ chatKey }) {
 
 The hooks: `useConversations`, `useConversation`, `useSend`, `useTyping`, `useUnread`, `useRow`,
 `useLater`, `useFiles`, `useSearch`, `useIdentity`, `useBackup`, `useDevices`, `useConnection`,
-`useOutdated`, `useEngineEvent`, `useLinks`, `useRooms`, `useRoom` and more: [the samples' React app](../../samples/web/react/app.js)
-uses the common ones.
+`useOutdated`, `useEngineEvent`, `useLinks`, `useRooms`, `useRoom`, `useLinkQa` and more: [the samples' React app](../../samples/web/react/app.js)
+uses the common ones. `useTyping` stops this person's typing by itself 1.5 s after the last key, and
+a send cuts a reply's quoted snippet to what every device takes (`snippetOf`): a page keeps no
+timer or cut of its own.
 
 ## 4. Two-person calls
 
@@ -229,13 +231,12 @@ client.presence.subscribe(() => {
   const ana = client.presence.status('emp_Ana-01');   // { s: 'online' | 'away' | 'busy' | 'in_call' | 'offline', u? } or null
   drawDot('emp_Ana-01', ana);                          // null: not known (the connection is down): draw nothing
 });
-// `away` needs every page of the person to have said idle, and the kit says it only when you call
-// this: a tab that is hidden but not told idle stays `online`. Your rule, for example:
-const idleAfter = 5 * 60e3;
-let timer = setTimeout(() => client.presence.idle(true), idleAfter);
-const active = () => { clearTimeout(timer); client.presence.idle(false); timer = setTimeout(() => client.presence.idle(true), idleAfter); };
-for (const event of ['pointerdown', 'keydown']) addEventListener(event, active);
-addEventListener('visibilitychange', () => (document.hidden ? client.presence.idle(true) : active()));
+// `away` needs every page of the person to have said idle. From 0.18.0 the kit says it by its own
+// rule when you make the client with it: idle after 5 minutes without a pointer, a key, a touch, a
+// wheel or a scroll, or hidden; active again at the first.
+//   createClient({ ..., presence: { idleAfterMs: PRESENCE_IDLE_MS } })
+// Without it the kit says idle only when you call this (a tab hidden but not told idle stays `online`):
+client.presence.idle(true);
 ```
 
 ```jsx
@@ -253,7 +254,9 @@ function Team({ ids }) {
 
 - A status is never `offline` because the connection dropped: it is `null` then. A notice is not
   replayed: when the connection comes back, read again what your page shows.
-- `usePresence` reads statuses only: it says nothing of idle. Call `client.presence.idle()` as above.
+- `usePresence` reads statuses only: it says nothing of idle (give the client `presence.idleAfterMs`,
+  or call `client.presence.idle()`). From 0.18.0 it draws a Busy again as Online at its end, and
+  answers no status for anyone while the person hides their own (`own.mode` `hidden`).
 - `client.presence.state().own` (and the hook's `own`) is `null` until your server calls
   `presence/set` for the person while this page is connected: it is not sent at connection. Read the
   person's current choice (available, busy, hidden) from your own server, which holds it.

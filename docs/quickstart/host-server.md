@@ -180,6 +180,16 @@ sends your notifications, `notify` (its `url` is your locator, or absent). The s
 Every field: [call-host.md](../reference/call-host.md#callbacks),
 [messaging-host.md](../reference/messaging-host.md#callbacks).
 
+**Your phones' rows** (from 0.18.0): what a phone's row must hold byte for byte as the service reads
+it is in `@essiarab/enigmals-host/calls/devices`. `normalizeCallKey(callKey)` keeps the call key the
+app paired with as the service checks it (standard base64 of a P-256 key, whatever alphabet the app
+sent; `null` for anything else); `deviceTag(stableKey, deviceId)` is the tag your page and the
+service name the phone by; `PROTOCOL` and `MIN_PROTOCOL` are the call protocol a phone's app speaks
+and the oldest the service takes; `REQUIRED`, `CHECK_ITEMS` and `checklistOf(items)` are the call
+checklist as the web kit names it; `blocked(device)`, `capable(device)` and `outdated(device)` say
+whether a phone lacks a required item, takes calls natively now (its `native`, before your own
+rollout rule), or needs an update to again.
+
 ## 5. Check your door
 
 Run [the host check](../reference/host-check.md) against your server. It asks every case of the
@@ -191,6 +201,23 @@ ENIGMALS_TENANT_SECRET=<your test secret> npx enigmals-host-check --url http://l
 
 Put it in your CI with your own cases of your test people (`--cases`): then a change on your side
 that breaks the contract fails before it ships.
+
+For your server's own tests, the host kit stands in for the service (`testing`, from 0.18.0):
+`startFakeService({ tenant, secret, tell })` serves the calls', messaging's and the key directory's
+host APIs on 127.0.0.1, holds every request and answer to the contracts, and keeps conversations as
+the service does (rosters, read positions, unread counts, system lines once by their `clientId`);
+`fakeStream({ tenant, secret })` is the events' streams in memory, its `client` read by the kit's
+readers and its `tell(type, data)` writing an event as the service writes it:
+
+```js
+const { startFakeService, fakeStream } = require('@essiarab/enigmals-host/testing');
+
+const stream = fakeStream({ tenant: 'acme', secret });
+const service = await startFakeService({ tenant: 'acme', secret, tell: stream.tell });
+// point your clients at service.url; service.answer('calls', 'push/send', () => ({ error: 'too-many' }))
+// answers a call otherwise; service.asked lists what your server asked; service.reset() between tests
+await stream.tell('call.missed', { callId: 'c-1', from: 'emp_Ana-01', to: '1042', context: null });
+```
 
 ## 6. Tell the service what changes on your side
 
@@ -329,6 +356,35 @@ const reader = createReader({
 await reader.start();
 setInterval(reader.tick, 60 * 1000);   // what a stopped process left pending, and its gone consumers
 // at shutdown: await reader.stop(() => client.destroy())
+```
+
+**Or let the host kit hold the rest** (from 0.18.0): `createHostEvents` of
+`@essiarab/enigmals-host/events` is the handler table between a reader and your code (each event
+checked against its area's contract, taken once by its id in your store or this process's memory,
+handed to each handler of its type; a handler that throws is logged and the next still runs), and
+`startReader` of `@essiarab/enigmals-host/readers` starts an area's reader on its own connection,
+ticks it every minute and stops it once:
+
+```js
+const { createHostEvents } = require('@essiarab/enigmals-host/events');
+const { startReader, consumerName } = require('@essiarab/enigmals-host/readers');
+const { checkEvent } = require('@essiarab/enigmals-host/calls/contract');
+
+const events = createHostEvents({
+  checkEvent, label: 'calls', logger: console,
+  // taken once: true when the key was not there (Redis: SET key 1 NX EX ttlS); null: this process's memory
+  store: { setOnce: async (key, ttlS) => (await redis.set(key, '1', { NX: true, EX: ttlS })) === 'OK' }
+});
+events.on('call.missed', async (data, event) => { /* your missed call's line, your push */ });
+
+const reader = await startReader({
+  area: 'calls',                                     // or 'messaging', with messaging/contract's checkEvent
+  connect: async () => { const c = redis.duplicate(); c.on('error', console.warn); await c.connect(); return c; },
+  tenant: tenant.id, secrets: () => secretsOf(tenant),
+  take: (event) => events.take(event),
+  group: 'acme-backends', consumer: consumerName('backend'), logger: console
+});   // null where it did not start (logged)
+// at shutdown: await reader?.stop()
 ```
 
 ## Next

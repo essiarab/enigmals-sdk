@@ -201,7 +201,7 @@ when the client's `connection` event says it is up (`thread.reopen()`), as both 
 use the hooks of `@essiarab/enigmals-web/react`: `useConversation({ key })`, `useConversations()`,
 `useUnread()`, `useConnection()`, `useIdentity()`, `useBackup()`, `useDevices()`, `useLinks()`,
 `useMsLeft()`, `usePresence(ids)`, `useHostNotice(code, handler)`, `useChatExtras()`, `useGifs(query)`,
-`useLinkPreview(url)`, and the others of `docs/design/web-client.md`. They answer state and functions,
+`useLinkPreview(url)`, `useLinkQa(code)`, and the others of `docs/design/web-client.md`. They answer state and functions,
 never an element. React is an optional peer: the root entry loads none.
 
 **Words are yours.** The kit shows nothing and holds one sentence only: the protocol's standing

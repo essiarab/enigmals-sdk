@@ -95,6 +95,12 @@ setInterval(() => reader.tick(), 60_000);      // claims what a stopped process 
 An entry that is not signed, or not inside the contract, is acknowledged and dropped; a `take` that
 fails is tried again, five times at most.
 
+From 0.18.0 the handler table and the reader's start and stop are the host kit's too:
+`createHostEvents({ checkEvent, store, logger, label: 'messaging' })` of
+`@essiarab/enigmals-host/events` (with this contract's `checkEvent`) and
+`startReader({ area: 'messaging', connect, tenant, secrets, take, group })` of
+`@essiarab/enigmals-host/readers`, as [call-host.md](call-host.md#the-events-the-service-tells-your-server) shows.
+
 ## Every callback, call and event
 
 Made from the contract; see [how](README.md#how-these-documents-are-made).

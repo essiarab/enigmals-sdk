@@ -66,6 +66,15 @@ the standing notices you may turn on in this call (`policy.notices`), and whethe
 kept (`policy.keepCaptions`: they come to you as `caption.line` events, their speaker being `from`).
 `path` and `peerPath` are your locators, handed to the apps unchanged; the service makes none.
 
+The phones you list in `devices` and answer `device` with are your rows. What they must hold as the
+service reads them is in `@essiarab/enigmals-host/calls/devices` (from 0.18.0): `normalizeCallKey`
+(a call key's kept form: standard base64 of a P-256 SubjectPublicKeyInfo, or `null`), `deviceTag`
+(the tag a page and the service name a phone by: HMAC-SHA256 of `device-tag:<row id>` under your
+tenant's stable key, 16 characters of base64url), `PROTOCOL` and `MIN_PROTOCOL` (the call protocol
+a phone's app speaks, and the oldest taken), the call checklist (`REQUIRED`, `CHECK_ITEMS`,
+`checklistOf`, the web kit's names) and `blocked`, `capable` and `outdated` of a row
+(`{ callKey, calls, missing }`): `native` is `capable` and your own rollout rule.
+
 ## The host API: your server asks the service
 
 `<method> <the service>/internal/call/v2/<name>`, with an admin token in `Authorization: Bearer`.
@@ -118,6 +127,14 @@ handler, `tick()` for the claims and the gone consumers; and it removes a `ring.
 
 Every handler must be **idempotent by the event's id** (or the call's id): an event may come twice,
 never be lost.
+
+The host kit holds the rest too (from 0.18.0): `createHostEvents({ checkEvent, store, logger, label })`
+of `@essiarab/enigmals-host/events` hands each event to your handlers of its type (`on(type,
+handler)`), checked against the contract and taken once by its id (`take(event)` answers `{ taken,
+handled }`; `store.setOnce(key, ttlS)` keeps the ids a day, this process's memory without one or
+while it fails); `startReader({ area: 'calls', connect, tenant, secrets, take, group })` of
+`@essiarab/enigmals-host/readers` starts the reader on the connection `connect()` gives, ticks it
+every minute and answers `{ tick, claimStale, stop }`, or `null` where it did not start.
 
 ## Ids, contexts, locators
 

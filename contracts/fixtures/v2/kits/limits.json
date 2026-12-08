@@ -1,0 +1,6 @@
+{
+  "title": "The service's limits a kit's pages write against: a room's chat line and question and a small meeting's chat line, in UTF-16 units of the plain text; the cameras one browser receives in a room, on a direct and on a relayed connection",
+  "room": { "chat": 1000, "question": 500 },
+  "meetingChat": 1000,
+  "roomVideos": { "direct": 10, "relayed": 4 }
+}

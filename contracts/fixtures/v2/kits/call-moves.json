@@ -1,0 +1,44 @@
+{
+  "title": "The call engine's moves of the phase (call-protocol.md 6): from a phase to the next, by whom (self, peer, server, timer) and on what (a command, an event, a timer, or the end reason the engine says itself); the engine makes no other",
+  "moves": {
+    "idle": {
+      "incomingRinging": { "by": ["peer"], "on": ["incoming-call", "ring"] },
+      "outgoingOpening": { "by": ["self"], "on": ["start"] },
+      "connecting": { "by": ["self"], "on": ["startGroupCall", "joinMeeting"] },
+      "ended": { "by": ["self"], "on": ["leaveQuietly"] }
+    },
+    "incomingRinging": {
+      "connecting": { "by": ["self"], "on": ["answer"] },
+      "outgoingOpening": { "by": ["self"], "on": ["start"] },
+      "idle": { "by": ["self", "peer", "server", "timer"], "on": ["decline", "call-hung-up", "call-state", "ring", "RING_LIMIT_MS"] },
+      "ended": { "by": ["self", "peer", "server", "timer"], "on": ["decline", "call-hung-up", "call-state", "ring", "RING_LIMIT_MS"] }
+    },
+    "outgoingOpening": {
+      "outgoingRinging": { "by": ["self"], "on": ["call-user"] },
+      "connecting": { "by": ["peer"], "on": ["incoming-call"] },
+      "ended": { "by": ["self"], "on": ["hangUp", "no-media"] }
+    },
+    "outgoingRinging": {
+      "connecting": { "by": ["peer"], "on": ["call-answered", "incoming-call"] },
+      "ended": { "by": ["self", "peer", "server", "timer"], "on": ["hangUp", "call-hung-up", "call-busy", "call-refused", "call-moved", "RING_LIMIT_MS"] }
+    },
+    "connecting": {
+      "inCall": { "by": ["peer"], "on": ["connected", "media"] },
+      "ended": { "by": ["self", "peer", "server", "timer"], "on": ["hangUp", "call-hung-up", "call-moved", "connect-failed", "media-failed", "CONNECT_LIMIT_MS"] }
+    },
+    "inCall": {
+      "reconnecting": { "by": ["timer"], "on": ["RECONNECT_NOTICE_MS"] },
+      "connecting": { "by": ["peer", "timer"], "on": ["meeting-signal", "call-hung-up", "meeting-left", "RECONNECT_LIMIT_MS"] },
+      "ended": { "by": ["self", "peer", "server", "timer"], "on": ["hangUp", "call-hung-up", "call-moved", "meeting-ended", "PROMPT_MS", "relayLimit"] }
+    },
+    "reconnecting": {
+      "inCall": { "by": ["peer"], "on": ["connected", "media"] },
+      "ended": { "by": ["self", "peer", "timer"], "on": ["hangUp", "call-hung-up", "RECONNECT_LIMIT_MS"] }
+    },
+    "ended": {
+      "incomingRinging": { "by": ["peer"], "on": ["incoming-call", "ring"] },
+      "outgoingOpening": { "by": ["self"], "on": ["start"] },
+      "connecting": { "by": ["self"], "on": ["startGroupCall", "joinMeeting", "answer"] }
+    }
+  }
+}

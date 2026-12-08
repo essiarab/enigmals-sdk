@@ -125,9 +125,25 @@ test('our authorize refuses as the fixtures do', async () => {
 For events, test your handlers with `cases(area, { kind: 'event' })`: each fixture's `event` is an
 envelope your handler must take, twice without harm.
 
+## The service, stood in for your tests
+
+The other side: your server asking the service. `@essiarab/enigmals-host/testing` (from 0.18.0)
+stands in for the service in your server's tests, so they need no copy of it running:
+
+| Export | What |
+| :--- | :--- |
+| `startFakeService({ tenant, secret, tell, now })` | the calls', messaging's and the key directory's host APIs on 127.0.0.1 (`url`), at their `v2` paths, asked with your tenant's admin token. Every request and answer is held to the contracts, the wire is each door's (a `GET`'s fields in the query, the calls' person in the path, each area's refusals). It keeps conversations as the service does: `conversations` (rosters, read positions), `entries`, `post(key, { from, at, size })` (a member's message, untold), `read(key, user)`, system lines once by their `clientId` (told to `tell` as `message.posted`), `pairs/revoke`, the removals, `report({ key, by, messages, files })` and `reports`, the key directory's `directory`. The calls' and the key directory's other calls answer as a service with nothing of that person. `asked` lists every call `{ area, name, request }`; `answer(area, name, fn)` answers a call otherwise (an answer, or the refusal as the fixtures write it: the calls' `{ error }` or `{ status, msg }`, the others' `{ code }`); `reset()`; `close()` |
+| `fakeStream({ tenant, secret, now })` | the events' streams in memory: `client`, the readers' client port (node-redis's names; `duplicate()` for another connection, `destroy()` cuts its blocked read); `tell(type, data)`, an event checked, signed and written by the service's own writers to `cs:ev:<tenant>` or `cs:msg:<tenant>`; `entries`, what the streams hold |
+
+The repository's own test asks every API case of the fixtures of it, so it cannot drift from the
+contract.
+
 ## In this repository
 
 The check is `service/comms/src/hostCheck.js` (the command `service/comms/bin/host-check.js`), over
 the cases of version 2 (`service/calls/src/host/cases.js` and `service/messaging/src/host/cases.js`,
 the fixtures of `contracts/fixtures/v2/`), which the service's own tests read too. `tests/unit/host-check.test.js` runs it against the
 [sample app](../../samples/host/server.js)'s server, which passes every check.
+The stand-ins are `service/comms/src/testing/`, never loaded by the service; `tests/unit/host-testing.test.js`
+asks them every API case of the fixtures through the host kit's own clients, and reads the fake
+stream with the kit's readers.

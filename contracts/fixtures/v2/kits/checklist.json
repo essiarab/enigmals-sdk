@@ -1,0 +1,5 @@
+{
+  "title": "The call checklist's items, as codes a host's page words: without a required one a phone does not ring for its calls; every item in the order a page shows them, the required first",
+  "required": ["notifications", "channel", "fullScreen", "microphone", "telecom", "voip"],
+  "items": ["notifications", "channel", "fullScreen", "microphone", "telecom", "voip", "camera", "bluetooth", "battery"]
+}
