@@ -1,0 +1,49 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "calls/transcript",
+  "method": "GET",
+  "case": "calls/transcript",
+  "title": "The lines the service kept of Ben's call to Cara, after it ended",
+  "notes": "`GET calls/transcript?callId&after`: the call's kept lines in their order (`n` from 1), at most 500 after the line `after` (0 when unsaid), `more` whether lines follow (ask again with the last `n`). While the call runs too, with `endedAt` null: what was said so far. `from` is the speaker as their own device's socket was signed in, never a field of the line. A call without kept lines (another tenant's, one whose policy did not say `keepLines`, one whose lines went) is a 404.",
+  "request": {
+    "v": 2,
+    "callId": "call-fixture-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "callId": "call-fixture-7",
+    "people": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "startedAt": 1764460800000,
+    "answeredAt": 1764460804000,
+    "endedAt": 1764461100000,
+    "context": {
+      "order": "A-1047"
+    },
+    "lines": [
+      {
+        "n": 1,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "text": "Hallo Cara, over de bestelling.",
+        "at": 1764460806000
+      },
+      {
+        "n": 2,
+        "from": "1042",
+        "text": "Oui, elle part demain.",
+        "at": 1764460809000
+      },
+      {
+        "n": 3,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "text": "Prima, dank je.",
+        "at": 1764460812000
+      }
+    ],
+    "more": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "hostInterface": "2.4",
+  "kind": "event",
+  "name": "group.changed",
+  "case": "group.changed-ended",
+  "title": "Ana's account was deleted and nobody else was in her group: it went, with its conversation",
+  "notes": "`deleted`: the person was taken out by `users/delete` (`by` null). `ended`: nobody was in the group any more, so the group and its conversation were removed; the people still asked see it no more.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "group.changed",
+    "at": 1764547200000,
+    "data": {
+      "group": "665000000000000000000a70",
+      "key": "group:665000000000000000000a70",
+      "name": "",
+      "action": "deleted",
+      "by": null,
+      "user": "emp_Ana-01",
+      "members": [
+        {
+          "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "state": "invited"
+        }
+      ],
+      "ended": true
+    }
+  }
+}

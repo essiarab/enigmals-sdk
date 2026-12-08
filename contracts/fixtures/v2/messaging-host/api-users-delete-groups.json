@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "users/delete",
+  "method": "DELETE",
+  "case": "delete-groups",
+  "title": "Ben's account is deleted: he is taken out of his two groups; the one he made passes to Ana",
+  "notes": "`deleted.groups` (2.4), only where the service keeps the tenant's groups: the groups he had a row in, each one's roster stated again without him. The creator's place passes to whoever joined first of those still in; a group nobody is in any more goes, with its conversation.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "deleted": {
+      "conversations": 0,
+      "messages": 0,
+      "devices": 0,
+      "groups": 2
+    }
+  }
+}

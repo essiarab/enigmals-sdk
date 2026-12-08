@@ -1,0 +1,29 @@
+{
+  "hostInterface": "2.4",
+  "kind": "event",
+  "name": "call.missed",
+  "case": "call.missed-line",
+  "title": "A missed call whose line the service wrote itself in the conversation `authorize` named",
+  "notes": "`line` (2.4): the system line the service wrote (`conv`, the conversation's id; `key`, the host's; `id` and `seq`, the entry's), once by the call's id. A host that named the conversation writes no line of its own.",
+  "event": {
+    "v": 2,
+    "id": "1764460861000-0",
+    "tenant": "acme",
+    "type": "call.missed",
+    "at": 1764460800000,
+    "data": {
+      "callId": "call-fixture-6",
+      "from": "1042",
+      "to": "emp_Ana-01",
+      "context": {
+        "order": "A-1046"
+      },
+      "line": {
+        "conv": "c-0f1e2d3c4b5a",
+        "key": "orders/A-1046",
+        "id": "m-9a8b7c6d5e4f",
+        "seq": 12
+      }
+    }
+  }
+}

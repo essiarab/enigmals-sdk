@@ -1,0 +1,34 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "calls/recent",
+  "method": "GET",
+  "case": "calls/recent-lines",
+  "title": "Cara's last call, whose lines the service keeps",
+  "notes": "`lines` (2.4): how many caption lines the service keeps of a two-person call, while it keeps them (`calls/transcript`); absent otherwise.",
+  "request": {
+    "v": 2,
+    "user": "1042",
+    "limit": "1"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "calls": [
+      {
+        "callId": "call-fixture-7",
+        "kind": "pair",
+        "with": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ],
+        "media": "audio",
+        "direction": "in",
+        "outcome": "answered",
+        "at": 1764460800000,
+        "answeredAt": 1764460804000,
+        "durationS": 296,
+        "lines": 3
+      }
+    ]
+  }
+}

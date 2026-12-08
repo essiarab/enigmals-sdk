@@ -1,111 +1,84 @@
 # Changelog
 
-## 0.18.0 - 2026-12-08
+## 0.19.0 - 2026-12-08
 
-- Added, the host kit: what every host's server still wrote beside the service, once, for any host
-  (docs/design/host-completeness.md K0a; no service behaviour changes, the host interfaces stay
-  2.3 and 2.2). `calls/devices`: `normalizeCallKey`, `deviceTag`, `PROTOCOL` and `MIN_PROTOCOL`,
-  the call checklist (`REQUIRED`, `CHECK_ITEMS`, `checklistOf`, the web kit's names, both pinned by
-  `contracts/fixtures/v2/kits/checklist.json`) and `blocked`,
-  `capable`, `outdated` of a phone's row; the service's own call key form, device tag and protocol
-  numbers now come from it, so a host's copy cannot drift. `events`: `createHostEvents` (`on`,
-  `take`, `handlersOf`: each event checked against its area's contract, taken once by its id in the
-  host's store or this process's memory, a handler that throws logged and the next run, `skip`).
-  `readers`: `startReader` (an area's reader on its own connection, its minute's tick, stopped
-  once; `null` where it did not start) and `consumerName`. `testing`, never loaded by the service:
-  `startFakeService` (the calls', messaging's and the key directory's host APIs over HTTP on
-  127.0.0.1, every request and answer held to the contracts, with conversations, read positions,
-  unread counts and system lines kept as the service keeps them; every API case of the fixtures is
-  asked of it in the repository's tests) and `fakeStream` (the events' streams in memory, written by
-  the service's own writers, read by the kit's readers).
-- Fixed, a reply to a text of many emoji was refused: its snippet, cut by characters, went past the
-  200 UTF-16 units every device checks when it seals and opens an entry. A send now cuts
-  `replyTo.snippet` itself to the longest beginning of whole characters within 200 units (a quote of
-  150 emoji keeps 100); the web kit gains `snippetOf(text)`. The limit stays in units, so every
-  device of today takes every new reply.
-- Changed, a pair room's `enter` made while there is no connection waits for it (`entering`, the
-  connection held as in a call meanwhile) and asks when it comes; only `leave` or `close` give it up.
-  It was asked at once and given up after 15 s.
-- Added, `useTyping(conv, { stopAfterMs })`: this person's typing is told off by itself
-  `TYPING_STOP_MS` (1,500 ms) after the last key, and when the conversation changes or the component
-  goes while it is on (`stopAfterMs: 0` for none, as before).
-- Changed, `useGifs(query, { debounceMs })` asks once the query stayed the same for
-  `GIFS_DEBOUNCE_MS` (400 ms; `debounceMs: 0` asks at once, as before).
-- Added, `useConnection(socket?, { optimistic })`: a socket of the page's own followed (a guest's),
-  and "connected until said otherwise" while the first connection opens.
-- Added, `useLinkQa(code, { enabled })`: a link meeting's Q&A from React (`questions`, `ready`,
-  `error`, `ask`, `vote`, `answered`, `remove`).
-- Added, the limits a page writes against: `ROOM_LIMITS` (a room's chat line 1,000, question 500)
-  and the call engine's `MEETING_CHAT_MAX` (1,000), pinned to the service's by
-  `contracts/fixtures/v2/kits/limits.json`.
-- Added, to the call engine's entry, the remote pointer's geometry: `containFit`, `contentBox`,
-  `toShared` and `isUnit`.
-- Added, the call's moves: `CALL_MOVES` and `canMove(from, to)` in the call engine's entry, the
-  table in `docs/design/call-protocol.md` 6 and `contracts/fixtures/v2/kits/call-moves.json`; the
-  engine's tests fail on any other move. Fixed with it, an answered ring moves straight from
-  `incomingRinging` to `connecting`: a listener saw `idle` between the two.
-- Added, presence's idle rule in the kit (`ClientConfig.presence.idleAfterMs`, `createPresence(socket,
-  { idleAfterMs })`, `PRESENCE_IDLE_MS` 5 minutes): idle once that long passed without a pointer, a
-  key, a touch, a wheel or a scroll while the page was shown, or hidden; active again at the first.
-  The page port gains `onActivity` (`browserPage()`'s told at most once a second,
-  `ACTIVITY_EVERY_MS`). Unset, idle stays the host's to say (`presence.idle(on)`), as before.
-  `statusNow(status, now)`: a Busy whose end passed reads Online.
-- Changed, `usePresence` draws a Busy again as Online at its end (one timer, the nearest end), and
-  answers no status (null) for anyone while the person's own standing is `hidden`. It answered the
-  statuses as told until the service told them again.
-- Added, the reach sensor owned by the client: `ClientConfig.reach` (`{}`, or `{ storage, prefix }`)
-  loads the sensor (`calls/reach`) at the first connection, starts it on the client's socket with the
-  service's relay servers (`GET /api/calls/ice-servers` through `client.request`), tells it at each
-  connection and stops it at `close()`; `client.reach` (`sensor()`, `snapshot()`, `subscribe()`)
-  and `useReach()`. Absent or `false`, nothing is loaded (a host that starts its own, as before).
-- Added, `client.links` and `client.rooms` keep their lists in the client (`state()`, `subscribe`,
-  `hold`, `refresh`): read when the first page shows them, shared by every page that does, one read
-  at a time (asked meanwhile: once more after it). A link made or taken back is in the list at once;
-  a room made, changed (`update`, `remove`, `cancel`, `end` of `client.rooms.room(code)`), or named
-  by the service's events to the person (`meeting-ended`, `-admitted`, `-denied`, `-role`,
-  `-lobbied`, `-removed`) is read again where a page shows it. `client.rooms.view(code)`,
-  `invitations(code)` and `transcript(code)` are the same for a room (null for a 404; the
-  transcript read again while its recap is written or queued, only while shown; a route that
-  invites, or sets the transcript, reads them again), with the hooks `useRoomInfo(code)`,
-  `useInvitations(code)` and `useTranscript(code)`.
-- Changed, `useLinks` and `useRooms` read the client's lists: two components make one request and
-  both see a link one of them made; a component mounted while another shows the list does not read
-  it again (each mount read it). Both answer `loading` too.
-- Added, the call lock's feed: `shell.followLock(socket)` asks the person's call at once, at each
-  connection and when the page is shown again, and `shell.lockTakers.add(takeLock)` hands every
-  answer to an ask (`askLock`'s too) to the page's call engines; `useLockFeed(shell, socket?)`,
-  `useLockTaken(shell, engine)`, and `useCallButtons(shell, socket?)`: per person `{ mode: 'call' |
-  'return' | 'busy', elsewhere }`, codes only.
-- Changed, the call checklist is asked again when the page is shown and on `phone:checks`
-  (`shell.checklist.watch(socket)`, which `useChecklist(shell, { socket })` uses);
-  `checklist.refresh()` in an Android app (`mayTakeCalls`) asks the host's server again through
-  `recheck` (it answered null outside the iPhone app); `ShellConfig.registered` says whether the
-  iPhone rings for the person (`Checks.registered`; without it, `capable` as before).
-- Added, `useFiles(lines, { contact, urls: true })`: each opened file of these records gets its
-  object URL (`url`), made once for its bytes, revoked when its record goes, when it is opened again,
-  and when the component goes.
-- Added, a merged view's receipts: `View.readBy` (per conversation, the furthest position anyone
-  else read) and `readUpTo(conversations, me)`.
-- Added, reactions on screen for any page: `useBursts({ kinds, ms, max })` in `calls/react`
-  (`{ bursts, add }`), the list `useCall` already showed, and `useLiveRoom`/`useRoom` answer a room's
-  `reactions` from its `reaction` events (`options.reactions`: `kinds`, `ms`, `max`). One list for
-  both, the rooms' kit's `createBursts`. Changed with it: `useLiveRoom` answers a new object
-  (`{ ...state, reactions }`) where it answered the live room's state itself.
-- Added, who speaks: `useSpeaking(level, { at, holdMs })` and `useActiveSpeaker(levels, { everyMs,
-  at })` in `calls/media/react`, `loudestOf` with `SPEAKING_LEVEL`, `SPEAKING_HOLD_MS`,
-  `ACTIVE_SPEAKER_LEVEL` and `ACTIVE_SPEAKER_EVERY_MS` in `calls/media`. `useRoomMedia` gains
-  `activity` (the person's own voice, as sent or by the page's `ownLevel`, and a shared screen told
-  to the room as its activity), `me` and `levels()` (every voice, the person's own included).
-- Added, which tracks a room's page asks for: `wantedFor({ people, me, shown, pinned, sharing,
-  capped, max, layer })` and `ROOM_VIDEOS` (root entry and `calls/rooms`), the service's camera limits
-  pinned by `contracts/fixtures/v2/kits/limits.json`.
-- Added, sharing a screen: `canShareScreen()` and `openScreen()` in `calls/media` (and the rooms'
-  kit), and `useRoomMedia`'s `share()`, `stopShare()` and `sharing`.
-- Added, full screen, a small picture's corner and a picture's shape in `calls/media`:
-  `takeFullScreen`, `fillPage`, `leavePage`, `pageFull`, `canFillPage`, `playerRoute`, `inPlayer`;
-  `cornerAt`, `cornerFor`, `readCorner`, `keepCorner`, `CORNERS`; `shapeOf`, `ratioOf`; and the hooks
-  `useFullScreen(ref, active, { onNote })` (Safari's own player on an iPhone), `useSnapCorner({ key,
-  storage, within, onTap, onMoved })` and `useVideoShape(ref, active)` in `calls/media/react`.
-- Added, voice notes: `createVoiceRecorder({ maxMs, name, onRecorded })`, `recordedType` and the
-  React entry's `useVoiceRecorder()` (`{ state, seconds, problem, start, stop, cancel }`; failures as
-  codes: `blocked`, `unsupported`, `failed`).
+- Added, the unread reminder (docs/design/host-completeness.md K3a, S7; messaging's host interface
+  2.3, additive): for a tenant whose record sets `messaging.unreadAfterS` (300 to 86,400 s;
+  `CALLS_TENANT_<ID>_MSG_UNREAD_AFTER_S`; `registry messaging <id> unread <seconds>|off`), a member
+  who has not read a conversation that long after the first message they had not read is told to
+  the host once, `conversation.unread { conv, key, kind, context, user, from, since, unread }`, so a
+  host only sends its reminder (its mail) and drops its own tracking of `message.posted` and
+  `conversation.read`. One sorted set a tenant (a later message does not move a member's entry, a
+  read removes it), one timer a copy every 60 s (each entry removed before it is told: two copies
+  tell it once; at most 100 a tick), and only where the member is still in the open conversation
+  with something unread. From positions and metadata only. Off: no key, no timer.
+- Added, the person's presence choice kept by the service (K3a, S9; the calls' host interface 2.4,
+  additive; call protocol 2 gains `presence:choose`): for a tenant whose record says
+  `presence.choice: 'service'` (`CALLS_TENANT_<ID>_PRESENCE_CHOICE`; `registry presence <id> choice
+  service|host`), a page chooses Available, Busy until an instant or with no end, or Hidden
+  (`presence:choose { mode, until? }`, acknowledged `{ ok, own }` or a code: `not_enabled`,
+  `rate_limited`, `invalid`, `unavailable`), kept in `presenceChoices` (a row only for a choice that
+  is not Available; a Busy with an end gone at its end), read once at a person's first page beside
+  the `presence` callback, told to each page as it connects and to all their pages when it changes
+  (`presence:own`). The `presence` answer's `mode` and `until` become optional: left out, the stored
+  choice stands; said, the host's word wins. `presence/set` is kept as the person's choice (the
+  hand-over). `users/export` answers `presence` and `users/delete` removes it
+  (`deleted.presence`). The web kit: `client.presence.choose(mode, until)` and `usePresence`'s
+  `choose`. The host kit's stand-in: `unread(key, user)` and `presence: 'service'` (`choices`). A
+  tenant whose host keeps the choice is served as before.
+- Added, the calls' record (docs/design/host-completeness.md K2a); the calls' host interface is
+  **2.4**, all optional. The host API's `calls/recent` (`GET calls/recent?user&limit&before&with`):
+  a person's recent calls, newest first, read from the service's own record of them by its indexes,
+  nothing written. `authorize`'s `to[].conversation`: where the tenant has messaging, a missed call's
+  line (`{ type: 'missed-call', data: { from, callId } }`) is written by the service itself, once by
+  the call's id, after `converse` for a key messaging holds no open record of, and told in
+  `call.missed`'s new `line`. `authorize`'s `policy.meetingPush`: the service sends a person rung to
+  a small meeting who is away the ring's notification ("Incoming group video call" in their
+  language), replaced once their ring is over. The tenant's call settings in its registry record
+  (`calls`: native calls' mode and testers, the video codec, the kept lines' numbers): with the
+  registry as the tenants' source `PUT settings` writes the record (audited, its actor `via:
+  'host'`; nothing written when it says the same) and every copy follows it; `GET settings` (the
+  call `settings/read`) reads them with where they are kept; `PUT settings` gains `testers` and
+  `lines`; the console's Settings page gains a Calls card. A record of before 2.4 is served the
+  state its host last told until the host's next `PUT settings`. The host kit's `startFakeService`
+  answers the new calls (the settings kept as told, no recent calls).
+- Added, a two-person call's kept lines (docs/design/host-completeness.md K2b, S3; the calls' host
+  interface 2.4, additive). Where a host's `authorize` answer says `policy.keepLines`, the service
+  keeps the call's caption lines itself: from the answer to the end, each line once as its
+  speaker's own socket sent it, the first 2,000 of at most 500 UTF-16 units, sealed at rest
+  (AES-256-GCM under the tenant's lines key, derived from `CALLS_SEAL_KEY` or the tenant's own with
+  its id) in the state store while they wait and in `callLines` (chunks of 100, written at most once
+  every 5 s a call and at its end, no timer), deleted the tenant's `calls.lines.keepHours` after the
+  end (24 when unsaid) by a TTL index; a caller starts at most `calls.lines.perHour` kept calls an
+  hour (20; past it the call connects and keeps nothing). The host API's `calls/transcript`
+  (`GET calls/transcript?callId&after`: 500 lines a page, while the call runs too; 404 without kept
+  lines) and `calls/transcript/remove`; `call.ended`'s and `calls/recent`'s `lines` (how many are
+  kept); `users/export`'s `lines` (the lines the person said) and `users/delete`'s `deleted.lines`
+  (both people's lines of every call they were in). The only place the service stores what was said
+  in a call, stated on the security pages. `deploy/enigmals-deploy.sh` makes `CALLS_SEAL_KEY` once
+  where `settings.env` has none. The host kit's `startFakeService` keeps lines handed to it
+  (`keepLines`), reads and removes them, and tells their call's end (`endCall`).
+
+- Added, group conversations the service keeps (docs/design/host-completeness.md K3b, S8;
+  messaging's host interface 2.4, additive; messaging protocol 2 gains `grp:*`): for a tenant whose
+  record turns them on (`messaging.groups { max, perDay, askedPerDay, keyPrefix }`, 4, 10, 30 and
+  `group:` by default; `CALLS_TENANT_<ID>_MSG_GROUPS`; `registry messaging <id> groups on
+  [max=<n>] [per-day=<n>] [asked-per-day=<n>] [prefix=<word:>] | off`, also through the deploy
+  script), a person's page makes a group of the people it asks (`grp:create`), the creator asks more
+  (`grp:invite`) and removes someone (`grp:remove`), an asked person accepts or declines
+  (`grp:answer`), anyone leaves (`grp:leave`), and `grp:list`/`grp:get` read them; `grp:changed`
+  tells the people concerned. The service's rules: a person joins only by accepting and reads from
+  then on; an asked person sees the name and the people and nothing said; the creator's place
+  passes to whoever joined first; at most `max` people asked and in; the day's budgets, refused
+  attempts counted; `not_found` for whatever a person may not see. The host's: who may bring whom in,
+  the new optional callback `group { from, action: create|invite|accept, add, alongside, group? }`
+  answered `{ allow }`. The service states the group's conversation (`<keyPrefix><id>`) itself,
+  answers `converse` for it, and rings a group's call without asking the calls' `members`. Host API:
+  `PUT groups` (a host's hand-over under its ids: the conversations and their encryption do not
+  move; an older `rosterRev` ignored) and `groups/remove`; the event `group.changed`;
+  `users/export`'s `groups`, `users/delete`'s `deleted.groups`. One collection (`msggroups`, one
+  index), no timer. **A group's name and member list are kept in clear as metadata** (the owner's
+  decision of 8 December 2026: an asked person must see the name before joining), as a room's title;
+  its messages stay end to end encrypted. The web kit: `client.groups` (kept in the client, shared)
+  and `useGroups()`, `useGroup(id)`. The host kit's stand-in keeps the groups handed to it
+  (`groups`). A tenant without the setting is served as before.

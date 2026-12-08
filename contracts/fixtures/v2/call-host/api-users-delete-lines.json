@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "users/delete",
+  "method": "DELETE",
+  "case": "users-delete-lines",
+  "title": "Cara's account goes: the kept lines of the calls she was in go with it",
+  "notes": "`deleted.lines` (2.4): the two-person calls whose kept lines went, both people's (a transcript without one side is none).",
+  "request": {
+    "v": 2,
+    "user": "1042"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "deleted": {
+      "records": 0,
+      "events": 0,
+      "links": 0,
+      "rooms": 0,
+      "places": 0,
+      "lines": 1
+    }
+  }
+}

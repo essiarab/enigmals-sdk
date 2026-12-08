@@ -53,6 +53,13 @@ The fields are the top level of each payload (`?`: optional).
 | `mls:claim` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `users` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | `ok` `true`, `packages` list of object |
 | `mls:welcomes` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`) | `ok` `true`, `welcomes` list of object (at most 100 items) |
 | `mls:info` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `epoch` integer (0 or more), `info` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`) |
+| `grp:list` | none | `ok` `true`, `groups` list of object (at most 50 items) |
+| `grp:get` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | `ok` `true`, `group` object |
+| `grp:create` | `name` string (at most 60 characters), `people` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 19 items) | `ok` `true`, `group` object |
+| `grp:invite` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `people` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 19 items) | `ok` `true`, `group` object |
+| `grp:answer` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `yes` boolean | `ok` `true`, `group?` object |
+| `grp:leave` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | `ok` `true` |
+| `grp:remove` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | `ok` `true`, `group` object |
 
 ### What the service sends
 
@@ -66,6 +73,7 @@ The fields are the top level of each payload (`?`: optional).
 | `mls:welcome` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `body` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`) |
 | `mls:needed` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `add` list of object (at most 100 items), `remove` list of object (at most 100 items), `must` boolean |
 | `mls:low` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `left` integer (0 or more) |
+| `grp:changed` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `action` `"created"`, `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"`, `"deleted"`, `"ended"` |
 
 ### The key directory
 

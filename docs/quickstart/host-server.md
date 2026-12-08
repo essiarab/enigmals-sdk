@@ -123,7 +123,9 @@ door.post('/call-host/v2/translate', (req, res) => res.json({ v: 2 }));
 
 // Presence (optional, 2.1): this viewer's own standing, and which of `ids` they may see. Leave it
 // out (a 404) and presence is off for your people. Those left out of `see` read offline to the
-// viewer, exactly as a person who hides does
+// viewer, exactly as a person who hides does. Where your tenant's record has the service keep the
+// person's choice (2.4, `registry presence <id> choice service`), answer `see` alone, and a `mode`
+// only to overrule it (an account you shut out: `hidden`); pages then choose with `presence.choose`
 door.post('/call-host/v2/presence', async (req, res) => {
   const { user, ids } = req.body;
   const me = await people.find(user);
@@ -177,6 +179,12 @@ With messaging, add `converse` (who is in a conversation your app names by its o
 conversation's `pair` is its two ids as a list, in the order of their bytes) and, if the service
 sends your notifications, `notify` (its `url` is your locator, or absent). The sample's are short:
 [`samples/host/server.js`](../../samples/host/server.js), `msg-host/converse` and `msg-host/notify`.
+Where your tenant has the service keep its group conversations (messaging 2.4, `registry messaging
+<id> groups on`), add `group` too: `{ from, action, add, alongside, group? }` answered
+`{ v: 2, allow }`, whether `from` may bring `add` in beside `alongside` (your rule: who may reach
+whom, a block either way). Your pages then make and answer groups with `client.groups`; you send
+your own notification of an invitation on the event `group.changed`, and hand your existing groups
+over once with `PUT groups` (a dry run of your own first).
 Every field: [call-host.md](../reference/call-host.md#callbacks),
 [messaging-host.md](../reference/messaging-host.md#callbacks).
 
@@ -284,7 +292,7 @@ already holds, and the service works out their statuses once you answer the `pre
 const { sent, shown } = await askCalls('POST', 'notices', { v: 2, users: team, code: 'board-changed', data: { board: 'b-7' } });
 for (const id of team) if (!shown.includes(id)) await pushTo(id);
 
-await askCalls('POST', 'presence/set', { v: 2, user, mode: 'busy', until: Date.now() + 3600e3 });   // the person chose (available, busy until an instant or, with no until, until you set another mode, hidden)
+await askCalls('POST', 'presence/set', { v: 2, user, mode: 'busy', until: Date.now() + 3600e3 });   // the person chose (available, busy until an instant or, with no until, until you set another mode, hidden); kept by the service where it keeps the choice (2.4: your hand-over)
 await askCalls('POST', 'presence/refresh', { v: 2, users: [a, b] });   // whom they may see changed (a match, a contact, a block)
 const { shown: onScreen, connected } = await askCalls('POST', 'presence/shown', { v: 2, users: [user] });   // before a push with no notice; who has a page at all
 const { users: online, pages, pagesOf } = await askCalls('GET', 'presence/online');   // your admin's counts

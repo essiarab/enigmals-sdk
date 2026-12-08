@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.3",
+  "kind": "event",
+  "name": "conversation.unread",
+  "case": "conversation.unread",
+  "title": "Ben has not read Ana's message an hour after it came: the host sends its reminder",
+  "notes": "Told once, the tenant's delay (`_MSG_UNREAD_AFTER_S`, here 3600 s) after `since`, the first message Ben had not read, and only while he is still in the open conversation with something unread. `from` is the sender of its last counted line (null for the host's own line); `unread` how many he has not read. A read before it tells nothing. Whether, when and how often he is mailed is the host's.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "conversation.unread",
+    "at": 1764464460000,
+    "data": {
+      "conv": "665000000000000000000c90",
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "kind": "direct",
+      "context": { "order": "A-1042" },
+      "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "from": "emp_Ana-01",
+      "since": 1764460860000,
+      "unread": 1
+    }
+  }
+}

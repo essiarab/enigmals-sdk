@@ -120,13 +120,27 @@ VP9.
 **Recording** is made on the recorder's own device and is never uploaded to the service.
 
 **Captions** are off at the start of every call. When a side turns them on, each side's lines go to
-the other side through the service; they are kept only if your `authorize` policy says so, and then
-by your server. A browser recognises its own speech with the browser's speech recognition, which in
+the other side through the service; they are kept only if your `authorize` policy says so: by your
+server (`keepCaptions`, each line told to it), or by the service (`keepLines`, below). A browser recognises its own speech with the browser's speech recognition, which in
 some browsers sends the microphone's audio to the browser vendor's servers (Chrome's normally to
 Google); the kit does not yet ask for recognition on the device alone. A device without speech
 recognition of its own may, when your policy allows it, send its microphone's audio in short pieces
 to the service's speech-to-text, which keeps none of it. In an encrypted room the lines are sealed;
 while that room's transcript is on, a line's text also goes to the service for the transcript.
+
+**A two-person call's kept lines** (calls host interface 2.4, `policy.keepLines`) are the one place
+the service stores what was said in a call, and only where your tenant asks for it in that call's
+policy. From the answer to the end, each caption line once, as its speaker's own signed-in device
+sent it, the first 2,000 lines of at most 500 characters. Each line (who said it, when, what) is
+sealed before it is written, in the store while it waits and in the database (`callLines`):
+AES-256-GCM under your tenant's lines key, derived from the service's seal key (`CALLS_SEAL_KEY`,
+or your tenant's own) with your tenant's id, bound to the call and the line's place. A dump of the
+database or the store holds no word of a call; only your server reads them back
+(`calls/transcript`). They are deleted your tenant's `calls.lines.keepHours` after the call ends
+(24 hours unless you choose 1 to 72), by a TTL index, and earlier when your server removes them
+(`calls/transcript/remove`) or a person's account is deleted; a caller starts at most
+`calls.lines.perHour` such calls an hour. Your pages show both people your notice that the call's
+lines are kept, as before.
 
 **A small meeting's chat**, in a meeting that has no group conversation of its own, is relayed by the
 service in readable form to the people in the call and kept nowhere. A group's call shows the group's
@@ -142,7 +156,9 @@ The service must route and count, so this stays visible to it:
 - **Reading**: each member's read position and each device's delivery position.
 - **Devices**: how many a person has, their kind, when each was added or removed; public keys.
 - **Calls**: when, how long, voice or video, relayed or direct, the network candidates in the
-  signalling, a guest's typed name, a room's people, roles, raised hands and reactions.
+  signalling, a guest's typed name, a room's people, roles, raised hands and reactions. Where your
+  policy says `keepLines`, a two-person call's caption lines, sealed at rest and deleted after your
+  tenant's hours (above).
 - **Network**: addresses in transit (the access log keeps them masked), push tokens.
 - **What your server told it**: opaque ids, display names, a picture's address, a language, and the
   id your call token gives a session (`sid`, a name of your choosing). Never an e-mail address, a
@@ -158,7 +174,20 @@ The service must route and count, so this stays visible to it:
   pages, their call lock and their standing), the standing your server sets (`available`, `busy`
   until an instant or with no end, `hidden`), and per viewer which of the ids their page asked
   about your server lets them see (never why). A person a viewer may not see reads `offline` to
-  them, as one who hides does.
+  them, as one who hides does. Where your tenant's record has the service keep the person's choice
+  (`presence.choice: service`, calls host interface 2.4), that choice: a mode and an instant.
+- **The unread reminder**, only for a tenant whose record sets its delay (`messaging.unreadAfterS`,
+  off until then): which member has not read which conversation since when, from read positions and
+  the times of messages only, until they read it or it is told to your server
+  (`conversation.unread`). Never a message's words.
+- **Group conversations the service keeps**, only for a tenant whose record turns them on
+  (`messaging.groups`, messaging host interface 2.4): **a group's name and its member list are
+  stored in clear, as metadata** (the owner's decision of 8 December 2026), as a room's title and
+  its sign-ups are: a person who is asked must see the group's name and its people before they
+  join, before they hold any of its keys. With them: who made the group, who asked whom, each
+  person's state (asked, in, declined, left, removed) and when. The name (at most 60 characters) is
+  the only free text. **The group's messages stay end to end encrypted**: the service orders and
+  delivers them and never reads them.
 - **Your server's notifications** (`push/send`, 2.3): the title, text, address, tag and badge your
   server wrote for each person, in the service's memory while it encrypts each for one browser (Web
   Push) or hands it to Google's FCM (and Apple's push service for an iPhone) for a phone, then gone:
@@ -206,10 +235,26 @@ What presence and notices keep:
   (`calls_host_notices_total`, and `calls_presence_changes_total` for the statuses told);
 - your server's answers on who may see whom, in the memory of the process while the viewer is
   connected, and nowhere else;
+- where your tenant has the service keep the person's choice: one row a person whose choice is not
+  Available (`presenceChoices`: their id, `busy` or `hidden`, a Busy's end), a Busy with an end
+  removed at its end; in their export (`users/export`'s `presence`) and deleted with their account;
 - no notice: it is delivered, not stored.
+
+What the groups the service keeps hold, where your tenant turned them on: one document a group in
+`msggroups` (its id, its name, its creator, a row a person ever asked with their state, who asked
+them and the times, its roster's revision), kept until your server removes the group
+(`groups/remove`) or the last person in it is deleted; and, a day each, two counters a person a day
+(groups made, people asked) for the budgets. Never a message.
+
+What the unread reminder keeps, where your tenant set its delay: one sorted set of your tenant in
+the store that never evicts, a member `<person id>|<conversation id>` scored by when the first
+message they had not read came, added at a message only where none is there, removed when they
+read it or when it is told to your server (at most the delay later). Nothing else; nothing for a
+tenant without the setting.
 
 And what it never has: a private key, a message's words or a file's content (but those a member
 reported), a recording, or the media of a peer-to-peer call, of a pair room or of an encrypted room.
+A call's words only as its caption lines, where your policy keeps them (`keepLines`), sealed.
 
 A deployment's public entrance sees what the service sees as it passes: where a provider's network
 stands in front of the service and ends TLS there (Cloudflare, for the hosted service), everything
@@ -221,12 +266,19 @@ For a person's data export (an access request), your server asks each host API's
 for an account's deletion, messaging's and the key directory's `users/delete` and the calls'
 `DELETE users/<id>`. An export holds:
 
-- **Calls**: the person's call records, call events, call links and their part of the rooms.
+- **Calls**: the person's call records, call events, call links and their part of the rooms, and,
+  where the service keeps it (2.4), their presence choice (`presence`; deleted with the account,
+  `deleted.presence`) and the kept lines they said in each two-person call whose lines are kept
+  (`lines`; an account's deletion deletes both people's lines of every such call it was in,
+  `deleted.lines`).
 - **Messaging**: their conversations (your key, kind and context) and their own entries as stored,
   still sealed (the readable copy is made on their device), and, from messaging's host interface
   2.2, the devices they registered for message notifications: browser or app, an app's platform, a
   browser's push service, a fingerprint (the first 16 hex digits of the SHA-256 of the endpoint or
-  token, the same at every export), the language, when it was first and last registered.
+  token, the same at every export), the language, when it was first and last registered; and, from
+  2.4 where the service keeps your tenant's groups, every group they have a row in (its id, key and
+  name, whether they made it, their state, who asked them and when, and the others' ids and states).
+  A deletion takes them out of each group (`deleted.groups`).
 - **The key directory**: the public part (account key, device list, its log).
 
 A device's push credentials are never exported: a browser's endpoint (its address is what anyone

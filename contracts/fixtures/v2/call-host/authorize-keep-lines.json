@@ -1,0 +1,56 @@
+{
+  "hostInterface": "2.4",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "keep-lines",
+  "title": "Ben calls Cara about an order, and the service keeps the call's lines for the host",
+  "notes": "`policy.keepLines` (2.4, optional, absent: false): the service keeps the two-person call's caption lines itself, from the answer to the end, each line once as its speaker's own device sent it, at most 2,000 lines of 500 characters, sealed at rest under the tenant's lines key, `calls.lines.keepHours` after the call's end (24 when unsaid), then gone; a caller starts at most `calls.lines.perHour` such calls an hour (20 when unsaid; past it the call connects and nothing is kept). The host reads them with `calls/transcript`. `keepCaptions` keeps its meaning (each line told as `caption.line`): a host that has the service keep them answers `keepCaptions: false`. Both people are shown the host's notice that the call's lines are kept, as before.",
+  "request": {
+    "v": 2,
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "to": [
+      "1042"
+    ],
+    "media": "audio",
+    "context": {
+      "order": "A-1047"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture",
+      "img": null,
+      "lang": "nl",
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "peerPath": "app://people/1042",
+        "devices": []
+      }
+    ],
+    "context": {
+      "order": "A-1047"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true,
+      "keepLines": true
+    },
+    "apart": []
+  }
+}

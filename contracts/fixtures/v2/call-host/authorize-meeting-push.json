@@ -1,0 +1,54 @@
+{
+  "hostInterface": "2.4",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "meeting-push",
+  "title": "Add someone, notified by the service: Ben, in a call with Ana, rings Cara, who is away",
+  "notes": "`policy.meetingPush` (2.4, optional, absent: false), answered to a request with `alongside` (someone brought into a small meeting) and to a group's call: the service sends the person rung who has no page on screen the notification itself, to their browsers and phone apps registered with it: the caller's name as this answer gives it (`from.name`) over \"Incoming group video call\" in the person's `lang`, opening their `path` with `ring=<callId>`, on the tag `meeting-<callId>`, urgent; replaced quietly when they join, decline or are no longer rung, or when the meeting ends. `meeting.added` is still told; a host that asks for this sends nothing for it.",
+  "request": {
+    "v": 2,
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "to": [
+      "1042"
+    ],
+    "media": "video",
+    "alongside": [
+      "emp_Ana-01"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture",
+      "img": null,
+      "lang": "nl",
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "1042",
+        "name": "Cara Fixture",
+        "img": null,
+        "lang": "fr",
+        "meetings": true,
+        "allow": true,
+        "path": "app://people/8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "peerPath": "app://people/1042",
+        "devices": []
+      }
+    ],
+    "context": null,
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": true,
+      "translate": true,
+      "meetingPush": true
+    },
+    "apart": []
+  }
+}

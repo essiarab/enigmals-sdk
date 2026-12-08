@@ -1,0 +1,43 @@
+{
+  "hostInterface": "2.4",
+  "kind": "event",
+  "name": "group.changed",
+  "case": "group.changed",
+  "title": "Ana asked Dan into the group: the host may send its own notification of the invitation",
+  "notes": "Told at every change of a group the service keeps: `action` (`created`, `invited`, `joined`, `declined`, `left`, `removed`, `deleted`), `by` who made it, `user` the person it is about, `added` those asked. `members` every row's person and state; `name` the group's name (metadata, as a room's title). Never a message. Optional to handle.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "group.changed",
+    "at": 1764460860000,
+    "data": {
+      "group": "team-7",
+      "key": "group:team-7",
+      "name": "Order A-1042",
+      "action": "invited",
+      "by": "emp_Ana-01",
+      "added": [
+        "a"
+      ],
+      "members": [
+        {
+          "user": "emp_Ana-01",
+          "state": "joined"
+        },
+        {
+          "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "state": "joined"
+        },
+        {
+          "user": "1042",
+          "state": "joined"
+        },
+        {
+          "user": "a",
+          "state": "invited"
+        }
+      ]
+    }
+  }
+}

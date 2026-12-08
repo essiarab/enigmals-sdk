@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "settings",
+  "method": "PUT",
+  "case": "settings-testers",
+  "title": "An admin changed a switch: native calls for two testers, H.264 first, lines kept 12 hours",
+  "notes": "2.4 adds, optional: `testers` (at most 100 accounts, each once: those whose phones take calls natively in mode `testers`; absent: kept as they are) and `lines` (`keepHours` 1 to 72, `perHour` 0 to 200, each kept as it is when unsaid; read by two-person calls' kept lines). Where the registry is the tenants' source the settings are written to the tenant's record (its actor `via: 'host'`, an audit entry; nothing written when they say what it says); else they are kept as told, as before.",
+  "request": {
+    "v": 2,
+    "nativeCalls": "testers",
+    "videoCodec": "h264",
+    "testers": [
+      "emp_Ana-01",
+      "1042"
+    ],
+    "lines": {
+      "keepHours": 12
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2
+  }
+}

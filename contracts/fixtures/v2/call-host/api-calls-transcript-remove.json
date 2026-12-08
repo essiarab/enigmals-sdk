@@ -1,0 +1,18 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "calls/transcript/remove",
+  "method": "POST",
+  "case": "calls/transcript-remove",
+  "title": "The host removes a call's kept lines before their hours are up",
+  "notes": "`removed`: whether any line was kept. Lines said after it in a call that still runs are kept again.",
+  "request": {
+    "v": 2,
+    "callId": "call-fixture-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "removed": true
+  }
+}

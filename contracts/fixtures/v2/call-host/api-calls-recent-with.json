@@ -1,0 +1,21 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "calls/recent",
+  "method": "GET",
+  "case": "calls/recent-with",
+  "title": "The page after it, with Ben alone: none",
+  "notes": "A GET's fields come in the query as text; `limit` and `before` are read as numbers.",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01",
+    "limit": "20",
+    "before": "1764460500000",
+    "with": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "calls": []
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "calls/recent",
+  "method": "GET",
+  "case": "calls/recent",
+  "title": "Ana's recent calls, newest first: a meeting she was rung to, a call she answered, one she placed that nobody answered, one she placed while Cara was in another call",
+  "notes": "`GET calls/recent?user&limit&before&with`: `limit` 1 to 50 (20 when unsaid), `before` an instant in ms (the next page: the last one's `at`), `with` a person. Read from the service's own record of the calls (kept a year; an HD room's, which names its host alone, 30 days); nothing is written. `kind` `pair`, `meeting` or `room`; `direction` `out` (placed) or `in` (rung); `outcome` `answered`, `unanswered` (given up, declined, not answered), `refused` (the caller was in another call), `busy` (the person called was) or `failed` (an Accept that failed); `media` a two-person call's (null otherwise); `answeredAt` and `durationS` (from the answer, once it ended) where there are. A host that shows it on a busy page caches it and forgets its copy on `call.ended`.",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01",
+    "limit": 4
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "calls": [
+      {
+        "callId": "6750a1b2c3d4e5f6a7b8c9d0",
+        "kind": "meeting",
+        "with": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "1042"
+        ],
+        "media": null,
+        "direction": "in",
+        "outcome": "answered",
+        "at": 1764460900000,
+        "durationS": 610
+      },
+      {
+        "callId": "call-fixture-5",
+        "kind": "pair",
+        "with": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ],
+        "media": "video",
+        "direction": "in",
+        "outcome": "answered",
+        "at": 1764460700000,
+        "answeredAt": 1764460706000,
+        "durationS": 184
+      },
+      {
+        "callId": "call-fixture-4",
+        "kind": "pair",
+        "with": [
+          "1042"
+        ],
+        "media": "audio",
+        "direction": "out",
+        "outcome": "unanswered",
+        "at": 1764460600000
+      },
+      {
+        "callId": "6750a0b1c2d3e4f5a6b7c8d9",
+        "kind": "pair",
+        "with": [
+          "1042"
+        ],
+        "media": "audio",
+        "direction": "out",
+        "outcome": "busy",
+        "at": 1764460500000
+      }
+    ]
+  }
+}

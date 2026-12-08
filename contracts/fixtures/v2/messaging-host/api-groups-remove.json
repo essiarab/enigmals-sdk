@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "groups/remove",
+  "method": "POST",
+  "case": "groups-remove",
+  "title": "A retention: the group and its conversation of three lines removed whole",
+  "notes": "Its people's pages are told (`grp:changed`, `ended`). A group the service does not keep: `removed: false`.",
+  "request": {
+    "v": 2,
+    "group": "team-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "removed": true,
+    "messages": 3
+  }
+}

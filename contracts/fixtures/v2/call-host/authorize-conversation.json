@@ -1,0 +1,57 @@
+{
+  "hostInterface": "2.4",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "conversation",
+  "title": "A missed call the service notes itself: Cara rings Ana, in the conversation the host names",
+  "notes": "`to[].conversation` (2.4, optional): the host's key of the conversation a missed call of this caller is noted in, for this callee. Where the tenant has messaging, a missed call of the ring writes the system line `{ type: 'missed-call', data: { from, callId } }` there itself, once by the call's id (`clientId: 'missed-call:<callId>'`), asking `converse` for the caller first where messaging holds no open record of the key (refused: no line), and tells it in `call.missed`'s `line`. The words are each device's. Absent: no line is written; the host writes its own on `call.missed`, as before.",
+  "request": {
+    "v": 2,
+    "from": "1042",
+    "to": [
+      "emp_Ana-01"
+    ],
+    "media": "audio",
+    "ring": true,
+    "context": {
+      "order": "A-1046"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "1042",
+      "name": "Cara Fixture",
+      "img": null,
+      "lang": "fr",
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "emp_Ana-01",
+        "name": "Ana Fixture",
+        "img": "/pictures/ana.webp",
+        "lang": "de",
+        "meetings": true,
+        "allow": true,
+        "path": "app://orders/A-1046/chat",
+        "peerPath": "app://orders/A-1046/chat?with=emp_Ana-01",
+        "devices": [],
+        "onScreen": false,
+        "conversation": "orders/A-1046"
+      }
+    ],
+    "context": {
+      "order": "A-1046"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": false,
+      "translate": false
+    }
+  }
+}

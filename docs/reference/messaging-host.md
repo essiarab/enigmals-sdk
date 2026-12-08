@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.2 (a host of 2.0 or 2.1 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.4 (a host of 2.0 or 2.1 or 2.2 or 2.3 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -112,6 +112,7 @@ Made from the contract; see [how](README.md#how-these-documents-are-made).
 | :--- | :--- | :--- |
 | [`converse`](#callback-converse) | POST <host>/internal/msg-host/v2/converse | 2.0 |
 | [`notify`](#callback-notify) | POST <host>/internal/msg-host/v2/notify | 2.0 |
+| [`group`](#callback-group) | POST <host>/internal/msg-host/v2/group | 2.4 |
 
 #### Callback `converse`
 
@@ -307,6 +308,63 @@ Cases (10):
 
 </details>
 
+#### Callback `group`
+
+`POST <host>/internal/msg-host/v2/group`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `from` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `action` | `"create"`, `"invite"`, `"accept"` | yes |
+| `add` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 19 items) | yes |
+| `alongside` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 20 items) | yes |
+| `group` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `allow` | boolean | yes |
+
+Or `null` (over HTTP: a 404 with no body), for none.
+
+Cases (3):
+
+- `messaging-host/group-accept.json`: Dan accepts Ana's invitation: the host is asked again whether he may come in beside those in it now
+- `messaging-host/group-create.json`: Ana makes a group with Ben and Cara: the host allows it
+- `messaging-host/group-invite-blocked.json`: Ana asks Dan into the group where Ben is: Dan blocked Ben, so the host refuses
+
+<details><summary>Example: `messaging-host/group-accept.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "from": "a",
+    "action": "accept",
+    "add": [
+      "a"
+    ],
+    "alongside": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "group": "team-7"
+  },
+  "answer": {
+    "v": 2,
+    "allow": true
+  }
+}
+```
+
+</details>
+
 ### Host API
 
 | Name | Where | Since |
@@ -325,6 +383,8 @@ Cases (10):
 | [`reports/file`](#call-reportsfile) | GET /internal/msg/v2/reports/file?<fields> | 2.0 |
 | [`users/export`](#call-usersexport) | GET /internal/msg/v2/users/export?<fields> | 2.0 |
 | [`users/delete`](#call-usersdelete) | DELETE /internal/msg/v2/users/delete?<fields> | 2.0 |
+| [`groups`](#call-groups) | PUT /internal/msg/v2/groups | 2.4 |
+| [`groups/remove`](#call-groupsremove) | POST /internal/msg/v2/groups/remove | 2.4 |
 | [`admin/messaging`](#call-adminmessaging) | GET /internal/msg/v2/admin/messaging?<fields> | 2.0 |
 | [`alerts/devices`](#call-alertsdevices) | PUT /internal/msg/v2/alerts/devices | 2.0 |
 | [`status`](#call-status) | GET /internal/msg/v2/status?<fields> | 2.0 |
@@ -1011,10 +1071,24 @@ Answer:
 | `devices[].lang` | string (matching `^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$`) or null | yes |
 | `devices[].registeredAt` | integer (0 or more) | yes |
 | `devices[].seenAt` | integer (0 or more) | yes |
+| `groups` | list of object | no |
+| `groups[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].key` | string (1 to 200 characters) | yes |
+| `groups[].name` | string (at most 60 characters) | yes |
+| `groups[].creator` | boolean | yes |
+| `groups[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `groups[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
+| `groups[].invitedAt` | integer (0 or more) | yes |
+| `groups[].joinedAt` | integer (0 or more) or null | yes |
+| `groups[].leftAt` | integer (0 or more) or null | yes |
+| `groups[].others` | list of object (at most 50 items) | yes |
+| `groups[].others[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].others[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
 
-Cases (2):
+Cases (3):
 
 - `messaging-host/api-users-export-devices.json`: Ben's data with the devices he registered for message notifications: a browser and an iPhone app, never their push credentials
+- `messaging-host/api-users-export-groups.json`: Ben's data with the groups the service keeps: one he is in, one he declined
 - `messaging-host/api-users-export.json`: Ben's data: his conversations and entries as the service holds them (sealed: the readable copy is made on his device)
 
 <details><summary>Example: `messaging-host/api-users-export-devices.json`</summary>
@@ -1099,10 +1173,12 @@ Answer:
 | `deleted.conversations` | integer (0 or more) | yes |
 | `deleted.messages` | integer (0 or more) | yes |
 | `deleted.devices` | integer (0 or more) | no |
+| `deleted.groups` | integer (0 or more) | no |
 
-Cases (2):
+Cases (3):
 
 - `messaging-host/api-users-delete-devices.json`: Ben's account is deleted: his conversations and lines as before, and the devices he registered for message notifications, counted
+- `messaging-host/api-users-delete-groups.json`: Ben's account is deleted: he is taken out of his two groups; the one he made passes to Ana
 - `messaging-host/api-users-delete.json`: Ben's account is deleted: his direct conversations whole, his own lines in groups
 
 <details><summary>Example: `messaging-host/api-users-delete-devices.json`</summary>
@@ -1120,6 +1196,160 @@ Cases (2):
       "messages": 41,
       "devices": 2
     }
+  }
+}
+```
+
+</details>
+
+#### Call `groups`
+
+`PUT /internal/msg/v2/groups`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `groups` | list of object (1 to 50 items) | yes |
+| `groups[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].name` | string (at most 60 characters) | yes |
+| `groups[].creator` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].members` | list of object (1 to 50 items) | yes |
+| `groups[].members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `groups[].members[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | no |
+| `groups[].members[].invitedAt` | integer (0 or more) | no |
+| `groups[].members[].joinedAt` | integer (0 or more) or null | no |
+| `groups[].members[].leftAt` | integer (0 or more) or null | no |
+| `groups[].createdAt` | integer (0 or more) | yes |
+| `groups[].rosterRev` | integer (0 or more) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `kept` | integer (0 or more) | yes |
+| `ignored` | integer (0 or more) | yes |
+
+Cases (1):
+
+- `messaging-host/api-groups.json`: The host hands over the groups it kept: the first is kept, the second the service holds at a later revision already
+
+<details><summary>Example: `messaging-host/api-groups.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "groups": [
+      {
+        "id": "team-7",
+        "name": "Order A-1042",
+        "creator": "emp_Ana-01",
+        "members": [
+          {
+            "user": "emp_Ana-01",
+            "state": "joined",
+            "by": null,
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460800000
+          },
+          {
+            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "joined",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460801000
+          },
+          {
+            "user": "1042",
+            "state": "left",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460802000,
+            "leftAt": 1764460830000
+          },
+          {
+            "user": "a",
+            "state": "invited",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460840000
+          }
+        ],
+        "createdAt": 1764460800000,
+        "rosterRev": 1764460860000
+      },
+      {
+        "id": "team-8",
+        "name": "Order A-1043",
+        "creator": "emp_Ana-01",
+        "members": [
+          {
+            "user": "emp_Ana-01",
+            "state": "joined",
+            "by": null,
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460800000
+          },
+          {
+            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "invited",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000
+          }
+        ],
+        "createdAt": 1764460800000,
+        "rosterRev": 1764460800000
+      }
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "kept": 1,
+    "ignored": 1
+  }
+}
+```
+
+</details>
+
+#### Call `groups/remove`
+
+`POST /internal/msg/v2/groups/remove`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `group` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `removed` | boolean | yes |
+| `messages` | integer (0 or more) | yes |
+
+Cases (1):
+
+- `messaging-host/api-groups-remove.json`: A retention: the group and its conversation of three lines removed whole
+
+<details><summary>Example: `messaging-host/api-groups-remove.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "group": "team-7"
+  },
+  "answer": {
+    "v": 2,
+    "removed": true,
+    "messages": 3
   }
 }
 ```
@@ -1270,10 +1500,11 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (4):
+Cases (5):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
+- `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 
@@ -1326,7 +1557,9 @@ Cases (4):
 | [`message.posted`](#event-messageposted) | event | 2.0 |
 | [`message.changed`](#event-messagechanged) | event | 2.0 |
 | [`conversation.read`](#event-conversationread) | event | 2.0 |
+| [`conversation.unread`](#event-conversationunread) | event | 2.3 |
 | [`conversation.refused`](#event-conversationrefused) | event | 2.0 |
+| [`group.changed`](#event-groupchanged) | event | 2.4 |
 
 #### Event `message.posted`
 
@@ -1460,6 +1693,51 @@ Cases (1):
 
 </details>
 
+#### Event `conversation.unread`
+
+`data`:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `conv` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | yes |
+| `key` | string (1 to 200 characters) | yes |
+| `kind` | `"direct"`, `"group"` | yes |
+| `context` | object or null | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `from` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
+| `since` | integer (0 or more) | yes |
+| `unread` | integer (1 or more) | yes |
+
+Cases (1):
+
+- `messaging-host/event-conversation-unread.json`: Ben has not read Ana's message an hour after it came: the host sends its reminder
+
+<details><summary>Example: `messaging-host/event-conversation-unread.json`</summary>
+
+```json
+{
+  "v": 2,
+  "id": "1764460860000-0",
+  "tenant": "acme",
+  "type": "conversation.unread",
+  "at": 1764464460000,
+  "data": {
+    "conv": "665000000000000000000c90",
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "kind": "direct",
+    "context": {
+      "order": "A-1042"
+    },
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "from": "emp_Ana-01",
+    "since": 1764460860000,
+    "unread": 1
+  }
+}
+```
+
+</details>
+
 #### Event `conversation.refused`
 
 `data`:
@@ -1485,6 +1763,58 @@ Cases (1):
   "data": {
     "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
     "from": "a"
+  }
+}
+```
+
+</details>
+
+#### Event `group.changed`
+
+`data`:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `group` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `key` | string (1 to 200 characters) | yes |
+| `name` | string (at most 60 characters) | yes |
+| `action` | `"created"`, `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"`, `"deleted"` | yes |
+| `by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `added` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 19 items) | no |
+| `members` | list of object (at most 50 items) | yes |
+| `members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `ended` | `true` | no |
+
+Cases (2):
+
+- `messaging-host/event-group-changed-ended.json`: Ana's account was deleted and nobody else was in her group: it went, with its conversation
+- `messaging-host/event-group-changed.json`: Ana asked Dan into the group: the host may send its own notification of the invitation
+
+<details><summary>Example: `messaging-host/event-group-changed-ended.json`</summary>
+
+```json
+{
+  "v": 2,
+  "id": "1764460860000-0",
+  "tenant": "acme",
+  "type": "group.changed",
+  "at": 1764547200000,
+  "data": {
+    "group": "665000000000000000000a70",
+    "key": "group:665000000000000000000a70",
+    "name": "",
+    "action": "deleted",
+    "by": null,
+    "user": "emp_Ana-01",
+    "members": [
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "invited"
+      }
+    ],
+    "ended": true
   }
 }
 ```

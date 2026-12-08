@@ -9,8 +9,8 @@ anything yet; come here for the exact fields.
 <!-- generated: versions -->
 | Contract | Version served | Code |
 | :--- | :--- | :--- |
-| [Calls host interface](call-host.md) | 2.3 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
-| [Messaging host interface](messaging-host.md) | 2.2 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
+| [Calls host interface](call-host.md) | 2.4 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
+| [Messaging host interface](messaging-host.md) | 2.4 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
 | [Key directory host interface](keys-host.md) | keys-2 (`v: 2`) | `@essiarab/enigmals-host/keys/contract` |
 | [Call protocol](call-protocol.md) | 2 | the web kit and the phone kits |
 | [Messaging protocol](messaging-protocol.md) | 2 | the web kit |

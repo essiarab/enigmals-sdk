@@ -1,0 +1,27 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "settings/read",
+  "method": "GET",
+  "case": "settings/read",
+  "title": "The tenant's call settings as the service applies them: `GET settings`",
+  "notes": "Served at `GET settings` (the call's name is `settings/read`). `kept`: `registry` where they are the tenant's registry record's (the registry is the tenants' source: `PUT settings` writes the record, audited, and every copy follows it), `state` where they are what the host's last `PUT settings` left (the defaults until one: `nativeCalls` off, `videoCodec` auto, no testers, lines kept 24 hours, 20 kept calls a caller an hour). A host whose settings are `kept: registry` need not tell them again at its start.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "nativeCalls": "testers",
+    "videoCodec": "h264",
+    "testers": [
+      "emp_Ana-01",
+      "1042"
+    ],
+    "lines": {
+      "keepHours": 24,
+      "perHour": 20
+    },
+    "kept": "registry"
+  }
+}

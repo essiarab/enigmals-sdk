@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.4",
+  "kind": "callback",
+  "name": "group",
+  "case": "create",
+  "title": "Ana makes a group with Ben and Cara: the host allows it",
+  "notes": "Asked once a request, before anything is kept, for a tenant whose groups the service keeps (`_MSG_GROUPS`). `add`: the people asked; `alongside`: those already holding a place (at `create`, the maker alone). One answer for the whole request, whatever the reason: the host's own rule of who may reach whom (a contact, a colleague, a block either way). A host without this callback (404) allows nothing, and so has no groups the service keeps.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "action": "create",
+    "add": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "alongside": [
+      "emp_Ana-01"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true
+  }
+}

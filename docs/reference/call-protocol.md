@@ -74,6 +74,7 @@ The fields are the top level of each payload (`?`: optional).
 | `visibility` | boolean |
 | `presence:idle` | boolean |
 | `presence:of` | `ids` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 200 items) |
+| `presence:choose` | `mode` `"available"`, `"busy"`, `"hidden"`, `until?` integer (0 or more) or null |
 
 ### What a call link's guest sends
 
@@ -117,6 +118,7 @@ Acknowledged:
 | Event | Acknowledgement |
 | :--- | :--- |
 | `presence:of` | `on` boolean, `statuses` object |
+| `presence:choose` | `ok` `true`, `own` object; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
 | `meeting-start` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items); or `ok` `false` |
 | `meeting-join` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `rejoined?` boolean; or `ok` `false` |
 

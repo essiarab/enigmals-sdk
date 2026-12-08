@@ -1,0 +1,69 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "export-groups",
+  "title": "Ben's data with the groups the service keeps: one he is in, one he declined",
+  "notes": "`groups` (2.4), only where the service keeps the tenant's groups: every group he has a row in, oldest first, with his row (whether he made it, his state, who asked him, the times) and the others' ids and states. Names and pictures are the host's.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "conversations": [
+      {
+        "key": "group:team-7",
+        "kind": "group",
+        "context": {
+          "groupId": "team-7"
+        }
+      }
+    ],
+    "messages": [],
+    "devices": [],
+    "groups": [
+      {
+        "id": "team-7",
+        "key": "group:team-7",
+        "name": "Order A-1042",
+        "creator": false,
+        "state": "joined",
+        "by": "emp_Ana-01",
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460801000,
+        "leftAt": null,
+        "others": [
+          {
+            "user": "emp_Ana-01",
+            "state": "joined"
+          },
+          {
+            "user": "1042",
+            "state": "invited"
+          }
+        ]
+      },
+      {
+        "id": "team-8",
+        "key": "group:team-8",
+        "name": "",
+        "creator": false,
+        "state": "declined",
+        "by": "1042",
+        "invitedAt": 1764460860000,
+        "joinedAt": null,
+        "leftAt": 1764460920000,
+        "others": [
+          {
+            "user": "1042",
+            "state": "joined"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.3 (a host of 2.0 or 2.1 or 2.2 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.4 (a host of 2.0 or 2.1 or 2.2 or 2.3 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -244,6 +244,7 @@ Answer:
 | `to[].devices[].native` | boolean | yes | `allow` is `true` |
 | `to[].onScreen` | boolean | no | `allow` is `true` |
 | `to[].callerRef` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | no | `allow` is `true` |
+| `to[].conversation` | string (1 to 200 characters) | no | `allow` is `true` |
 | `to[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes | `allow` is `false` |
 | `to[].allow` | `false` | yes | `allow` is `false` |
 | `context` | object or null | yes |  |
@@ -257,9 +258,11 @@ Answer:
 | `policy.serverCaptions` | boolean | yes |  |
 | `policy.translate` | boolean | yes |  |
 | `policy.ringPush` | boolean | no |  |
+| `policy.meetingPush` | boolean | no |  |
+| `policy.keepLines` | boolean | no |  |
 | `apart` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 3 items) | no |  |
 
-Cases (18):
+Cases (21):
 
 - `call-host/authorize-admin.json`: An administrator calls an account they share nothing with: allowed (the host applies its own rights)
 - `call-host/authorize-allowed.json`: Ana calls Ben about an order they share: allowed, the callee's phone named, the lines kept, the assistant's notice allowed; Ana spares the call the relay's limit
@@ -268,9 +271,12 @@ Cases (18):
 - `call-host/authorize-blocked.json`: A call to someone who blocked the caller (or whom the caller may not reach): refused, and nothing else said about them
 - `call-host/authorize-caller-ref.json`: A ring: Ana rings Cara, whose phone may name Ana in the missed call's notification
 - `call-host/authorize-context-corrected.json`: Ana's page calls Ben with a context the host corrects: the host keeps the order and drops what it does not let stand
+- `call-host/authorize-conversation.json`: A missed call the service notes itself: Cara rings Ana, in the conversation the host names
 - `call-host/authorize-group.json`: A group's call of four, or Add someone: each person answered on their own
 - `call-host/authorize-guest-named.json`: A "Call me" link's guest rings the link's owner, with the name they typed
 - `call-host/authorize-guest.json`: A "Call me" link's guest rings the link's owner: the owner may be rung; the guest is no account of the host
+- `call-host/authorize-keep-lines.json`: Ben calls Cara about an order, and the service keeps the call's lines for the host
+- `call-host/authorize-meeting-push.json`: Add someone, notified by the service: Ben, in a call with Ana, rings Cara, who is away
 - `call-host/authorize-no-context.json`: Cara calls Ana with no context: allowed, live captions on demand, nothing kept, the relay's time limit on for the two
 - `call-host/authorize-no-path.json`: Ana calls Ben, and the host names no locator for either side: the service and the kits make none
 - `call-host/authorize-notices.json`: Ana calls Ben: the host may turn on two standing notices in this call, its assistant and a supervisor of its own
@@ -672,17 +678,18 @@ Answer:
 | Field | Type | Required |
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
-| `mode` | `"available"`, `"busy"`, `"hidden"` | yes |
-| `until` | integer (0 or more) or null | yes |
+| `mode` | `"available"`, `"busy"`, `"hidden"` | no |
+| `until` | integer (0 or more) or null | no |
 | `see` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 200 items) | yes |
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
-Cases (3):
+Cases (4):
 
 - `call-host/presence-hidden.json`: Cara chose to hide: she is offline to everyone, and sees nobody's status
 - `call-host/presence-standing.json`: Ben's first page connects: his own standing only, Busy until 16:30
 - `call-host/presence-viewer.json`: A page of Ana's asks about Ben, Cara and Dan: she shares her status, and may see Ben and Cara
+- `call-host/presence-word-left-out.json`: Ben's first page connects at a tenant whose record has the service keep his choice: the host says whom he sees, not his standing
 
 <details><summary>Example: `call-host/presence-hidden.json`</summary>
 
@@ -722,6 +729,10 @@ Cases (3):
 | [`presence/shown`](#call-presenceshown) | POST /internal/call/v2/presence/shown | 2.1 |
 | [`presence/online`](#call-presenceonline) | GET /internal/call/v2/presence/online?<fields> | 2.1 |
 | [`settings`](#call-settings) | PUT /internal/call/v2/settings | 2.0 |
+| [`settings/read`](#call-settingsread) | GET /internal/call/v2/settings?<fields> | 2.4 |
+| [`calls/recent`](#call-callsrecent) | GET /internal/call/v2/calls/recent?<fields> | 2.4 |
+| [`calls/transcript`](#call-callstranscript) | GET /internal/call/v2/calls/transcript?<fields> | 2.4 |
+| [`calls/transcript/remove`](#call-callstranscriptremove) | POST /internal/call/v2/calls/transcript/remove | 2.4 |
 | [`ice`](#call-ice) | POST /internal/call/v2/ice | 2.0 |
 | [`users/export`](#call-usersexport) | GET /internal/call/v2/users/<user>/export | 2.0 |
 | [`users/delete`](#call-usersdelete) | DELETE /internal/call/v2/users/<user> | 2.0 |
@@ -1254,26 +1265,270 @@ Request:
 | `v` | `2` | yes |
 | `nativeCalls` | `"off"`, `"testers"`, `"ios"`, `"android"`, `"on"` | yes |
 | `videoCodec` | `"auto"`, `"h264"`, `"vp9"` | yes |
+| `testers` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 100 items) | no |
+| `lines` | object | no |
+| `lines.keepHours` | integer (1 to 72) | no |
+| `lines.perHour` | integer (0 to 200) | no |
 
 Answer:
 
 Only `v`.
 
-Cases (1):
+Cases (2):
 
+- `call-host/api-settings-testers.json`: An admin changed a switch: native calls for two testers, H.264 first, lines kept 12 hours
 - `call-host/api-settings.json`: The host's switches, pushed on change and at each start
 
-<details><summary>Example: `call-host/api-settings.json`</summary>
+<details><summary>Example: `call-host/api-settings-testers.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
-    "nativeCalls": "off",
-    "videoCodec": "auto"
+    "nativeCalls": "testers",
+    "videoCodec": "h264",
+    "testers": [
+      "emp_Ana-01",
+      "1042"
+    ],
+    "lines": {
+      "keepHours": 12
+    }
   },
   "answer": {
     "v": 2
+  }
+}
+```
+
+</details>
+
+#### Call `settings/read`
+
+`GET /internal/call/v2/settings?<fields>`
+
+Request:
+
+Only `v`.
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `nativeCalls` | `"off"`, `"testers"`, `"ios"`, `"android"`, `"on"` | yes |
+| `videoCodec` | `"auto"`, `"h264"`, `"vp9"` | yes |
+| `testers` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 100 items) | yes |
+| `lines` | object | yes |
+| `lines.keepHours` | integer (1 to 72) | yes |
+| `lines.perHour` | integer (0 to 200) | yes |
+| `kept` | `"registry"`, `"state"` | yes |
+
+Cases (1):
+
+- `call-host/api-settings-read.json`: The tenant's call settings as the service applies them: `GET settings`
+
+<details><summary>Example: `call-host/api-settings-read.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2
+  },
+  "answer": {
+    "v": 2,
+    "nativeCalls": "testers",
+    "videoCodec": "h264",
+    "testers": [
+      "emp_Ana-01",
+      "1042"
+    ],
+    "lines": {
+      "keepHours": 24,
+      "perHour": 20
+    },
+    "kept": "registry"
+  }
+}
+```
+
+</details>
+
+#### Call `calls/recent`
+
+`GET /internal/call/v2/calls/recent?<fields>`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `limit` | integer (1 to 50) | no |
+| `before` | integer (0 or more) | no |
+| `with` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `calls` | list of object (at most 50 items) | yes |
+| `calls[].callId` | string (1 to 100 characters) | yes |
+| `calls[].kind` | `"pair"`, `"meeting"`, `"room"` | yes |
+| `calls[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 7 items) | yes |
+| `calls[].media` | `"audio"`, `"video"` or null | yes |
+| `calls[].direction` | `"out"`, `"in"` | yes |
+| `calls[].outcome` | `"answered"`, `"unanswered"`, `"refused"`, `"busy"`, `"failed"` | yes |
+| `calls[].at` | integer (0 or more) | yes |
+| `calls[].answeredAt` | integer (0 or more) | no |
+| `calls[].durationS` | integer (0 or more) | no |
+| `calls[].lines` | integer (0 or more) | no |
+
+Cases (3):
+
+- `call-host/api-calls-recent-lines.json`: Cara's last call, whose lines the service keeps
+- `call-host/api-calls-recent-with.json`: The page after it, with Ben alone: none
+- `call-host/api-calls-recent.json`: Ana's recent calls, newest first: a meeting she was rung to, a call she answered, one she placed that nobody answered, one she placed while Cara was in another call
+
+<details><summary>Example: `call-host/api-calls-recent-lines.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "user": "1042",
+    "limit": "1"
+  },
+  "answer": {
+    "v": 2,
+    "calls": [
+      {
+        "callId": "call-fixture-7",
+        "kind": "pair",
+        "with": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ],
+        "media": "audio",
+        "direction": "in",
+        "outcome": "answered",
+        "at": 1764460800000,
+        "answeredAt": 1764460804000,
+        "durationS": 296,
+        "lines": 3
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+#### Call `calls/transcript`
+
+`GET /internal/call/v2/calls/transcript?<fields>`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `callId` | string (1 to 100 characters) | yes |
+| `after` | integer (0 to 2000) | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `callId` | string (1 to 100 characters) | yes |
+| `people` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) (2 items) | yes |
+| `startedAt` | integer (0 or more) | yes |
+| `answeredAt` | integer (0 or more) or null | yes |
+| `endedAt` | integer (0 or more) or null | yes |
+| `context` | object or null | yes |
+| `lines` | list of object (at most 500 items) | yes |
+| `lines[].n` | integer (1 to 2000) | yes |
+| `lines[].from` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) | yes |
+| `lines[].text` | string (1 to 500 characters) | yes |
+| `lines[].at` | integer (0 or more) | yes |
+| `more` | boolean | yes |
+
+Cases (2):
+
+- `call-host/api-calls-transcript-after.json`: The same call while it runs, after the line the host read last
+- `call-host/api-calls-transcript.json`: The lines the service kept of Ben's call to Cara, after it ended
+
+<details><summary>Example: `call-host/api-calls-transcript-after.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "callId": "call-fixture-7",
+    "after": "2"
+  },
+  "answer": {
+    "v": 2,
+    "callId": "call-fixture-7",
+    "people": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "startedAt": 1764460800000,
+    "answeredAt": 1764460804000,
+    "endedAt": null,
+    "context": {
+      "order": "A-1047"
+    },
+    "lines": [
+      {
+        "n": 3,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "text": "Prima, dank je.",
+        "at": 1764460812000
+      }
+    ],
+    "more": false
+  }
+}
+```
+
+</details>
+
+#### Call `calls/transcript/remove`
+
+`POST /internal/call/v2/calls/transcript/remove`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `callId` | string (1 to 100 characters) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `removed` | boolean | yes |
+
+Cases (1):
+
+- `call-host/api-calls-transcript-remove.json`: The host removes a call's kept lines before their hours are up
+
+<details><summary>Example: `call-host/api-calls-transcript-remove.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "callId": "call-fixture-7"
+  },
+  "answer": {
+    "v": 2,
+    "removed": true
   }
 }
 ```
@@ -1347,51 +1602,50 @@ Answer:
 | `events` | list of object | yes |
 | `links` | list of object | yes |
 | `rooms` | list of object | no |
+| `presence` | object or null | no |
+| `presence.mode` | `"available"`, `"busy"`, `"hidden"` | yes |
+| `presence.until` | integer (0 or more) or null | yes |
+| `lines` | list of object | no |
+| `lines[].callId` | string (1 to 100 characters) | yes |
+| `lines[].with` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) | yes |
+| `lines[].startedAt` | integer (0 or more) | yes |
+| `lines[].endedAt` | integer (0 or more) or null | yes |
+| `lines[].lines` | list of object (at most 2000 items) | yes |
+| `lines[].lines[].text` | string (1 to 500 characters) | yes |
+| `lines[].lines[].at` | integer (0 or more) | yes |
 
-Cases (2):
+Cases (4):
 
+- `call-host/api-users-export-lines.json`: Cara's data while the service keeps the lines of a call she was in: the lines she said
 - `call-host/api-users-export-rooms.json`: Ben's data, with his part of the rooms
+- `call-host/api-users-export-service-choice.json`: My data at a tenant whose record has the service keep the presence choice: the choice is in it
 - `call-host/api-users-export.json`: My data: the person's call records, events and links
 
-<details><summary>Example: `call-host/api-users-export-rooms.json`</summary>
+<details><summary>Example: `call-host/api-users-export-lines.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
-    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    "user": "1042"
   },
   "answer": {
     "v": 2,
-    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "user": "1042",
     "records": [],
     "events": [],
     "links": [],
-    "rooms": [
+    "rooms": [],
+    "lines": [
       {
-        "room": "room0000000000000000r1",
-        "title": "Weekly review",
-        "kind": "hd",
-        "role": "audience",
-        "status": "ended",
-        "startsAt": 1764547200000,
-        "minutes": 60,
-        "state": "left",
-        "invited": true,
-        "consentAt": null,
-        "joinedAt": 1764547200000,
-        "leftAt": 1764550800000,
+        "callId": "call-fixture-7",
+        "with": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "startedAt": 1764460800000,
+        "endedAt": 1764461100000,
         "lines": [
           {
-            "text": "Thanks, the numbers are in.",
-            "at": 1764547204000
-          }
-        ],
-        "entries": [
-          {
-            "kind": "chat",
-            "text": "Hello",
-            "at": 1764547202000
+            "text": "Oui, elle part demain.",
+            "at": 1764460809000
           }
         ]
       }
@@ -1424,19 +1678,23 @@ Answer:
 | `deleted.links` | integer (0 or more) | yes |
 | `deleted.rooms` | integer (0 or more) | no |
 | `deleted.places` | integer (0 or more) | no |
+| `deleted.presence` | integer (0 or more) | no |
+| `deleted.lines` | integer (0 or more) | no |
 
-Cases (2):
+Cases (4):
 
+- `call-host/api-users-delete-lines.json`: Cara's account goes: the kept lines of the calls she was in go with it
 - `call-host/api-users-delete-rooms.json`: Ana's account goes: her rooms are deleted, her rows in others' are a former participant's
+- `call-host/api-users-delete-service-choice.json`: An account's deletion at a tenant whose record has the service keep the presence choice: the choice goes too
 - `call-host/api-users-delete.json`: An account's deletion: the person's call data deleted, with counts
 
-<details><summary>Example: `call-host/api-users-delete-rooms.json`</summary>
+<details><summary>Example: `call-host/api-users-delete-lines.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
-    "user": "emp_Ana-01"
+    "user": "1042"
   },
   "answer": {
     "v": 2,
@@ -1444,8 +1702,9 @@ Cases (2):
       "records": 0,
       "events": 0,
       "links": 0,
-      "rooms": 1,
-      "places": 2
+      "rooms": 0,
+      "places": 0,
+      "lines": 1
     }
   }
 }
@@ -2125,10 +2384,16 @@ Cases (1):
 | `groupId` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | no |
 | `link` | boolean | no |
 | `rungEndpoints` | list of string (at most 2000 characters) (at most 20 items) | no |
+| `line` | object | no |
+| `line.conv` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | yes |
+| `line.key` | string (1 to 200 characters) | yes |
+| `line.id` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | yes |
+| `line.seq` | integer (1 or more) | yes |
 
-Cases (3):
+Cases (4):
 
 - `call-host/event-call-missed-context.json`: Ben missed the call: the host is told it with the call's context
+- `call-host/event-call-missed-line.json`: A missed call whose line the service wrote itself in the conversation `authorize` named
 - `call-host/event-call-missed-told.json`: A missed call the service told Ben's phone itself: the host's push skips that phone
 - `call-host/event-call-missed.json`: A missed call: the host writes "Missed call from X" once (by call id) and pushes it
 
@@ -2208,34 +2473,37 @@ Cases (1):
 | `context` | object or null | yes |
 | `groupId` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | no |
 | `link` | boolean | no |
+| `lines` | integer (0 or more) | no |
 
-Cases (1):
+Cases (2):
 
+- `call-host/event-call-ended-lines.json`: A call whose lines the service keeps ended: how many it keeps
 - `call-host/event-call-ended.json`: A call ended: the kept lines end, the summary is written, the transcript offered
 
-<details><summary>Example: `call-host/event-call-ended.json`</summary>
+<details><summary>Example: `call-host/event-call-ended-lines.json`</summary>
 
 ```json
 {
   "v": 2,
-  "id": "1764461405000-0",
+  "id": "1764461100000-0",
   "tenant": "acme",
   "type": "call.ended",
-  "at": 1764460800000,
+  "at": 1764461100000,
   "data": {
-    "callId": "call-fixture-1",
+    "callId": "call-fixture-7",
     "people": [
-      "emp_Ana-01",
-      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
     ],
     "reason": "hang-up",
     "startedAt": 1764460800000,
-    "answeredAt": 1764460805000,
-    "endedAt": 1764461405000,
+    "answeredAt": 1764460804000,
+    "endedAt": 1764461100000,
     "relayed": false,
     "context": {
-      "order": "A-1042"
-    }
+      "order": "A-1047"
+    },
+    "lines": 3
   }
 }
 ```

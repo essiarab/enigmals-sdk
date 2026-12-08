@@ -1,0 +1,38 @@
+{
+  "hostInterface": "2.4",
+  "kind": "api",
+  "name": "calls/transcript",
+  "method": "GET",
+  "case": "calls/transcript-after",
+  "title": "The same call while it runs, after the line the host read last",
+  "notes": "A GET's fields come in the query as text; `after` is read as a number.",
+  "request": {
+    "v": 2,
+    "callId": "call-fixture-7",
+    "after": "2"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "callId": "call-fixture-7",
+    "people": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ],
+    "startedAt": 1764460800000,
+    "answeredAt": 1764460804000,
+    "endedAt": null,
+    "context": {
+      "order": "A-1047"
+    },
+    "lines": [
+      {
+        "n": 3,
+        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "text": "Prima, dank je.",
+        "at": 1764460812000
+      }
+    ],
+    "more": false
+  }
+}
