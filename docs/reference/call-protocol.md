@@ -49,7 +49,7 @@ The fields are the top level of each payload (`?`: optional).
 | `call-resync` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) |
 | `call-alive` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) |
 | `call-video` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `step` `"keyframe"`, `"lower"`, `"raise"`, `"codec"`, `use?` `"vp9"`, `"h264"` |
-| `call-video-recovery` | `call` `"pair"`, `"mesh"`, `"sfu"`, `event` `"freeze"`, `"recovered"`, `"exhausted"`, `"raise"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `codec` `"vp9"`, `"h264"`, `"vp8"`, `"av1"`, `"unknown"`, `after?` `"none"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `ms?` integer (0 to 3600000) |
+| `call-video-recovery` | `call` `"pair"`, `"mesh"`, `"sfu"`, `event` `"freeze"`, `"recovered"`, `"exhausted"`, `"raise"`, `"nostart"`, `"gaveup"`, `"started"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `codec` `"vp9"`, `"h264"`, `"vp8"`, `"av1"`, `"unknown"`, `after?` `"none"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `ms?` integer (0 to 3600000), `episode?` `"start"`, `path?` `"direct"`, `"relay"` |
 | `call-heartbeat` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId` string (1 to 100 characters) |
 | `call-media-alive` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId` string (1 to 100 characters) |
 | `call-state` | none |
@@ -95,7 +95,7 @@ The fields are the top level of each payload (`?`: optional).
 | `call-resync` | `to` `"host"` |
 | `call-alive` | `to` `"host"` |
 | `call-video` | `to` `"host"`, `step` `"keyframe"`, `"lower"`, `"raise"`, `"codec"`, `use?` `"vp9"`, `"h264"` |
-| `call-video-recovery` | `call` `"pair"`, `"mesh"`, `"sfu"`, `event` `"freeze"`, `"recovered"`, `"exhausted"`, `"raise"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `codec` `"vp9"`, `"h264"`, `"vp8"`, `"av1"`, `"unknown"`, `after?` `"none"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `ms?` integer (0 to 3600000) |
+| `call-video-recovery` | `call` `"pair"`, `"mesh"`, `"sfu"`, `event` `"freeze"`, `"recovered"`, `"exhausted"`, `"raise"`, `"nostart"`, `"gaveup"`, `"started"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `codec` `"vp9"`, `"h264"`, `"vp8"`, `"av1"`, `"unknown"`, `after?` `"none"`, `"keyframe"`, `"lower"`, `"codec"`, `"ice"`, `"rebuild"`, `ms?` integer (0 to 3600000), `episode?` `"start"`, `path?` `"direct"`, `"relay"` |
 | `call-heartbeat` | `to` `"host"`, `callId` string (1 to 100 characters) |
 | `call-relay` | `relayed` boolean, `trial?` boolean, `links?` integer (0 to 3), `turn?` boolean, `turnLinks?` integer (0 to 3), `callId?` string (1 to 100 characters) or null |
 | `call-setup` | `side` `"caller"`, `"callee"`, `connectMs` integer (0 to 120000), `mediaMs` integer (0 to 120000) or null, `relayed` any, `relayedAfter?` any, `ready?` boolean, `codec?` `"vp9"`, `"h264"`, `"vp8"`, `"av1"`, `"other"`, `"none"`, `encoder?` string (at most 100 characters) or null, `hardware?` any, `predicted?` `"direct"`, `"relay"`, `"unknown"` |
