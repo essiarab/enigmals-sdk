@@ -124,9 +124,13 @@ public struct ModelManifest: Equatable, Sendable {
         guard let languages = item["languages"]?.array?.compactMap(\.string), languages.count == item["languages"]?.array?.count,
               languages.allSatisfy({ matches($0, #"^[a-z]{2,3}$"#) }) else { throw ManifestError.field("\(id): languages") }
         let pairs = item["pairs"]?.array?.compactMap(\.string) ?? []
-        guard pairs.allSatisfy({ matches($0, #"^[a-z]{2,3}>[a-z]{2,3}$"#) }) else { throw ManifestError.field("\(id): pairs") }
+        guard item["pairs"] == nil || pairs.count == item["pairs"]?.array?.count,
+              pairs.allSatisfy({ matches($0, #"^[a-z]{2,3}>[a-z]{2,3}$"#) }) else { throw ManifestError.field("\(id): pairs") }
         guard let needs = item["needs"], let webgpu = needs["webgpu"]?.bool, let shaderF16 = needs["shaderF16"]?.bool,
-              let memory = size(needs["memoryBytes"]), let disk = size(needs["diskBytes"]) else { throw ManifestError.field("\(id): needs") }
+              let memory = size(needs["memoryBytes"]), let disk = size(needs["diskBytes"]),
+              needs["desktop"] == nil || needs["desktop"]?.bool != nil,
+              needs["gpuBufferBytes"] == nil || size(needs["gpuBufferBytes"]) != nil else { throw ManifestError.field("\(id): needs") }
+        try checkWebFields(item, id: id)
         guard let files = item["files"]?.array, !files.isEmpty else { throw ManifestError.field("\(id): files") }
         var read: [File] = []
         for file in files {
@@ -142,6 +146,32 @@ public struct ModelManifest: Equatable, Sendable {
                      source: Source(repo: repo, revision: revision), languages: languages, pairs: pairs,
                      needs: Needs(webgpu: webgpu, shaderF16: shaderF16, memoryBytes: memory, diskBytes: disk, ios: needs["ios"]?.string),
                      files: read, userSuffix: item["userSuffix"]?.string)
+    }
+
+    /// The web kit's own fields, which no runner of the phone reads, held to the contract's rules all
+    /// the same: one list is right or refused whole on every platform (contracts/fixtures/v2/ai/models-manifest.json).
+    private static func checkWebFields(_ item: JSON, id: String) throws {
+        if let context = item["context"] {
+            guard let tokens = size(context), tokens >= 512 else { throw ManifestError.field("\(id): context") }
+        }
+        // A translation model's first words: Opus-MT's target-language token (`>>ara<< `), nothing that could be text
+        if let prefix = item["prefix"] {
+            guard let text = prefix.string, matches(text, #"^>>[a-z]{2,3}(?:_[A-Za-z]{4})?<< $"#) else { throw ManifestError.field("\(id): prefix") }
+        }
+        if let upstream = item["upstream"] {
+            guard let repo = upstream["repo"]?.string, !repo.isEmpty, let revision = upstream["revision"]?.string,
+                  matches(revision, #"^[0-9a-f]{40}$"#) else { throw ManifestError.field("\(id): upstream") }
+        }
+        for (key, longest) in [("attribution", 500), ("changes", 300)] {
+            if let notice = item[key] {
+                guard let text = notice.string, isNotice(text, longest) else { throw ManifestError.field("\(id): \(key)") }
+            }
+        }
+    }
+
+    /// A licence notice: one line of 1 to `longest` characters, no control character.
+    private static func isNotice(_ text: String, _ longest: Int) -> Bool {
+        !text.isEmpty && text.utf16.count <= longest && !text.unicodeScalars.contains { $0.value < 0x20 || $0.value == 0x7f }
     }
 
     private static func isHash(_ text: String) -> Bool { matches(text, #"^[0-9a-f]{64}$"#) }

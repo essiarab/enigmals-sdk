@@ -248,7 +248,7 @@ public enum CallAIWire {
 /// `platform`); strings from the fixture's lists and nothing else: no person, call, text or length.
 public struct AIUsage: Equatable, Sendable {
     public static let capabilities: Set<String> = ["captions", "translate", "summary", "search"]
-    public static let runners: Set<String> = ["whisper-small", "whisper-turbo", "index", "none"]
+    public static let runners: Set<String> = ["whisper-small", "whisper-turbo", "opus-mt", "qwen3-1.7b", "qwen3-4b", "index", "none"]
     public static let kinds: Set<String> = ["pair", "meeting", "room", "chat"]
     public static let events: Set<String> = ["started", "finished", "stopped", "failed"]
     public static let reasons: Set<String> = ["no-runner", "language", "device", "storage", "os-setting", "policy", "background",

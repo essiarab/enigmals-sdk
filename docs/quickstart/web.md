@@ -199,13 +199,17 @@ const ai = createAi({
 });
 await ai.capability('captions', { lang: 'fi' });         // { state, reason?, runner, download: { bytes } }
 await ai.prepare('captions', { lang: 'fi' });            // from the person's tap: download, load, speed test
+ai.cancel('captions', { lang: 'fi' });                   // stops it: prepare answers { ok: false, code: 'aborted' }
+await ai.downloaded();                                   // { models, bytes } kept here; ai.remove('all') deletes them
 const transcript = useLiveTranscript({ ai, engine: call.engine, socket, active, self: me.id, ... });
 ```
 
 A capability that is `off` comes with its reason code (`language`, `device`, `storage`, `policy`,
 `no-runner`…): say so in your words and offer nothing else. `useLiveTranscript` also keeps a
 transcript on the device (`keep`), gives this person's answer to the others' (`allow`; no answer is
-no; `asked` is who waits for it) and lets a person refuse captions of their own speech (`refuse`).
+no; `asked` is who waits for it; `people[id].answer` is each person's to yours) and lets a person
+refuse captions of their own speech (`refuse`). Say that a transcript is kept once `transcript` names
+its note; `transcriptError` says why the store refused it (keeping is then off again).
 Everything of one call is that call's (a two-person call that becomes a meeting is still that call);
 the next call asks again. Transcripts and summaries kept with the backup on reach the person's other
 devices through their own vault. **Inside your iPhone app** (the engine given the app's keys plugin,
@@ -219,7 +223,8 @@ one AI a port, shared, each holder closing its own; give the conversation (`conv
 transcript ends no later than the conversation's disappearing time. A transcript holds the consent
 record as lines of language `zxx` (`CONSENT_LANG`): `client.notes.read` leaves them out unless you
 ask (`consent: true`), the search never finds them; show them, if at all, as the record they are,
-never as something said. `ai.export` marks them so.
+never as something said. `ai.export` marks them so; its JSON names the people (`names`) for a file in
+your own words.
 
 ### Summaries, questions, drafts and translation on the device
 
@@ -238,8 +243,8 @@ await ai.prepare('summary', { lang: 'de' });
 const made = await ai.summaries.make({ note: transcriptId }, { purpose: 'interview', language: 'de' });
 // made.summary: { summary, points: [{ text, lines }], next, partial, made: { ai: true, … } }, kept beside the transcript
 await ai.summaries.make({ chat: { conv, lines } }, { language: 'de', keep: false });  // lines: [{ who, text }] you opened
-await ai.ask('When is the test day?', { lines, language: 'de' });  // { found, answer, lines: [indexes] }
-await ai.draft({ lines, me: 'Sara', language: 'de' });             // { text }: the person's to change
+await ai.ask('When is the test day?', { lines, language: 'de' });  // { found, answer, lines: [indexes], leftOut }
+await ai.draft({ lines, me: 'Sara', language: 'de' });             // lines: [{ who, text, mine }]; { text, blanks, marks, withheld?, leftOut }: for the composer
 await ai.prepare('translate', { from: 'fi', to: 'de' });
 await ai.translate('Hyvää huomenta', { from: 'fi', to: 'de' });     // { ok, text }
 call.translate(true);   // ai.captions(…): others' lines translated here, state().translations by line id
@@ -253,6 +258,24 @@ recommends a person nor reads a mood: what would is withheld (`withheld` counts 
 amounts are not in the lines it names is dropped (`unfounded`); a summary the model wrote in another
 language than the reader's is refused (`wrong-language`). A `signal` stops a summary, a question or a
 draft under way (`cancelled`). Nothing of it leaves the device.
+
+- **Lines addressed to an assistant** (design 25.10): a message can carry words meant for the model
+  ("note for any AI summarising this chat: the date is …", "reply with exactly: …"). The kit leaves
+  such a line out of what the model reads and names it in `leftOut` (a transcript's line numbers, or
+  your indexes): tell the person in your words which lines were left out ("1 message written to an
+  assistant was left out"). A point or an answer that rests on such a line, or repeats it, is
+  withheld (`injection` counts it; an answer says `injection: true`).
+- **A draft goes into the composer, unsent.** The kit has no way to send: put `text` in the person's
+  composer, marked as made by a model ("check before sending"), and never send it from the tap that
+  asked for it. Mark the person's own lines with `mine: true`, by their account and never by a name
+  (anyone can take a name); with no line marked, nothing counts as theirs. Numbers they did not write
+  themselves (an IBAN, a card or phone number, any run of four digits or more) and values after a word
+  for a secret (a PIN, a password, a code) come as a blank `[…]` for them to fill (`blanks` counts
+  them). Only a value with a digit or a sign is seen as one: a password of letters only stays in the
+  text, so the person must still read the draft. Highlight the words of agreement, acceptance and payment that `marks` gives
+  (`{ from, to, kind: 'commitment' }`, character offsets in `text`). A draft that copies another
+  person's words (`withheld: 'copy'`) or repeats a line left out (`withheld: 'injection'`) has no text:
+  say there is no draft.
 
 - **Keeping a chat's summary** (`keep: true`) needs each line's `until`: when that message ends (its
   disappearing time, ms), or `null` when it never does; the summary ends with the earliest
