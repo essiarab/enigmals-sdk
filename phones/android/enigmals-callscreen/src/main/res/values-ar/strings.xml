@@ -104,4 +104,24 @@
         <item quantity="many">تمر هذه المكالمة عبر خادم ترحيل وتنتهي خلال %1$s دقيقة: المكالمات عبر خادم ترحيل محدودة المدة. وقد تتيح شبكة Wi-Fi اتصالًا مباشرًا بلا حدود.</item>
         <item quantity="other">تمر هذه المكالمة عبر خادم ترحيل وتنتهي خلال %1$s دقيقة: المكالمات عبر خادم ترحيل محدودة المدة. وقد تتيح شبكة Wi-Fi اتصالًا مباشرًا بلا حدود.</item>
     </plurals>
+
+    <!-- AI on the phone (docs/design/on-device-ai.md 6, 15) -->
+    <string name="enigmals_callCaptionsOnDevice">تُنشأ الترجمة النصية على هذا الهاتف، ولا يُرسَل أو يُحفَظ أي شيء.</string>
+    <string name="enigmals_callCaptionsReadBy">%1$s: الترجمة النصية مفعّلة، وتُنشأ على جهاز هذا الطرف.</string>
+    <string name="enigmals_callCaptionsOffLanguage">الترجمة النصية غير متاحة للغة %1$s على هذا الهاتف.</string>
+    <string name="enigmals_callCaptionsOffDevice">لا يمكن لهذا الهاتف إنشاء ترجمة نصية.</string>
+    <string name="enigmals_callCaptionsStoppedHeat">الترجمة النصية متوقفة مؤقتًا: الهاتف ساخن جدًا.</string>
+    <string name="enigmals_callCaptionsRefuse">إيقاف الترجمة النصية لصوتي</string>
+    <string name="enigmals_callCaptionsRefusing">لا يُترجَم صوتك نصيًا في هذه المكالمة.</string>
+    <string name="enigmals_callCaptionsRefusedBy">%1$s: أُوقفت الترجمة النصية لصوت هذا الطرف.</string>
+    <string name="enigmals_callTranscriptKeep">حفظ نص المكالمة</string>
+    <string name="enigmals_callTranscriptAsk">%1$s: طلبُ حفظ نص هذه المكالمة على جهاز هذا الطرف، وقد يُنشأ منه ملخص هناك. لا يُرسَل النص إلى %2$s.</string>
+    <string name="enigmals_callTranscriptAllow">السماح</string>
+    <string name="enigmals_callTranscriptDeny">عدم السماح</string>
+    <string name="enigmals_callTranscriptKeptBy">نص المكالمة محفوظ لدى: %1$s</string>
+    <string name="enigmals_callTranscriptKeptByMe">يُحفَظ نص هذه المكالمة على هذا الهاتف، ولا تُحفَظ فيه إلا كلمات من يسمح بذلك.</string>
+    <string name="enigmals_callTranscriptStopped">%1$s: توقف حفظ نص المكالمة.</string>
+    <string name="enigmals_callTranslationOff">لا تتوفر ترجمة لهذا الزوج من اللغات على هذا الهاتف.</string>
+    <string name="enigmals_callTranscriptAllowTheirs">السماح بكلماتي في نص الطرف الآخر</string>
+    <string name="enigmals_callTranscriptFailed">تعذّر حفظ نص المكالمة على هذا الهاتف.</string>
 </resources>

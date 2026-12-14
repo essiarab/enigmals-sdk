@@ -19,6 +19,9 @@ public struct TenantNames: Equatable {
 
     /// The pointer's negotiated data channel (call-protocol.md 5): `<tenant>-pointer`.
     public var pointer: String { "\(tenant)-pointer" }
+    /// The call's own data channel for what the devices tell each other privately (on-device-ai.md
+    /// 5.3: captions' lines and the AI's hello), negotiated with id 8 beside the pointer's: `<tenant>-data`.
+    public var data: String { "\(tenant)-data" }
     /// The id of the media stream both transceivers send in: `<tenant>`.
     public var streamId: String { tenant }
     /// The microphone's track: `<tenant>-mic`.
@@ -27,4 +30,10 @@ public struct TenantNames: Equatable {
     public var camera: String { "\(tenant)-camera" }
     /// The shared screen's track: `<tenant>-screen`.
     public var screen: String { "\(tenant)-screen" }
+    /// The start of the associated data of every value the page's encryption engine seals in its store,
+    /// `<storeAad>|<store>|<key>` (web/keys/engine/names.js): `<tenant>-store.v1`.
+    public var storeAad: String { "\(tenant)-store.v1" }
+    /// The start of each of the page's Keychain blobs (the identity record, the backup key),
+    /// `<keychainTag>|<tenant>|<user>|` (web/keys/engine/store/native.js): `<tenant>-keychain.v1`.
+    public var keychainTag: String { "\(tenant)-keychain.v1" }
 }

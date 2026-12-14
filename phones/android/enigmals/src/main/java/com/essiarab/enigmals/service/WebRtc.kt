@@ -64,8 +64,33 @@ class CallMedia(
     private val feed: CaptionFeed,
     private val onPiece: (ByteArray) -> Unit,
     private val post: (Runnable) -> Unit,
+    /**
+     * Audio for AI on the phone (on-device-ai.md 5.2), on the audio threads: this phone's recorded
+     * microphone (`true`, echo already cancelled) and what it plays of the other side (`false`), as
+     * 16-bit PCM. Null: the app has no AI module, and nothing is tapped.
+     */
+    private val aiTap: ((own: Boolean, pcm: ByteArray, rate: Int, channels: Int) -> Unit)? = null,
 ) {
     val egl: EglBase = EglBase.create()
+
+    /**
+     * This phone's own voice for AI on the phone, taken AFTER WebRTC's audio processing (its echo
+     * canceller and noise suppressor: the capture's post-processing), never the raw recording: on
+     * speakerphone the raw recording holds the other side's voice, which would be recognised and
+     * kept as this person's (review A-1). Read only: the call's audio is not changed.
+     */
+    private val postApm: org.webrtc.ExternalAudioProcessingFactory? = aiTap?.let { tap ->
+        org.webrtc.ExternalAudioProcessingFactory().apply {
+            setCapturePostProcessing(object : org.webrtc.ExternalAudioProcessingFactory.AudioProcessing {
+                override fun initialize(sampleRateHz: Int, numChannels: Int) = Unit
+                override fun reset(newRate: Int) = Unit
+                override fun process(numBands: Int, numFrames: Int, buffer: java.nio.ByteBuffer) {
+                    ProcessedAudio.pcm16(buffer, numFrames)?.let { pcm -> tap(true, pcm, numFrames * 100, 1) }
+                }
+            })
+            setBypassFlagForCapturePost(false)
+        }
+    }
     private val adm: JavaAudioDeviceModule
     private val factory: PeerConnectionFactory
 
@@ -81,6 +106,7 @@ class CallMedia(
             .createAudioDeviceModule() as JavaAudioDeviceModule
         factory = PeerConnectionFactory.builder()
             .setAudioDeviceModule(adm)
+            .apply { postApm?.let { setAudioProcessingFactory(it) } }
             .setVideoEncoderFactory(DefaultVideoEncoderFactory(egl.eglBaseContext, true, true))
             .setVideoDecoderFactory(DefaultVideoDecoderFactory(egl.eglBaseContext))
             .createPeerConnectionFactory()
@@ -201,16 +227,37 @@ class CallMedia(
         videoState.value = videoState.value.copy(remote = track)
     }
 
+    private var remoteAudio: AudioTrack? = null
+    private val remoteSink = org.webrtc.AudioTrackSink { data, bits, rate, channels, frames, _ ->
+        val tap = aiTap ?: return@AudioTrackSink
+        if (bits != 16) return@AudioTrackSink
+        val bytes = ByteArray(minOf(data.remaining(), frames * channels * 2))
+        data.duplicate().get(bytes)
+        tap(false, bytes, rate, channels)
+    }
+
+    /** The other side's sound as it is played: tapped for AI on the phone (heard captions) when the app has it. */
+    fun remoteAudio(track: AudioTrack?) {
+        if (aiTap == null || track === remoteAudio) return
+        remoteAudio?.let { runCatching { it.removeSink(remoteSink) } }
+        remoteAudio = track
+        track?.addSink(remoteSink)
+    }
+
     /** The video codecs this phone receives, for a transceiver's preferences. */
     fun receiverCodecs() = factory.getRtpReceiverCapabilities(MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO).codecs
 
     /** The peer connections of the call, with the session's ICE servers. */
     fun peers(ice: List<IceServer>): PeerFactory {
-        val pointer = Enigmals.config(context).service.names.pointer
-        return PeerFactory { listener -> WebRtcPeer(this, factory, ice, listener, post, pointer) }
+        val names = Enigmals.config(context).service.names
+        // The AI's data channel only where the app has AI on the phone
+        val data = if (aiTap != null) names.data else null
+        return PeerFactory { listener -> WebRtcPeer(this, factory, ice, listener, post, names.pointer, data) }
     }
 
     fun release() {
+        remoteAudio(null)
+        postApm?.destroy()
         stopScreen()
         cameraTrack(false)
         camera?.dispose()
@@ -245,10 +292,13 @@ class WebRtcPeer(
     private val listener: PeerListener,
     private val post: (Runnable) -> Unit,
     pointerLabel: String,
+    /** The call's data channel for AI's lines (`<tenant>-data`, id 8), or null: the app has no AI on the phone. */
+    dataLabel: String? = null,
 ) : PeerPort {
     private val pc: PeerConnection
     private val config: PeerConnection.RTCConfiguration
     private val pointer: DataChannel
+    private val data: DataChannel?
     private var codec: String? = null
     private var audioOn = false
     private var video = VideoSource.NONE
@@ -276,6 +326,7 @@ class WebRtcPeer(
             override fun onTrack(transceiver: RtpTransceiver) {
                 val track = transceiver.receiver.track()
                 if (track is VideoTrack) post(Runnable { if (!closed) media.remoteVideo(track) })
+                if (track is AudioTrack) post(Runnable { if (!closed) media.remoteAudio(track) })
             }
             override fun onSignalingChange(state: PeerConnection.SignalingState) = Unit
             override fun onIceConnectionReceivingChange(receiving: Boolean) = Unit
@@ -301,6 +352,26 @@ class WebRtcPeer(
             override fun onBufferedAmountChange(previous: Long) = Unit
             override fun onStateChange() = Unit
         })
+        data = dataLabel?.let { label ->
+            pc.createDataChannel(label, DataChannel.Init().apply {
+                negotiated = true
+                id = DATA_ID
+            })
+        }
+        val budget = com.essiarab.enigmals.core.TokenBucket(com.essiarab.enigmals.core.CallAiPart.DATA_BURST, com.essiarab.enigmals.core.CallAiPart.DATA_PER_SECOND, System::currentTimeMillis)
+        data?.let { channel -> channel.registerObserver(object : DataChannel.Observer {
+            override fun onMessage(buffer: DataChannel.Buffer) {
+                // The peer's budget on this thread first: a flood is never posted to the call's
+                if (buffer.binary || buffer.data.remaining() > DATA_MAX_BYTES || !budget.take()) return
+                val bytes = ByteArray(buffer.data.remaining()).also { buffer.data.get(it) }
+                val text = String(bytes, Charsets.UTF_8)
+                post(Runnable { listener.onData(text) })
+            }
+            override fun onBufferedAmountChange(previous: Long) = Unit
+            override fun onStateChange() {
+                if (channel.state() == DataChannel.State.OPEN) post(Runnable { listener.onDataOpen() })
+            }
+        }) }
     }
 
     private fun transceiver(kind: MediaStreamTrack.MediaType): RtpTransceiver? = pc.transceivers.firstOrNull { it.mediaType == kind }
@@ -442,6 +513,12 @@ class WebRtcPeer(
         if (pointer.state() == DataChannel.State.OPEN) pointer.send(DataChannel.Buffer(ByteBuffer.wrap(message.toByteArray(Charsets.UTF_8)), false))
     }
 
+    override fun sendData(message: String) {
+        val channel = data ?: return
+        val bytes = message.toByteArray(Charsets.UTF_8)
+        if (bytes.size <= DATA_MAX_BYTES && channel.state() == DataChannel.State.OPEN) channel.send(DataChannel.Buffer(ByteBuffer.wrap(bytes), false))
+    }
+
     override fun stats(done: (Stats) -> Unit) {
         pc.getStats { report ->
             val all = report.statsMap.values
@@ -462,8 +539,11 @@ class WebRtcPeer(
         closed = true
         pointer.unregisterObserver()
         pointer.close()
+        data?.unregisterObserver()
+        data?.close()
         pc.close()
         pointer.dispose()
+        data?.dispose()
         pc.dispose()
     }
 
@@ -471,6 +551,10 @@ class WebRtcPeer(
         // The pointer's channel id on the wire (the web and the iPhone negotiate the same channel)
         const val POINTER_ID = 7
         const val POINTER_MAX_BYTES = 100
+
+        // The AI's data channel (on-device-ai.md 5.3): beside the pointer's, the same id on every kit
+        const val DATA_ID = 8
+        const val DATA_MAX_BYTES = 4096
 
         fun linkOf(state: PeerConnection.IceConnectionState): LinkState = when (state) {
             PeerConnection.IceConnectionState.NEW -> LinkState.NEW
@@ -480,5 +564,26 @@ class WebRtcPeer(
             PeerConnection.IceConnectionState.FAILED -> LinkState.FAILED
             PeerConnection.IceConnectionState.CLOSED -> LinkState.CLOSED
         }
+    }
+}
+
+/**
+ * The processed capture's frames (WebRTC's audio buffer after its processing, as the capture
+ * post-processor gets them: 10 ms of float samples of the first channel, in 16-bit range) as 16-bit
+ * little-endian PCM; its rate is the frames' count times 100. Null for a buffer too short.
+ */
+object ProcessedAudio {
+    fun pcm16(buffer: java.nio.ByteBuffer, frames: Int): ByteArray? {
+        val floats = buffer.duplicate().order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer()
+        if (frames <= 0 || floats.remaining() < frames) return null
+        val samples = FloatArray(frames).also { floats.get(it) }
+        // WebRTC's audio buffer holds floats in 16-bit range (FloatS16)
+        val out = ByteArray(frames * 2)
+        for (i in 0 until frames) {
+            val v = samples[i].toInt().coerceIn(-32768, 32767)
+            out[2 * i] = v.toByte()
+            out[2 * i + 1] = (v shr 8).toByte()
+        }
+        return out
     }
 }

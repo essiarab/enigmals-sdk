@@ -105,8 +105,9 @@ public enum LinkError: Error, Equatable { case failed(String) }
 /// The call's peer connection, as the core uses it. The app's is WebRTC's (EnigmaLSShell,
 /// `WebRTCLink`); the tests' a fake. Every completion comes back on the engine's queue.
 ///
-/// Made with an audio and a video transceiver, both `sendrecv` with no track on their senders, and the
-/// pointer's negotiated data channel (id 7, its label the tenant's), before any offer or answer (section 5).
+/// Made with an audio and a video transceiver, both `sendrecv` with no track on their senders, the
+/// pointer's negotiated data channel (id 7, its label the tenant's) and the call's own data channel
+/// (id 8, `<tenant>-data`: on-device-ai.md 5.3), before any offer or answer (section 5).
 public protocol PeerLink: AnyObject {
     var delegate: PeerLinkDelegate? { get set }
     var hasRemoteDescription: Bool { get }
@@ -127,18 +128,36 @@ public protocol PeerLink: AnyObject {
     func restartIce()
     /// A message on the pointer's channel.
     func sendPointer(_ text: String)
+    /// A message on the call's data channel (dropped while it is not open).
+    func sendData(_ text: String)
     /// The other side's video watchdog asks: `keyframe`, `lower`, `raise` (served where the library allows).
     func videoRequest(_ step: String)
     /// The path goes through a relay (TURN) or not: the picture capped as the web caps it (`VideoCap`).
     func relayCap(_ relayed: Bool)
     func readStats(_ done: @escaping (LinkStats) -> Void)
     func close()
+    /// The link counts the other device's data channel budget itself (`DataBudget`), on the thread its
+    /// messages arrive on, and hands on only what is within it: the core does not count them again.
+    var countsDataBudget: Bool { get }
+}
+
+extension PeerLink {
+    public var countsDataBudget: Bool { false }
 }
 
 public protocol PeerLinkDelegate: AnyObject {
     func link(_ link: PeerLink, generated candidate: IceCandidate)
     func link(_ link: PeerLink, changed state: LinkState)
     func link(_ link: PeerLink, pointer text: String)
+    /// The call's data channel opened (both sides made it: a peer that did not never sends on it).
+    func linkDataOpened(_ link: PeerLink)
+    /// A message on the call's data channel.
+    func link(_ link: PeerLink, data text: String)
+}
+
+extension PeerLinkDelegate {
+    public func linkDataOpened(_ link: PeerLink) {}
+    public func link(_ link: PeerLink, data text: String) {}
 }
 
 /// The things around the connection the core asks of the app (EnigmaLSShell, the tests' fake).

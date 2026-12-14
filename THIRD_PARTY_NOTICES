@@ -4882,3 +4882,24 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
+
+==== The models the web kit fetches (not bundled) ====
+
+The web kit downloads these models on a person's tap from the models' address the host names; their
+credits, sources, changes and licence texts are web/ai/models/NOTICES.txt, served beside the files.
+
+- whisper-small (MIT): OpenAI: Whisper small (Hugging Face openai/whisper-small; github openai/whisper, MIT).
+- whisper-turbo (MIT): OpenAI: Whisper large-v3-turbo (Hugging Face openai/whisper-large-v3-turbo, MIT).
+- silero-vad (MIT): Silero Team: Silero VAD (github snakers4/silero-vad, MIT).
+- qwen3-4b (Apache-2.0): Qwen Team, Alibaba Cloud: Qwen3-4B-Instruct-2507 (Hugging Face Qwen/Qwen3-4B-Instruct-2507, Apache-2.0).
+- qwen3-1.7b (Apache-2.0): Qwen Team, Alibaba Cloud: Qwen3-1.7B (Hugging Face Qwen/Qwen3-1.7B, Apache-2.0).
+- opus-mt-en-de (CC-BY-4.0): Language Technology Research Group, University of Helsinki: OPUS-MT en-de (Hugging Face Helsinki-NLP/opus-mt-en-de, CC-BY-4.0), trained on OPUS data.
+- opus-mt-de-en (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT de-en (Hugging Face Helsinki-NLP/opus-mt-de-en, Apache-2.0), trained on OPUS data.
+- opus-mt-en-fr (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT en-fr (Hugging Face Helsinki-NLP/opus-mt-en-fr, Apache-2.0), trained on OPUS data.
+- opus-mt-fr-en (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT fr-en (Hugging Face Helsinki-NLP/opus-mt-fr-en, Apache-2.0), trained on OPUS data.
+- opus-mt-en-nl (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT en-nl (Hugging Face Helsinki-NLP/opus-mt-en-nl, Apache-2.0), trained on OPUS data.
+- opus-mt-nl-en (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT nl-en (Hugging Face Helsinki-NLP/opus-mt-nl-en, Apache-2.0), trained on OPUS data.
+- opus-mt-en-fi (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT en-fi (Hugging Face Helsinki-NLP/opus-mt-en-fi, Apache-2.0), trained on OPUS data.
+- opus-mt-fi-en (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT fi-en (Hugging Face Helsinki-NLP/opus-mt-fi-en, Apache-2.0), trained on OPUS data.
+- opus-mt-en-ar (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT en-ar (Hugging Face Helsinki-NLP/opus-mt-en-ar, Apache-2.0), trained on OPUS data.
+- opus-mt-ar-en (Apache-2.0): Language Technology Research Group, University of Helsinki: OPUS-MT ar-en (Hugging Face Helsinki-NLP/opus-mt-ar-en, Apache-2.0), trained on OPUS data.

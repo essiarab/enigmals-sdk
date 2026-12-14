@@ -1,0 +1,274 @@
+{
+  "spec": "docs/design/on-device-ai.md 16",
+  "notes": "One small event a use, on the person's socket, inside their signal budget; the service only counts it (Prometheus, per tenant) and keeps nothing. Strings from fixed lists, numbers from fixed buckets: the page rounds a time up to the next bucket (the last bucket for anything longer). A new runner, capability or bucket is added to these lists, never a free string. A use (`m` absent, or `use`) names its platform; the other measures carry `m`.",
+  "lists": {
+    "m": [
+      "capability",
+      "use",
+      "prepare",
+      "lag",
+      "summary"
+    ],
+    "capability": [
+      "captions",
+      "translate",
+      "summary",
+      "search",
+      "assist"
+    ],
+    "platform": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "state": [
+      "ready",
+      "downloadable",
+      "downloading",
+      "off"
+    ],
+    "reason": [
+      "no-runner",
+      "language",
+      "device",
+      "storage",
+      "os-setting",
+      "policy",
+      "background",
+      "thermal",
+      "slow",
+      "failed",
+      "refused"
+    ],
+    "runner": [
+      "whisper-small",
+      "whisper-turbo",
+      "index",
+      "none",
+      "qwen3-1.7b",
+      "opus-mt",
+      "qwen3-4b"
+    ],
+    "kind": [
+      "pair",
+      "meeting",
+      "room",
+      "chat"
+    ],
+    "event": [
+      "started",
+      "finished",
+      "stopped",
+      "failed"
+    ],
+    "lang": [
+      "en",
+      "de",
+      "fr",
+      "nl",
+      "fi",
+      "ar",
+      "other"
+    ],
+    "mode": [
+      "heard",
+      "own"
+    ]
+  },
+  "buckets": {
+    "prepare": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      30,
+      60,
+      120,
+      300,
+      600,
+      1200,
+      1800
+    ],
+    "lag": [
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      12,
+      20
+    ],
+    "summary": [
+      5,
+      10,
+      20,
+      30,
+      60,
+      120,
+      300,
+      600
+    ]
+  },
+  "valid": [
+    {
+      "m": "capability",
+      "capability": "captions",
+      "platform": "web",
+      "state": "ready",
+      "runner": "whisper-small"
+    },
+    {
+      "m": "capability",
+      "capability": "summary",
+      "platform": "web",
+      "state": "off",
+      "reason": "no-runner",
+      "runner": "none"
+    },
+    {
+      "m": "use",
+      "capability": "captions",
+      "runner": "whisper-turbo",
+      "kind": "pair",
+      "event": "started",
+      "lang": "fi",
+      "platform": "web"
+    },
+    {
+      "m": "use",
+      "capability": "captions",
+      "runner": "whisper-small",
+      "kind": "meeting",
+      "event": "stopped",
+      "reason": "slow",
+      "lang": "other",
+      "platform": "web"
+    },
+    {
+      "capability": "captions",
+      "platform": "ios",
+      "runner": "whisper-small",
+      "kind": "pair",
+      "event": "finished",
+      "lang": "de"
+    },
+    {
+      "capability": "captions",
+      "platform": "android",
+      "runner": "whisper-small",
+      "kind": "meeting",
+      "event": "failed",
+      "reason": "thermal",
+      "lang": "ar"
+    },
+    {
+      "m": "prepare",
+      "runner": "whisper-small",
+      "seconds": 60
+    },
+    {
+      "m": "lag",
+      "runner": "whisper-small",
+      "mode": "heard",
+      "seconds": 2
+    },
+    {
+      "m": "summary",
+      "runner": "none",
+      "seconds": 30
+    },
+    {
+      "m": "summary",
+      "runner": "qwen3-1.7b",
+      "seconds": 60
+    },
+    {
+      "m": "use",
+      "capability": "assist",
+      "runner": "qwen3-1.7b",
+      "kind": "chat",
+      "event": "finished",
+      "lang": "de",
+      "platform": "web"
+    },
+    {
+      "m": "capability",
+      "capability": "translate",
+      "platform": "web",
+      "state": "ready",
+      "runner": "opus-mt"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "a free runner name",
+      "event": {
+        "m": "prepare",
+        "runner": "my-model",
+        "seconds": 60
+      }
+    },
+    {
+      "name": "a time off the buckets",
+      "event": {
+        "m": "prepare",
+        "runner": "whisper-small",
+        "seconds": 61
+      }
+    },
+    {
+      "name": "a language off the list",
+      "event": {
+        "m": "use",
+        "capability": "captions",
+        "runner": "whisper-small",
+        "kind": "pair",
+        "event": "started",
+        "lang": "fi-FI",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "text",
+      "event": {
+        "m": "use",
+        "capability": "captions",
+        "runner": "whisper-small",
+        "kind": "pair",
+        "event": "started",
+        "lang": "en",
+        "text": "hello",
+        "platform": "web"
+      }
+    },
+    {
+      "name": "an unknown measure",
+      "event": {
+        "m": "words",
+        "count": 12
+      }
+    },
+    {
+      "name": "a lag without its mode",
+      "event": {
+        "m": "lag",
+        "runner": "whisper-small",
+        "seconds": 2
+      }
+    },
+    {
+      "name": "a use without its platform",
+      "event": {
+        "capability": "captions",
+        "runner": "whisper-small",
+        "kind": "pair",
+        "event": "started",
+        "lang": "en"
+      }
+    }
+  ]
+}

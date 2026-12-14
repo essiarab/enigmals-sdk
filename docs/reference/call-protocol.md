@@ -8,7 +8,12 @@ follow what the kits do.
 - **Transport**: Socket.IO on the service's address. A page connects with its call token and the
   version it speaks (`auth: { token, v: 2 }`, [call-host.md](call-host.md#tokens)) from an origin the
   tenant lists; a phone app opens a session with its own signed request (`v: 2`) and gets the
-  socket's address in the answer; a call link's guest connects with the link's ticket and `v: 2`.
+  socket's address in the answer; a call link's guest connects with the link's ticket and `v: 2`. A
+  phone app's vault client (the iPhone kit's `DirectorySocket`) connects with the person's call token
+  for the key directory only (`auth: { token, v: 2, keysOnly: true }`, no Origin needed): it is never
+  a page (no presence, no calls, no messaging), sends the key directory's hello and then its vault's
+  four events on the notes' names (`ai/…`; anything else `refused`), is closed after five minutes at
+  most, and goes with its session or its account when the host ends them.
 - **Version**: 2, one number for the calls', messaging's and the key directory's events on the socket.
   A socket that says another, or none, is refused before anything is read (`connect_error`, its data
   `{ "code": "protocol", "speaks": [2] }`); a phone's session below it is answered 426 `APP_TOO_OLD`
@@ -60,6 +65,9 @@ The fields are the top level of each payload (`?`: optional).
 | `call-reach` | `reach` `"direct"`, `"restricted"`, `"blocked"`, `net?` `"wifi"`, `"cellular"`, `"wired"`, `"other"`, `device?` string (matching `^[A-Za-z0-9_-]{8,64}$`) |
 | `call-reach-of` | `peers` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 12 items) |
 | `live-spoken-line` | `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `callId?` string (1 to 100 characters) or null, `text` string (at most 2000 characters) |
+| `call-ai` | `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `callId?` string (1 to 100 characters) or null, `feature` `"transcript"`, `on` boolean |
+| `call-ai-consent` | `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `callId?` string (1 to 100 characters) or null, `feature` `"transcript"`, `"captions"`, `allow` boolean |
+| `ai-usage` | `m` `"capability"`, `capability` `"captions"`, `"translate"`, `"summary"`, `"search"`, `"assist"`, `platform` `"web"`, `"ios"`, `"android"`, `state` `"ready"`, `"downloadable"`, `"downloading"`, `"off"`, `reason?` `"no-runner"`, `"language"`, `"device"`, `"storage"`, `"os-setting"`, `"policy"`, `"background"`, `"thermal"`, `"slow"`, `"failed"`, `"refused"`, `runner` `"whisper-small"`, `"whisper-turbo"`, `"index"`, `"none"`, `"qwen3-1.7b"`, `"opus-mt"`, `"qwen3-4b"`; or `m?` `"use"`, `capability` `"captions"`, `"translate"`, `"summary"`, `"search"`, `"assist"`, `platform` `"web"`, `"ios"`, `"android"`, `runner` `"whisper-small"`, `"whisper-turbo"`, `"index"`, `"none"`, `"qwen3-1.7b"`, `"opus-mt"`, `"qwen3-4b"`, `kind` `"pair"`, `"meeting"`, `"room"`, `"chat"`, `event` `"started"`, `"finished"`, `"stopped"`, `"failed"`, `reason?` `"no-runner"`, `"language"`, `"device"`, `"storage"`, `"os-setting"`, `"policy"`, `"background"`, `"thermal"`, `"slow"`, `"failed"`, `"refused"`, `lang` `"en"`, `"de"`, `"fr"`, `"nl"`, `"fi"`, `"ar"`, `"other"`; or `m` `"prepare"`, `runner` `"whisper-small"`, `"whisper-turbo"`, `"index"`, `"none"`, `"qwen3-1.7b"`, `"opus-mt"`, `"qwen3-4b"`, `seconds` `1`, `2`, `5`, `10`, `20`, `30`, `60`, `120`, `300`, `600`, `1200`, `1800`; or `m` `"lag"`, `runner` `"whisper-small"`, `"whisper-turbo"`, `"index"`, `"none"`, `"qwen3-1.7b"`, `"opus-mt"`, `"qwen3-4b"`, `mode` `"heard"`, `"own"`, `seconds` `0.25`, `0.5`, `1`, `2`, `3`, `4`, `6`, `8`, `12`, `20`; or `m` `"summary"`, `runner` `"whisper-small"`, `"whisper-turbo"`, `"index"`, `"none"`, `"qwen3-1.7b"`, `"opus-mt"`, `"qwen3-4b"`, `seconds` `5`, `10`, `20`, `30`, `60`, `120`, `300`, `600` |
 | `caption-translation` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `on` boolean |
 | `caption-status` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `state` `"unsupported"`, `"stopped"` |
 | `captions-shown` | `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `callId?` string (1 to 100 characters) or null, `on` boolean |
@@ -110,6 +118,8 @@ The fields are the top level of each payload (`?`: optional).
 | `call-missed` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `context` object or null, `name` string (at most 200 characters) or null, `guest?` boolean |
 | `call-state` | `callId` string (1 to 100 characters), `peerId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) or `""`, `since` integer (0 or more) or null, `sid` string (at most 100 characters) or null, `meeting?` boolean, `notices?` list of object (at most 4 items) |
 | `live-spoken-line` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId?` string (1 to 100 characters), `text` string (at most 2000 characters) |
+| `call-ai` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId?` string (1 to 100 characters), `feature` `"transcript"`, `on` boolean |
+| `call-ai-consent` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId?` string (1 to 100 characters), `feature` `"transcript"`, `"captions"`, `allow` boolean |
 | `call-notice` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `code` string (matching `^[a-z0-9-]{1,40}$`), `on` boolean, `text?` string (1 to 200 characters) |
 | `host-notice` | `code` string (matching `^[a-z0-9-]{1,40}$`), `data` object |
 | `presence:status` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `s` `"online"`, `"away"`, `"busy"`, `"in_call"`, `"offline"`, `u?` integer (0 or more) |

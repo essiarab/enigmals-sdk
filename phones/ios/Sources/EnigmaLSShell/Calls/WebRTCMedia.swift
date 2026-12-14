@@ -6,8 +6,9 @@ import WebRTC
 import EnigmaLSCore
 
 /// WebRTC's side of the calls in the app (docs/design/app-shell-calls.md 5, 8, 9): one factory for the
-/// app's life, with the platform's audio unit and a capture post-processing delegate (the captions'
-/// microphone audio, never a second capture); the microphone's track, the camera's (through the
+/// app's life, with the platform's audio unit, a capture post-processing delegate (the captions'
+/// microphone audio, never a second capture) and a render pre-processing delegate (the far end's audio
+/// as it is about to be played: what the device's AI recognises as "heard", on-device-ai.md 5.2); the microphone's track, the camera's (through the
 /// privacy blur while it is on) and the shared screen's; the two video views of the call screen; and
 /// the audio session, which CallKit activates (`useManualAudio`: audio runs only between CallKit's
 /// `didActivate` and `didDeactivate`).
@@ -21,6 +22,7 @@ final class WebRTCMedia: NSObject {
     let names: TenantNames
     let factory: RTCPeerConnectionFactory
     private let captionTap: CaptionTap
+    private let heardTap: CaptionTap
     private let audioProcessing: RTCDefaultAudioProcessingModule
     let audioTrack: RTCAudioTrack
     private let cameraSource: RTCVideoSource
@@ -48,10 +50,12 @@ final class WebRTCMedia: NSObject {
         let session = RTCAudioSession.sharedInstance()
         session.useManualAudio = true
         session.isAudioEnabled = false
-        // The capture delegate is held weakly by the module: kept here
+        // The delegates are held weakly by the module: kept here
         let tap = CaptionTap()
         captionTap = tap
-        audioProcessing = RTCDefaultAudioProcessingModule(config: nil, capturePostProcessingDelegate: tap, renderPreProcessingDelegate: nil)
+        let heard = CaptionTap()
+        heardTap = heard
+        audioProcessing = RTCDefaultAudioProcessingModule(config: nil, capturePostProcessingDelegate: tap, renderPreProcessingDelegate: heard)
         factory = RTCPeerConnectionFactory(audioDeviceModuleType: .platformDefault, bypassVoiceProcessing: false,
                                            encoderFactory: RTCDefaultVideoEncoderFactory(), decoderFactory: RTCDefaultVideoDecoderFactory(),
                                            audioProcessingModule: audioProcessing)
@@ -66,10 +70,19 @@ final class WebRTCMedia: NSObject {
         cameraFrames.source = cameraSource
     }
 
-    /// Where the microphone's audio for captions goes (the engine's `captionAudio`), or nowhere.
+    /// Where the microphone's audio for the old speech route goes (the engine's `captionAudio`), or nowhere.
     var captionPieces: CaptionPieces? {
         get { captionTap.pieces }
         set { captionTap.pieces = newValue }
+    }
+
+    /// Where the device's AI takes the microphone's audio and the far end's (on-device-ai.md 5.2), or nowhere.
+    var captionAudio: (own: CaptionAudio, heard: CaptionAudio)? {
+        get { captionTap.sink.flatMap { own in heardTap.sink.map { (own: own, heard: $0) } } }
+        set {
+            captionTap.sink = newValue?.own
+            heardTap.sink = newValue?.heard
+        }
     }
 
     /// The privacy blur on the camera's frames (BackgroundBlur, the call screen's).
@@ -160,6 +173,7 @@ final class WebRTCMedia: NSObject {
         setCamera(false)
         blur = false
         captionPieces = nil
+        captionAudio = nil
         setRemoteTrack(nil)
     }
 
@@ -257,18 +271,26 @@ private final class CameraFrames: NSObject, RTCVideoCapturerDelegate {
     }
 }
 
-/// The microphone's audio after WebRTC's own processing (echo cancelled, noise suppressed), handed to
-/// the engine's caption pieces. WebRTC's audio thread; the buffer is read, never changed. Its samples
-/// are floats in 16-bit range (WebRTC's "FloatS16"): scaled to -1...1.
+/// A call's audio as WebRTC processes it, read and never changed, on WebRTC's audio thread: the
+/// microphone's after its own processing (echo cancelled, noise suppressed: the capture delegate), or
+/// the far end's before it is played (the render delegate). Handed to the old speech route's caption
+/// pieces, or to the device's AI while it listens. Its samples are floats in 16-bit range (WebRTC's
+/// "FloatS16"): scaled to -1...1.
 private final class CaptionTap: NSObject, RTCAudioCustomProcessingDelegate {
     private let lock = NSLock()
     private var target: CaptionPieces?
+    private var aiTarget: CaptionAudio?
     private var sampleRate: Double = 48_000
     private var scratch: [Float] = []
 
     var pieces: CaptionPieces? {
         get { lock.lock(); defer { lock.unlock() }; return target }
         set { lock.lock(); target = newValue; lock.unlock() }
+    }
+
+    var sink: CaptionAudio? {
+        get { lock.lock(); defer { lock.unlock() }; return aiTarget }
+        set { lock.lock(); aiTarget = newValue; lock.unlock() }
     }
 
     func audioProcessingInitialize(sampleRate sampleRateHz: Int, channels: Int) {
@@ -280,14 +302,18 @@ private final class CaptionTap: NSObject, RTCAudioCustomProcessingDelegate {
     func audioProcessingProcess(audioBuffer: RTCAudioBuffer) {
         lock.lock()
         let pieces = target
+        let sink = aiTarget
         let rate = sampleRate
         lock.unlock()
-        guard let pieces, pieces.listening, audioBuffer.channels > 0 else { return }
+        let toPieces = pieces?.listening == true
+        let toSink = sink?.listening == true
+        guard toPieces || toSink, audioBuffer.channels > 0 else { return }
         let frames = Int(audioBuffer.frames)
         let raw = audioBuffer.rawBuffer(forChannel: 0)
         if scratch.count != frames { scratch = [Float](repeating: 0, count: frames) }
         for index in 0..<frames { scratch[index] = raw[index] / 32_768 }
-        pieces.push(scratch, sampleRate: rate)
+        if toPieces { pieces?.push(scratch, sampleRate: rate) }
+        if toSink { scratch.withUnsafeBufferPointer { sink?.push($0, sampleRate: rate) } }
     }
 
     func audioProcessingRelease() {}

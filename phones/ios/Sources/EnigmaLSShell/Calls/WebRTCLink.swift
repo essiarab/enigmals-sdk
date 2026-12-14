@@ -20,11 +20,18 @@ final class WebRTCLink: NSObject, PeerLink {
     private let media: WebRTCMedia
     private let connection: RTCPeerConnection
     private let pointer: RTCDataChannel?
+    /// The call's own data channel (id 8, `<tenant>-data`): the devices' AI hello and lines (on-device-ai.md 5.3)
+    private let data: RTCDataChannel?
+    /// The other device's budget on the data channel, counted on WebRTC's thread before the hop to
+    /// the main queue: a flood is dropped where it arrives (the review of 13 December, on-device-ai.md 24.4)
+    private let dataBudget = DataBudget()
     /// The other side's picture, when it changes (the call screen's remote view).
     var onRemoteVideo: ((RTCVideoTrack?) -> Void)?
     // The picture's cap follows both (VideoCap): the path through a relay, the other side's lower step
     private var relayed = false
     private var lowered = false
+    /// The data channel's budget is counted here (`dataBudget`), not again by the core.
+    var countsDataBudget: Bool { true }
 
     init?(media: WebRTCMedia, iceServers: [IceServer], relayOnly: Bool) {
         self.media = media
@@ -44,9 +51,14 @@ final class WebRTCLink: NSObject, PeerLink {
         channel.channelId = 7
         // The tenant's wire names (the pointer's label, the stream, the tracks: WebRTCMedia.names)
         pointer = connection.dataChannel(forLabel: media.names.pointer, configuration: channel)
+        let dataChannel = RTCDataChannelConfiguration()
+        dataChannel.isNegotiated = true
+        dataChannel.channelId = 8
+        data = connection.dataChannel(forLabel: media.names.data, configuration: dataChannel)
         super.init()
         connection.delegate = self
         pointer?.delegate = self
+        data?.delegate = self
     }
 
     private func transceiver(_ kind: RTCRtpMediaType) -> RTCRtpTransceiver? {
@@ -187,6 +199,11 @@ final class WebRTCLink: NSObject, PeerLink {
         _ = pointer.sendData(RTCDataBuffer(data: Data(text.utf8), isBinary: false))
     }
 
+    func sendData(_ text: String) {
+        guard let data, data.readyState == .open, text.utf8.count <= AIChannelMessage.maxBytes else { return }
+        _ = data.sendData(RTCDataBuffer(data: Data(text.utf8), isBinary: false))
+    }
+
     /// The other side's video watchdog: a lower or a raised picture through the sender's encoding. A
     /// key frame cannot be asked of the encoder through the library's Objective-C interface: ignored.
     func videoRequest(_ step: String) {
@@ -247,6 +264,7 @@ final class WebRTCLink: NSObject, PeerLink {
 
     func close() {
         pointer?.close()
+        data?.close()
         connection.close()
     }
 }
@@ -287,13 +305,28 @@ extension WebRTCLink: RTCPeerConnectionDelegate {
 }
 
 extension WebRTCLink: RTCDataChannelDelegate {
-    func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {}
-
-    func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
-        guard !buffer.isBinary, let text = String(data: buffer.data, encoding: .utf8) else { return }
+    func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
+        guard dataChannel === data, dataChannel.readyState == .open else { return }
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.delegate?.link(self, pointer: text)
+            self.delegate?.linkDataOpened(self)
+        }
+    }
+
+    func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
+        let onData = dataChannel === data
+        // The call's data channel within the other device's budget before anything else, here on
+        // WebRTC's thread: what is past it never reaches the main queue (the pointer's has its own rules)
+        if onData, !dataBudget.take(now: Date().timeIntervalSince1970 * 1000) { return }
+        guard !buffer.isBinary, buffer.data.count <= AIChannelMessage.maxBytes,
+              let text = String(data: buffer.data, encoding: .utf8) else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if onData {
+                self.delegate?.link(self, data: text)
+            } else {
+                self.delegate?.link(self, pointer: text)
+            }
         }
     }
 }

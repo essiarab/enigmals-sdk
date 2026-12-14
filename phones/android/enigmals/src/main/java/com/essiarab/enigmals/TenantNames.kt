@@ -14,6 +14,9 @@ class TenantNames(val tenant: String) {
     /** The pointer's negotiated data channel (call-protocol.md 5): `<tenant>-pointer`. */
     val pointer: String get() = "$tenant-pointer"
 
+    /** The call's data channel for AI's lines (on-device-ai.md 5.3, id 8): `<tenant>-data`. */
+    val data: String get() = "$tenant-data"
+
     companion object {
         /** A tenant id, as the service takes it. */
         val TENANT_ID = Regex("^[a-z][a-z0-9]{1,19}$")

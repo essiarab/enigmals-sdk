@@ -1,0 +1,80 @@
+{
+  "spec": "docs/design/on-device-ai.md 3.6 and the owner's answers 4 and 5 (13 December 2026)",
+  "notes": "The kit's models' manifest: per model its id, purpose, tier, runtime and task, the dtype of each of its modules, its licence (SPDX; MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, MPL-2.0 or CC-BY-4.0 only), its source (repository and pinned revision), the languages it passed the bar in, what it needs, and its files: each file's name (as the runtime asks for it), size, SHA-256 and the SHA-256 of each part of partBytes. A file's address is <models url>/<sha256>: immutable, named by hash. A reader refuses a manifest with any case below.",
+  "licences": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "MPL-2.0", "CC-BY-4.0"],
+  "valid": {
+    "version": 1,
+    "partBytes": 8388608,
+    "models": [
+      {
+        "id": "tiny-test", "purpose": "captions", "tier": "small", "runtime": "transformers", "task": "automatic-speech-recognition",
+        "dtype": { "encoder_model": "q8", "decoder_model_merged": "q8" },
+        "licence": "MIT",
+        "source": { "repo": "example/tiny-test", "revision": "0123456789abcdef0123456789abcdef01234567" },
+        "languages": ["en", "fi"],
+        "needs": { "webgpu": false, "shaderF16": false, "memoryBytes": 1048576, "diskBytes": 11 },
+        "files": [
+          { "name": "config.json", "bytes": 11, "sha256": "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9", "parts": ["b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"] }
+        ]
+      }
+    ]
+  },
+  "invalid": [
+    { "name": "a non-commercial licence", "set": ["models", 0, "licence"], "value": "CC-BY-NC-4.0" },
+    { "name": "a vendor's own terms", "set": ["models", 0, "licence"], "value": "Gemma" },
+    { "name": "no revision", "set": ["models", 0, "source", "revision"], "value": "main" },
+    { "name": "a hash that is no hash", "set": ["models", 0, "files", 0, "sha256"], "value": "abc" },
+    { "name": "parts that do not cover the file", "set": ["models", 0, "files", 0, "parts"], "value": [] },
+    { "name": "a file name that climbs out", "set": ["models", 0, "files", 0, "name"], "value": "../secret" },
+    { "name": "a size that is no size", "set": ["models", 0, "files", 0, "bytes"], "value": -1 },
+    { "name": "an unknown purpose", "set": ["models", 0, "purpose"], "value": "everything" },
+    { "name": "another version", "set": ["version"], "value": 2 },
+    { "name": "a language that is no tag", "set": ["models", 0, "languages"], "value": ["english"] },
+    { "name": "two models of one id", "duplicate": true },
+    { "name": "a context too small for any summary", "set": ["models", 0, "context"], "value": 256 },
+    { "name": "a context that is no number", "set": ["models", 0, "context"], "value": "4096" },
+    { "name": "a translation's first words that are no target-language token", "set": ["models", 0, "prefix"], "value": "Translate this: " },
+    { "name": "pairs that are no pairs", "set": ["models", 0, "pairs"], "value": ["en-de"] },
+    { "name": "pairs that are no list", "set": ["models", 0, "pairs"], "value": "en>de" },
+    { "name": "a desktop need that is no yes or no", "set": ["models", 0, "needs", "desktop"], "value": "yes" },
+    { "name": "a GPU buffer need that is no size", "set": ["models", 0, "needs", "gpuBufferBytes"], "value": -1 },
+    { "name": "an upstream without its revision", "set": ["models", 0, "upstream"], "value": { "repo": "example/upstream" } },
+    { "name": "an attribution of two lines", "set": ["models", 0, "attribution"], "value": "Someone\nelse" },
+    { "name": "changes that are no text", "set": ["models", 0, "changes"], "value": 7 }
+  ],
+  "validMore": {
+    "notes": "A text model (summaries, questions, drafts) and a translation model (A4, A5): a text model names its context in tokens and may need a desktop; a translation model's languages are its direction, source then target, it may name its first words (Opus-MT's target-language token) and lists the pairs (from>to) that passed the bar with it, alone or through English.",
+    "version": 1,
+    "partBytes": 8388608,
+    "models": [
+      {
+        "id": "text-test-1.7b", "purpose": "summary", "tier": "small", "runtime": "transformers", "task": "text-generation",
+        "dtype": { "model": "q4f16" },
+        "licence": "Apache-2.0",
+        "source": { "repo": "example/text-test", "revision": "0123456789abcdef0123456789abcdef01234567" },
+        "languages": ["en", "de"],
+        "needs": { "webgpu": true, "shaderF16": true, "memoryBytes": 1048576, "diskBytes": 11, "desktop": true, "gpuBufferBytes": 1073741824 },
+        "files": [
+          { "name": "config.json", "bytes": 11, "sha256": "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9", "parts": ["b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"] }
+        ],
+        "context": 4096
+      },
+      {
+        "id": "mt-test-en-ar", "purpose": "translate", "tier": "en-ar", "runtime": "transformers", "task": "translation",
+        "dtype": { "encoder_model": "q8", "decoder_model_merged": "q8" },
+        "licence": "CC-BY-4.0",
+        "source": { "repo": "example/mt-test", "revision": "0123456789abcdef0123456789abcdef01234567" },
+        "languages": ["en", "ar"],
+        "needs": { "webgpu": false, "shaderF16": false, "memoryBytes": 1048576, "diskBytes": 11 },
+        "files": [
+          { "name": "config.json", "bytes": 11, "sha256": "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9", "parts": ["b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"] }
+        ],
+        "prefix": ">>ara<< ",
+        "upstream": { "repo": "example/mt-upstream", "revision": "89abcdef0123456789abcdef0123456789abcdef" },
+        "attribution": "Example Group: an example model, CC-BY-4.0.",
+        "changes": "Converted to ONNX and quantised to 8 bits.",
+        "pairs": ["en>ar", "de>ar"]
+      }
+    ]
+  }
+}

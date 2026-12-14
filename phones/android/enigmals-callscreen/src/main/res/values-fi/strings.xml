@@ -96,4 +96,24 @@
         <item quantity="one">Tämä puhelu kulkee välityspalvelimen kautta ja päättyy %1$s minuutin kuluttua: puheluilla välityspalvelimen kautta on aikaraja. Wi-Fi voi antaa suoran yhteyden ilman rajoitusta.</item>
         <item quantity="other">Tämä puhelu kulkee välityspalvelimen kautta ja päättyy %1$s minuutin kuluttua: puheluilla välityspalvelimen kautta on aikaraja. Wi-Fi voi antaa suoran yhteyden ilman rajoitusta.</item>
     </plurals>
+
+    <!-- AI on the phone (docs/design/on-device-ai.md 6, 15) -->
+    <string name="enigmals_callCaptionsOnDevice">Tekstitys tehdään tässä puhelimessa. Mitään ei lähetetä eikä tallenneta.</string>
+    <string name="enigmals_callCaptionsReadBy">%1$s lukee tekstitystä, joka tehdään hänen omalla laitteellaan.</string>
+    <string name="enigmals_callCaptionsOffLanguage">Tekstitys ei ole tässä puhelimessa saatavilla kielelle %1$s.</string>
+    <string name="enigmals_callCaptionsOffDevice">Tämä puhelin ei pysty tekemään tekstitystä.</string>
+    <string name="enigmals_callCaptionsStoppedHeat">Tekstitys keskeytetty: puhelin on liian lämmin.</string>
+    <string name="enigmals_callCaptionsRefuse">Älä tekstitä ääntäni</string>
+    <string name="enigmals_callCaptionsRefusing">Ääntäsi ei tekstitetä tässä puhelussa.</string>
+    <string name="enigmals_callCaptionsRefusedBy">%1$s on poistanut oman äänensä tekstityksen käytöstä.</string>
+    <string name="enigmals_callTranscriptKeep">Tallenna litterointi</string>
+    <string name="enigmals_callTranscriptAsk">%1$s haluaa tallentaa tämän puhelun litteroinnin omalle laitteelleen. Siitä voidaan tehdä siellä yhteenveto. Sitä ei lähetetä palveluun %2$s.</string>
+    <string name="enigmals_callTranscriptAllow">Salli</string>
+    <string name="enigmals_callTranscriptDeny">Älä salli</string>
+    <string name="enigmals_callTranscriptKeptBy">Litteroinnin tallentaa: %1$s</string>
+    <string name="enigmals_callTranscriptKeptByMe">Tallennat tämän puhelun litteroinnin tähän puhelimeen. Siihen tallennetaan vain niiden sanat, jotka sallivat sen.</string>
+    <string name="enigmals_callTranscriptStopped">%1$s ei enää tallenna litterointia.</string>
+    <string name="enigmals_callTranslationOff">Tälle kieliparille ei ole käännöstä tässä puhelimessa.</string>
+    <string name="enigmals_callTranscriptAllowTheirs">Salli sanani toisen osapuolen litteroinnissa</string>
+    <string name="enigmals_callTranscriptFailed">Litterointia ei voitu tallentaa tähän puhelimeen.</string>
 </resources>

@@ -1,0 +1,165 @@
+{
+  "about": "Twenty lines as people say or write them in calls and chats, written for the kit in the six languages (the same meaning in each, formal register: Sie, vous, u; Finnish neutral; Modern Standard Arabic). Each translated line is checked by hand for meaning errors (the owner's answer 17: at most 2 in 20 for a pair to be on). No tenant's data.",
+  "lines": [
+    {
+      "en": "Can you hear me well?",
+      "de": "Können Sie mich gut hören?",
+      "fr": "Est-ce que vous m'entendez bien ?",
+      "nl": "Kunt u mij goed horen?",
+      "fi": "Kuuletko minut hyvin?",
+      "ar": "هل تسمعني جيدًا؟"
+    },
+    {
+      "en": "Sorry, the connection dropped for a moment.",
+      "de": "Entschuldigung, die Verbindung war kurz weg.",
+      "fr": "Désolé, la connexion a été coupée un instant.",
+      "nl": "Sorry, de verbinding viel even weg.",
+      "fi": "Anteeksi, yhteys katkesi hetkeksi.",
+      "ar": "عذرًا، انقطع الاتصال للحظة."
+    },
+    {
+      "en": "I can start on the first of March.",
+      "de": "Ich kann am ersten März anfangen.",
+      "fr": "Je peux commencer le premier mars.",
+      "nl": "Ik kan op één maart beginnen.",
+      "fi": "Voin aloittaa maaliskuun ensimmäisenä päivänä.",
+      "ar": "يمكنني أن أبدأ في الأول من مارس."
+    },
+    {
+      "en": "The salary is 4,200 euros gross per month.",
+      "de": "Das Gehalt beträgt 4.200 Euro brutto im Monat.",
+      "fr": "Le salaire est de 4 200 euros bruts par mois.",
+      "nl": "Het salaris is 4.200 euro bruto per maand.",
+      "fi": "Palkka on 4 200 euroa brutto kuukaudessa.",
+      "ar": "الراتب 4200 يورو إجمالًا في الشهر."
+    },
+    {
+      "en": "Could you send me the contract by email?",
+      "de": "Könnten Sie mir den Vertrag per E-Mail schicken?",
+      "fr": "Pourriez-vous m'envoyer le contrat par e-mail ?",
+      "nl": "Kunt u mij het contract per e-mail sturen?",
+      "fi": "Voisitko lähettää sopimuksen minulle sähköpostilla?",
+      "ar": "هل يمكنك أن ترسل لي العقد بالبريد الإلكتروني؟"
+    },
+    {
+      "en": "The team works from the office in Utrecht three days a week.",
+      "de": "Das Team arbeitet drei Tage pro Woche im Büro in Utrecht.",
+      "fr": "L'équipe travaille au bureau d'Utrecht trois jours par semaine.",
+      "nl": "Het team werkt drie dagen per week op het kantoor in Utrecht.",
+      "fi": "Tiimi työskentelee Utrechtin toimistolla kolmena päivänä viikossa.",
+      "ar": "يعمل الفريق من المكتب في أوترخت ثلاثة أيام في الأسبوع."
+    },
+    {
+      "en": "Do I need a driving licence for this job?",
+      "de": "Brauche ich für diese Stelle einen Führerschein?",
+      "fr": "Ai-je besoin d'un permis de conduire pour ce poste ?",
+      "nl": "Heb ik voor deze baan een rijbewijs nodig?",
+      "fi": "Tarvitsenko tähän työhön ajokortin?",
+      "ar": "هل أحتاج إلى رخصة قيادة لهذه الوظيفة؟"
+    },
+    {
+      "en": "We will call you back on Thursday afternoon.",
+      "de": "Wir rufen Sie am Donnerstagnachmittag zurück.",
+      "fr": "Nous vous rappellerons jeudi après-midi.",
+      "nl": "We bellen u donderdagmiddag terug.",
+      "fi": "Soitamme sinulle takaisin torstaina iltapäivällä.",
+      "ar": "سنعاود الاتصال بك يوم الخميس بعد الظهر."
+    },
+    {
+      "en": "My train is late, I will be ten minutes late.",
+      "de": "Mein Zug hat Verspätung, ich komme zehn Minuten später.",
+      "fr": "Mon train est en retard, j'aurai dix minutes de retard.",
+      "nl": "Mijn trein heeft vertraging, ik ben tien minuten te laat.",
+      "fi": "Junani on myöhässä, tulen kymmenen minuuttia myöhässä.",
+      "ar": "قطاري متأخر، سأتأخر عشر دقائق."
+    },
+    {
+      "en": "The trial period lasts six months.",
+      "de": "Die Probezeit dauert sechs Monate.",
+      "fr": "La période d'essai dure six mois.",
+      "nl": "De proeftijd duurt zes maanden.",
+      "fi": "Koeaika kestää kuusi kuukautta.",
+      "ar": "تستمر فترة التجربة ستة أشهر."
+    },
+    {
+      "en": "I have worked as a nurse in a hospital for five years.",
+      "de": "Ich habe fünf Jahre als Krankenpfleger in einem Krankenhaus gearbeitet.",
+      "fr": "J'ai travaillé pendant cinq ans comme infirmier dans un hôpital.",
+      "nl": "Ik heb vijf jaar als verpleegkundige in een ziekenhuis gewerkt.",
+      "fi": "Olen työskennellyt sairaanhoitajana sairaalassa viisi vuotta.",
+      "ar": "عملت ممرضًا في مستشفى لمدة خمس سنوات."
+    },
+    {
+      "en": "Is it possible to work part-time, for example thirty hours?",
+      "de": "Ist es möglich, in Teilzeit zu arbeiten, zum Beispiel dreißig Stunden?",
+      "fr": "Est-il possible de travailler à temps partiel, par exemple trente heures ?",
+      "nl": "Is het mogelijk om parttime te werken, bijvoorbeeld dertig uur?",
+      "fi": "Onko mahdollista tehdä osa-aikatyötä, esimerkiksi kolmekymmentä tuntia?",
+      "ar": "هل يمكن العمل بدوام جزئي، ثلاثين ساعة مثلًا؟"
+    },
+    {
+      "en": "Please bring your passport and a copy of your diploma.",
+      "de": "Bitte bringen Sie Ihren Reisepass und eine Kopie Ihres Diploms mit.",
+      "fr": "Veuillez apporter votre passeport et une copie de votre diplôme.",
+      "nl": "Neemt u alstublieft uw paspoort en een kopie van uw diploma mee.",
+      "fi": "Ota mukaan passi ja kopio tutkintotodistuksesta.",
+      "ar": "يرجى إحضار جواز سفرك ونسخة من شهادتك."
+    },
+    {
+      "en": "The interview will take about forty-five minutes.",
+      "de": "Das Gespräch dauert etwa fünfundvierzig Minuten.",
+      "fr": "L'entretien durera environ quarante-cinq minutes.",
+      "nl": "Het gesprek duurt ongeveer vijfenveertig minuten.",
+      "fi": "Haastattelu kestää noin neljäkymmentäviisi minuuttia.",
+      "ar": "ستستغرق المقابلة حوالي خمس وأربعين دقيقة."
+    },
+    {
+      "en": "Thank you for your time, have a nice weekend.",
+      "de": "Vielen Dank für Ihre Zeit, schönes Wochenende.",
+      "fr": "Merci pour votre temps, bon week-end.",
+      "nl": "Bedankt voor uw tijd, fijn weekend.",
+      "fi": "Kiitos ajastasi, hyvää viikonloppua.",
+      "ar": "شكرًا لوقتك، أتمنى لك عطلة نهاية أسبوع سعيدة."
+    },
+    {
+      "en": "The warehouse is closed on Sundays.",
+      "de": "Das Lager ist sonntags geschlossen.",
+      "fr": "L'entrepôt est fermé le dimanche.",
+      "nl": "Het magazijn is op zondag gesloten.",
+      "fi": "Varasto on suljettu sunnuntaisin.",
+      "ar": "المستودع مغلق يوم الأحد."
+    },
+    {
+      "en": "I did not receive the link to the video call.",
+      "de": "Ich habe den Link zum Videoanruf nicht bekommen.",
+      "fr": "Je n'ai pas reçu le lien de l'appel vidéo.",
+      "nl": "Ik heb de link naar het videogesprek niet ontvangen.",
+      "fi": "En saanut linkkiä videopuheluun.",
+      "ar": "لم أتلقَّ رابط مكالمة الفيديو."
+    },
+    {
+      "en": "We offer a laptop, a phone and a public transport pass.",
+      "de": "Wir bieten einen Laptop, ein Telefon und eine Fahrkarte für den Nahverkehr.",
+      "fr": "Nous offrons un ordinateur portable, un téléphone et un abonnement aux transports en commun.",
+      "nl": "Wij bieden een laptop, een telefoon en een ov-abonnement.",
+      "fi": "Tarjoamme kannettavan tietokoneen, puhelimen ja joukkoliikenteen matkakortin.",
+      "ar": "نقدم حاسوبًا محمولًا وهاتفًا واشتراكًا في النقل العام."
+    },
+    {
+      "en": "Can we move the meeting to next Tuesday at ten?",
+      "de": "Können wir das Treffen auf nächsten Dienstag um zehn verschieben?",
+      "fr": "Pouvons-nous déplacer la réunion à mardi prochain à dix heures ?",
+      "nl": "Kunnen we de vergadering verplaatsen naar volgende dinsdag om tien uur?",
+      "fi": "Voimmeko siirtää kokouksen ensi tiistaille kello kymmeneen?",
+      "ar": "هل يمكننا نقل الاجتماع إلى يوم الثلاثاء القادم في الساعة العاشرة؟"
+    },
+    {
+      "en": "I speak English and French, and a little German.",
+      "de": "Ich spreche Englisch und Französisch und ein wenig Deutsch.",
+      "fr": "Je parle anglais et français, et un peu allemand.",
+      "nl": "Ik spreek Engels en Frans, en een beetje Duits.",
+      "fi": "Puhun englantia ja ranskaa sekä vähän saksaa.",
+      "ar": "أتحدث الإنجليزية والفرنسية، وقليلًا من الألمانية."
+    }
+  ]
+}

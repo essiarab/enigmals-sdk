@@ -54,6 +54,9 @@ final class NativeCallEngine: CallScreenEngine {
     func stopScreenShare() { core?.stopScreenShare() }
     func setCaptions(_ on: Bool) { core?.setCaptions(on) }
     func setTranslation(_ on: Bool) { core?.setTranslation(on) }
+    func keepTranscript(_ on: Bool) { core?.keepTranscript(on) }
+    func answerTranscript(allow: Bool) { core?.answerTranscript(allow: allow) }
+    func refuseCaptions(_ on: Bool) { core?.refuseCaptions(on) }
     func setAudioOnly(_ on: Bool) { core?.setAudioOnly(on) }
     func keepCall() { core?.keepCall() }
     func askPointer() { core?.askPointer() }

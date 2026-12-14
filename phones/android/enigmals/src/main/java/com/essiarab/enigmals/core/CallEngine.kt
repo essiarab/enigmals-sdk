@@ -47,6 +47,11 @@ class CallEngine(
     val captionFeed: CaptionFeed = CaptionFeed(),
     /** This device's class from the reach sensor (none: every call starts as before the sensor). */
     private val reach: ReachPort? = null,
+    /**
+     * AI on the phone (:enigmals-ai, on-device-ai.md 5, 6): captions, their translation and the
+     * transcript made here. With it the speech route is never used; without it a call has none.
+     */
+    private val ai: CallAiFactory? = null,
 ) : CallEngineApi {
     private val stateFlow = MutableStateFlow(CallState())
     private val eventFlow = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 64)
@@ -80,6 +85,18 @@ class CallEngine(
     private var captionsStopped = false
     private val pieces = ArrayDeque<Long>()
     private var pointerAskTimer: Cancellable? = null
+    private var aiPart: CallAiPart? = null
+
+    /** The call's AI and its peer, read from the audio threads ([aiAudio]). */
+    @Volatile
+    private var aiNow: CallAi? = null
+
+    @Volatile
+    private var aiPeer: String? = null
+
+    /** This person's microphone is sent (the audio threads drop this phone's own voice while muted). */
+    @Volatile
+    private var aiMic = true
     private var lastPoint = 0L
     private var connectSince = 0L
     private var lostSince = 0L
@@ -340,7 +357,34 @@ class CallEngine(
     override fun setTranslation(on: Boolean) {
         val peer = s.peer ?: return
         stateFlow.update { it.copy(captions = it.captions.copy(translation = on)) }
-        signal.emit("caption-translation", JSONObject().put("to", peer.id).put("on", on))
+        // With AI on the phone, lines are translated here (5.5): the service's translation is never asked
+        if (ai == null) signal.emit("caption-translation", JSONObject().put("to", peer.id).put("on", on)) else aiCaptions()
+    }
+
+    override fun setTranscript(on: Boolean) {
+        // Only an app with :enigmals-ai keeps a transcript; without it nothing says one is kept
+        if (ai == null) return
+        aiPart()?.keep(on)
+    }
+
+    override fun answerTranscript(allow: Boolean) {
+        aiPart()?.answer(allow)
+    }
+
+    override fun refuseCaptions(refuse: Boolean) {
+        aiPart()?.refuseCaptions(refuse)
+    }
+
+    /**
+     * Audio for the call's AI, from the audio threads: this phone's microphone ([own]) or what it plays
+     * of the other side. Nothing happens unless a recogniser of that voice runs.
+     */
+    fun aiAudio(own: Boolean, pcm: ByteArray, rate: Int, channels: Int) {
+        val a = aiNow ?: return
+        // Muted: this person's voice never reaches the recogniser, whatever the capture still does
+        if (own && !aiMic) return
+        val voice = if (own) CallAi.OWN else aiPeer ?: return
+        a.audio(voice, pcm, rate, channels)
     }
 
     override fun setAudioOnly(on: Boolean) {
@@ -450,6 +494,9 @@ class CallEngine(
 
     /** A whole piece of the microphone's audio (CaptionFeed): to the speech route, its text as a line. */
     fun speechPiece(pcm: ByteArray) {
+        if (ai != null) return
+        // A person who refused captions of their voice sends nothing through the old route either
+        if (s.ai.refusing) return
         val peer = s.peer ?: return
         if (!captionsRunning() || !s.mic || s.held || s.phase != Phase.IN_CALL) return
         if (CaptionFeed.rms(pcm) < CaptionFeed.SILENCE_RMS) return
@@ -505,8 +552,11 @@ class CallEngine(
                 stateFlow.update { it.copy(captions = it.captions.copy(othersShowing = data.optBoolean("on"))) }
                 refreshCaptions()
             }
-            "live-spoken-line" -> if (fromPeer(data)) {
-                val text = data.optString("text").take(MAX_LINE)
+            "live-spoken-line" -> if (fromPeer(data) && ai != null) {
+                // An older build's relayed line: under the same refusal, cleaning and consent (23.5 #15)
+                aiPart()?.relayedLine(data.optString("text"))
+            } else if (fromPeer(data) && !s.ai.peerRefused) {
+                val text = AiWire.clean(data.optString("text")).take(MAX_LINE)
                 if (text.isNotBlank()) {
                     stateFlow.update { it.copy(captions = it.captions.copy(peerStatus = null)) }
                     addLine(CaptionLine(mine = false, from = peer(data), name = s.peer?.name.orEmpty(), text = text))
@@ -516,6 +566,7 @@ class CallEngine(
             "caption-status" -> if (fromPeer(data)) data.optString("state").takeIf { it == "unsupported" || it == "stopped" }?.let { state ->
                 stateFlow.update { it.copy(captions = it.captions.copy(peerStatus = state)) }
             }
+            "call-ai", "call-ai-consent" -> if (fromPeer(data) && s.phase in inCallPhases) aiPart()?.onEvent(event, data)
             "call-notice" -> if (fromPeer(data) && s.phase != Phase.IDLE && s.phase != Phase.ENDED) standing(data)
             "meeting-upgraded" -> if (fromPeer(data)) upgraded(data)
             "meeting-people" -> if (data.optString("callId") == s.meeting?.callId) meetingPeople(data)
@@ -604,6 +655,8 @@ class CallEngine(
                     .put("codec", config.device.copy(use = use).toJson()).put("app", config.app))
                 // A side that shows captions says so again to the window that came back
                 if (s.captions.shown) signal.emit("captions-shown", JSONObject().put("to", peer.id).put("on", true))
+                // and what it lost of the call's AI: the transcript kept here, this person's answers
+                aiPart?.retell()
             }
         }
     }
@@ -780,6 +833,8 @@ class CallEngine(
         tellMedia()
         if (qualityRev > 0) s.peer?.let { signal.emit("call-quality", JSONObject().put("to", it.id).put("audioOnly", s.audioOnly).put("rev", qualityRev)) }
         pendingOffer?.let { offer -> s.peer?.let { signal.emit("renegotiate-call", JSONObject().put("to", it.id).put("offer", offer.toJson())) } }
+        // The other side lost what it was told of this side's AI (the iPhone kit does the same)
+        aiPart?.retell()
     }
 
     private fun peerMedia(data: JSONObject) {
@@ -892,6 +947,14 @@ class CallEngine(
 
             override fun onPointer(message: String) {
                 if (pc === port) pointerMessage(message)
+            }
+
+            override fun onData(message: String) {
+                if (pc === port && s.phase in inCallPhases) aiPart()?.onData(message)
+            }
+
+            override fun onDataOpen() {
+                if (pc === port) aiPart()?.dataOpen()
             }
         })
         pc = port
@@ -1220,8 +1283,76 @@ class CallEngine(
     /** The microphone's feed runs while captions run, the microphone is sent and the call is live. */
     private fun refreshCaptions() {
         val running = captionsRunning()
-        captionFeed.active = running && s.mic && !s.held && s.phase == Phase.IN_CALL
+        // The speech route's feed only in a kit without AI on the phone (5: never both, never a fallback)
+        captionFeed.active = ai == null && running && s.mic && !s.held && s.phase == Phase.IN_CALL
         notice(Notice.CaptionsOn, s.captions.shown || s.captions.othersShowing)
+        aiCaptions()
+    }
+
+    /** The call's AI, made at its first use in a call that has a peer and an id. */
+    private fun aiPart(): CallAiPart? {
+        aiPart?.let { return it }
+        // Without :enigmals-ai the consent part runs all the same (refusal, the question, the marks)
+        val factory = ai ?: CallAiFactory { _, _, _, _, _ -> NoCallAi }
+        val peer = s.peer ?: return null
+        val callId = s.callId ?: return null
+        val consent = CallConsent(ME)
+        lateinit var part: CallAiPart
+        val listener = object : CallAi.Listener {
+            override fun onLine(voice: String, id: String, text: String, final: Boolean, lang: String, spokenAt: Long?) {
+                if (aiPart === part) part.line(voice, id, text, final, lang, spokenAt)
+            }
+
+            override fun onStopped(voice: String, reason: String) {
+                if (aiPart === part) part.stopped(voice, reason)
+            }
+
+            override fun onTranscriptError(code: String) {
+                if (aiPart === part) part.transcriptFailed(code)
+            }
+        }
+        val callAi = factory.open(callId, ME, consent, { task -> clock.schedule(0) { task.run() } }, listener)
+        part = CallAiPart(
+            ai = callAi,
+            consent = consent,
+            peerId = peer.id,
+            peerName = { s.peer?.name.orEmpty() },
+            myLanguage = config.language.substringBefore('-').lowercase(),
+            sendData = { message -> pc?.sendData(message) },
+            emit = { event, data -> signal.emit(event, data) },
+            callId = { s.callId },
+            now = { clock.now() },
+            onState = { ai -> stateFlow.update { it.copy(ai = ai) } },
+            onLine = { line ->
+                stateFlow.update { it.copy(captions = it.captions.copy(peerStatus = null)) }
+                addLine(line)
+            },
+            onTranslation = { id, translation ->
+                stateFlow.update { state ->
+                    val lines = state.captions.lines.map { if (it.id == id) it.copy(translation = translation.take(MAX_LINE)) else it }
+                    state.copy(captions = state.captions.copy(lines = lines))
+                }
+            },
+            inMeeting = { s.meeting != null },
+        )
+        aiPart = part
+        aiNow = callAi
+        aiPeer = peer.id
+        part.captions(reading = s.captions.shown, peerReading = s.captions.othersShowing, translating = s.captions.translation, live = s.phase == Phase.IN_CALL && !s.held, mic = s.mic)
+        return part
+    }
+
+    /** The captions' switches to the call's AI; a reader whose peer nobody can caption is told `unsupported`. */
+    private fun aiCaptions() {
+        aiMic = s.mic && !s.held
+        val live = s.phase == Phase.IN_CALL && !s.held
+        // Every live call runs the consent part (with or without :enigmals-ai): refusal, the question, the marks
+        if (aiPart == null && !live) return
+        val part = aiPart() ?: return
+        part.captions(reading = s.captions.shown, peerReading = s.captions.othersShowing, translating = s.captions.translation, live = live, mic = s.mic)
+        if (ai != null && s.captions.shown && s.ai.peerMode == "off" && !s.ai.peerRefused) {
+            stateFlow.update { it.copy(captions = it.captions.copy(peerStatus = "unsupported")) }
+        }
     }
 
     private fun addLine(line: CaptionLine) {
@@ -1348,6 +1479,10 @@ class CallEngine(
         timers.cancelAll()
         pointerAskTimer?.cancel()
         captionFeed.active = false
+        aiNow = null
+        aiPeer = null
+        aiPart?.close()
+        aiPart = null
         pc?.close()
         pc = null
     }
@@ -1412,6 +1547,9 @@ class CallEngine(
         /** Audio energy gained over one reading that counts as a voice. */
         const val VOICE_ENERGY = 0.0001
         const val POINTER_ASK_MS = 30_000L
+
+        /** This person in the call's consent record (the other side is its peer id). */
+        const val ME = "me"
         const val POINTER_PER_SECOND = 20
         const val POINTER_MAX_CHARS = 100
         const val MAX_QUEUED = 100

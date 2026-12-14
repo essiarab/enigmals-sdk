@@ -206,13 +206,18 @@ final class NoRedirects: NSObject, URLSessionTaskDelegate {
     }
 }
 
-/// The Socket.IO client's WebSocket: URLSession's, text frames, on the main queue.
-final class URLSessionTransport: NSObject, WebSocketTransport, URLSessionWebSocketDelegate {
-    weak var delegate: WebSocketTransportDelegate?
+/// The Socket.IO client's WebSocket: URLSession's, text frames, on the main queue. Public for the
+/// app's other sockets on the kit's client (EnigmaLSAIVault's `DirectorySocket`).
+public final class URLSessionTransport: NSObject, WebSocketTransport, URLSessionWebSocketDelegate {
+    public weak var delegate: WebSocketTransportDelegate?
     private var session: URLSession?
     private var task: URLSessionWebSocketTask?
 
-    func open(_ url: URL) {
+    public override init() {
+        super.init()
+    }
+
+    public func open(_ url: URL) {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieAcceptPolicy = .never
         configuration.httpShouldSetCookies = false
@@ -243,14 +248,14 @@ final class URLSessionTransport: NSObject, WebSocketTransport, URLSessionWebSock
         }
     }
 
-    func send(_ text: String) {
+    public func send(_ text: String) {
         task?.send(.string(text)) { [weak self] error in
             guard error != nil else { return }
             DispatchQueue.main.async { self?.finish() }
         }
     }
 
-    func close() {
+    public func close() {
         let task = self.task
         self.task = nil
         task?.cancel(with: .normalClosure, reason: nil)
@@ -264,21 +269,21 @@ final class URLSessionTransport: NSObject, WebSocketTransport, URLSessionWebSock
         delegate?.transportClosed()
     }
 
-    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
+    public func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
         delegate?.transportOpened()
     }
 
-    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+    public func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
                     didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
         finish()
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+    public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         finish()
     }
 
     // No redirect for the socket either
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+    public func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         completionHandler(nil)
     }

@@ -58,6 +58,12 @@ final class CallViewController: UIViewController {
     private let promptTitle = UILabel()
     private let promptSeconds = UILabel()
     private let promptButton = UIButton(type: .system)
+    /// The other person's transcript asks this one (on-device-ai.md 6.2): in the notices, never over the
+    /// controls, with no time limit
+    private let transcriptQuestion = UIStackView()
+    private let transcriptText = UILabel()
+    private let allowButton = UIButton(type: .system)
+    private let denyButton = UIButton(type: .system)
     private let captionsStack = UIStackView()
     private let controls = UIStackView()
     private let micButton = CallViewController.roundButton()
@@ -288,6 +294,36 @@ final class CallViewController: UIViewController {
             button.isHidden = true
             noticesStack.addArrangedSubview(button)
         }
+
+        transcriptQuestion.axis = .vertical
+        transcriptQuestion.alignment = .center
+        transcriptQuestion.spacing = 8
+        transcriptQuestion.isLayoutMarginsRelativeArrangement = true
+        transcriptQuestion.layoutMargins = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+        transcriptQuestion.backgroundColor = UIColor(white: 0.1, alpha: 0.92)
+        transcriptQuestion.layer.cornerRadius = 14
+        transcriptText.font = .preferredFont(forTextStyle: .footnote)
+        transcriptText.adjustsFontForContentSizeCategory = true
+        transcriptText.textColor = .white
+        transcriptText.numberOfLines = 0
+        transcriptText.textAlignment = .center
+        let answers = UIStackView(arrangedSubviews: [denyButton, allowButton])
+        answers.axis = .horizontal
+        answers.spacing = 12
+        for (button, title, action) in [(allowButton, "ai.transcriptAllow", #selector(allowTranscript)),
+                                        (denyButton, "ai.transcriptDeny", #selector(denyTranscript))] {
+            button.setTitle(CallStrings.text(title), for: .normal)
+            button.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            button.tintColor = .white
+            button.backgroundColor = UIColor(white: 1, alpha: 0.18)
+            button.layer.cornerRadius = 16
+            button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
+            button.addTarget(self, action: action, for: .touchUpInside)
+        }
+        [transcriptText, answers].forEach(transcriptQuestion.addArrangedSubview)
+        transcriptQuestion.isHidden = true
+        noticesStack.addArrangedSubview(transcriptQuestion)
 
         prompt.translatesAutoresizingMaskIntoConstraints = false
         prompt.axis = .vertical
@@ -661,6 +697,28 @@ final class CallViewController: UIViewController {
             })
         }
         if live {
+            // The AI on the devices (on-device-ai.md 6): this person's own voice uncaptioned, a transcript here
+            items.append(UIAction(title: CallStrings.text("button.refuseCaptions"), image: UIImage(systemName: "captions.bubble.fill"),
+                                  state: state.captions.refused ? .on : .off) { [weak self] _ in
+                guard let self else { return }
+                self.engine?.refuseCaptions(!self.state.captions.refused)
+            })
+        }
+        if let allowed = CallScreenModel.answerSwitch(state) {
+            let title = CallStrings.text("button.allowMyWords", name: state.peer?.name ?? "")
+            items.append(UIAction(title: title, image: UIImage(systemName: "text.badge.checkmark"), state: allowed ? .on : .off) { [weak self] _ in
+                self?.engine?.answerTranscript(allow: !allowed)
+                UIAccessibility.post(notification: .announcement, argument: "\(title): \(CallStrings.text(allowed ? "off" : "on"))")
+            })
+        }
+        if CallScreenModel.keepTranscriptOffered(state) {
+            let keeping = state.transcript.keeping
+            items.append(UIAction(title: CallStrings.text(keeping ? "button.stopTranscript" : "button.keepTranscript"),
+                                  image: UIImage(systemName: "text.quote"), state: keeping ? .on : .off) { [weak self] _ in
+                self?.engine?.keepTranscript(!keeping)
+            })
+        }
+        if live {
             let audioOnlyTitle = CallStrings.text(state.audioOnly ? "button.videoBack" : "button.audioOnly")
             items.append(UIAction(title: audioOnlyTitle, image: UIImage(systemName: "waveform")) { [weak self] _ in
                 guard let self else { return }
@@ -699,7 +757,8 @@ final class CallViewController: UIViewController {
     }
 
     private func renderNotices(_ state: CallState) {
-        noticesStack.arrangedSubviews.filter { $0 !== joinButton && $0 !== stopPointButton }.forEach { $0.removeFromSuperview() }
+        noticesStack.arrangedSubviews.filter { $0 !== joinButton && $0 !== stopPointButton && $0 !== transcriptQuestion }
+            .forEach { $0.removeFromSuperview() }
         var texts = CallScreenModel.notices(state)
         let pointing = CallScreenModel.pointing(state)
         if state.pointer.asked {
@@ -726,6 +785,17 @@ final class CallViewController: UIViewController {
         if let first = announced.first {
             UIAccessibility.post(notification: .announcement, argument: CallStrings.text(first))
         }
+        // The other person stopped keeping a transcript: said, as its mark goes
+        if lastAnnounced.transcript.peerKeeps, !state.transcript.peerKeeps, state.phase == .inCall {
+            UIAccessibility.post(notification: .announcement, argument: CallStrings.text("ai.transcriptStopped", name: state.peer?.name ?? ""))
+        }
+        if let question = CallScreenModel.transcriptQuestion(state) {
+            transcriptText.text = CallStrings.text(question)
+            if transcriptQuestion.isHidden { UIAccessibility.post(notification: .screenChanged, argument: transcriptText) }
+            transcriptQuestion.isHidden = false
+        } else {
+            transcriptQuestion.isHidden = true
+        }
         lastAnnounced = state
 
         if let seconds = CallScreenModel.inactivitySeconds(state), state.phase != .ended {
@@ -744,6 +814,18 @@ final class CallViewController: UIViewController {
         let lines = CallScreenModel.captionLines(state)
         captionsStack.isHidden = !state.captions.shown || state.phase == .ended
         guard state.captions.shown else { return }
+        defer {
+            // Made on a device, and may be wrong (on-device-ai.md 14)
+            if let footnote = CallScreenModel.captionsFootnote(state) {
+                let label = UILabel()
+                label.text = CallStrings.text(footnote)
+                label.font = .preferredFont(forTextStyle: .caption2)
+                label.adjustsFontForContentSizeCategory = true
+                label.textColor = UIColor(white: 1, alpha: 0.6)
+                label.numberOfLines = 0
+                captionsStack.addArrangedSubview(label)
+            }
+        }
         if lines.isEmpty {
             let empty = UILabel()
             empty.text = CallStrings.text("captions.empty")
@@ -757,7 +839,13 @@ final class CallViewController: UIViewController {
             let label = UILabel()
             label.numberOfLines = 3
             label.adjustsFontForContentSizeCategory = true
-            let speaker = line.mine ? CallStrings.text("you") : line.name
+            // The name isolated from the line's direction (a Latin name before Arabic words), and a
+            // right-to-left line set from its own language (on-device-ai.md 14)
+            let speaker = "\u{2068}" + (line.mine ? CallStrings.text("you") : line.name) + "\u{2069}"
+            if let lang = line.lang, ["ar", "fa", "he", "ur"].contains(lang) {
+                label.textAlignment = .right
+                label.semanticContentAttribute = .forceRightToLeft
+            }
             let text = NSMutableAttributedString(string: "\(speaker): ", attributes: [
                 .font: UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .subheadline).pointSize, weight: .semibold),
                 .foregroundColor: UIColor(white: 1, alpha: 0.75)
@@ -1097,6 +1185,14 @@ final class CallViewController: UIViewController {
 
     @objc private func toggleCaptions() {
         engine?.setCaptions(!state.captions.shown)
+    }
+
+    @objc private func allowTranscript() {
+        engine?.answerTranscript(allow: true)
+    }
+
+    @objc private func denyTranscript() {
+        engine?.answerTranscript(allow: false)
     }
 
     @objc private func stopSharing() {

@@ -70,6 +70,12 @@ interface PeerListener {
 
     /** A message on the pointer's data channel (`<tenant>-pointer`, id 7). */
     fun onPointer(message: String)
+
+    /** A message on the call's data channel (`<tenant>-data`, id 8: AI's lines, on-device-ai.md 5.3). */
+    fun onData(message: String) = Unit
+
+    /** The call's data channel opened. */
+    fun onDataOpen() = Unit
 }
 
 /**
@@ -108,6 +114,9 @@ interface PeerPort {
      */
     fun setRelayOnly(on: Boolean)
     fun sendPointer(message: String)
+
+    /** A message on the call's data channel (`<tenant>-data`, id 8), dropped while it is not open. */
+    fun sendData(message: String) = Unit
     fun stats(done: (Stats) -> Unit)
     fun close()
 }

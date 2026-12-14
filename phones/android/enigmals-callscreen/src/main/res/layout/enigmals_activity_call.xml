@@ -163,6 +163,59 @@
             android:accessibilityLiveRegion="polite"
             android:orientation="vertical" />
 
+        <!-- The other side's transcript question (on-device-ai.md 6.2): inline, never over the buttons, no time limit -->
+        <LinearLayout
+            android:id="@+id/transcriptQuestion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/enigmals_notice_background"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/transcriptQuestionText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/enigmals_callNoticeText"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="end"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/transcriptDeny"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/enigmals_button_plain"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/enigmals_callTranscriptDeny"
+                    android:textAllCaps="false"
+                    android:textColor="#ffffff"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/transcriptAllow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/enigmals_button_answer"
+                    android:minHeight="48dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/enigmals_callTranscriptAllow"
+                    android:textAllCaps="false"
+                    android:textColor="#ffffff"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- The other person's initial while there is no picture of them -->
         <FrameLayout
             android:layout_width="match_parent"

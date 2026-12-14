@@ -101,6 +101,9 @@ public final class CallCore: CallEngine {
     /// One's own candidates kept to send again once the other side's answer is set (as the web's 50).
     public static let maxKeptCandidates = 50
     public static let maxLines = 200
+    /// A peer's data channel: a burst of 40 messages, then 20 a second; the rest is dropped (web/ai/src/call.ts).
+    public static let dataBurst = DataBudget.burst
+    public static let dataPerSecond = DataBudget.perSecond
     // The path a call starts on (docs/design/reach-sensor.md 1, the web's relayUpgrade.js): a
     // connection on the relay alone that is not up this long after its first exchange opens every
     // path; a relayed path is tried again this often by the side that placed the call, never while
@@ -111,8 +114,18 @@ public final class CallCore: CallEngine {
     public static let pathChecksMs: [Double] = [3_000, 10_000]
 
     public private(set) var state = CallState() {
-        didSet { if state != oldValue { onChange?(state) } }
+        didSet {
+            guard state != oldValue else { return }
+            // The device's AI is told whether a call of the app is live: the page's plugin may not
+            // recognise anything meanwhile (the review's I-1)
+            if let ai, busy != aiToldLive {
+                aiToldLive = busy
+                ai.callLive(busy)
+            }
+            onChange?(state)
+        }
     }
+    private var aiToldLive = false
     public var onChange: ((CallState) -> Void)?
     public var onEvent: ((CallEvent) -> Void)?
     /// CallKit's answer waits for this.
@@ -121,8 +134,16 @@ public final class CallCore: CallEngine {
     /// The reach sensor: this device's class for the start rule and `call-user`, and the
     /// `call-reach` told on a socket that connects; nil: none.
     public var reach: CallReach?
-    /// The microphone's audio for captions (WebRTC's capture delegate pushes into it).
+    /// The microphone's audio for the old speech route (WebRTC's capture delegate pushes into it),
+    /// used only without the device's AI.
     public let captionAudio: CaptionPieces
+    /// The device's AI (on-device-ai.md 10.2): captions recognised on this device, lines on the call's
+    /// own data channel, translation here, a transcript kept here. With it the engine never sends audio
+    /// or a line to the service (`live-spoken-line`, the speech route, `caption-translation`); nil: the
+    /// old speech route of call-protocol.md 3.5, which the design's step A9 removes.
+    public var ai: CallAI? {
+        didSet { aiConfigured() }
+    }
     /// The call's id on the server, once known.
     public private(set) var callId: String?
     /// This side placed the call (it offers the restarts).
@@ -186,6 +207,21 @@ public final class CallCore: CallEngine {
     private var restartPendingUntil: Double = 0
     /// The last path told in a `call-relay` that was not the relay's first seconds
     private var reportedRelayed: Bool?
+    // The device's AI (on-device-ai.md 5, 6): the other device's hello, this one's last, the data
+    // channel open, what is recognised and in which language, what stopped by itself, the kept
+    // transcript, the consent's rule, and the other person's refusal of captions of their voice
+    private var peerHello: AIHello?
+    private var helloSent: AIHello?
+    private var dataOpen = false
+    private var recognising: [CaptionSource: String] = [:]
+    private var aiStopped: [CaptionSource: String] = [:]
+    private var transcriptSink: CallTranscriptSink?
+    private var gate = TranscriptGate()
+    /// The other person's refusal of captions as the service relayed it (their hello may say it too)
+    private var peerRefusedCaptions = false
+    /// The other device's data channel within its budget (a burst, then a rate): checked before any work,
+    /// here for a link that does not count it on its own thread before the hop (`PeerLink.countsDataBudget`)
+    private let dataBudget = DataBudget()
 
     private var ringTimer: CallTimer?
     private var heartbeat: CallTimer?
@@ -354,6 +390,8 @@ public final class CallCore: CallEngine {
     public func setCaptions(_ on: Bool) {
         guard state.captions.shown != on, let peerId else { return }
         state.captions.shown = on
+        // Turned on again: what stopped by itself is tried again
+        if on { aiStopped = [:] }
         signalling.emit("captions-shown", ["to": .string(peerId), "on": .bool(on)], ack: nil)
         captionsChanged()
     }
@@ -361,7 +399,51 @@ public final class CallCore: CallEngine {
     public func setTranslation(_ on: Bool) {
         guard let peerId else { return }
         state.captions.translation = on
+        // On the device with the kit's AI (5.5): the service's translation is never asked
+        guard ai == nil else { return updateAI() }
         signalling.emit("caption-translation", ["to": .string(peerId), "on": .bool(on)], ack: nil)
+    }
+
+    /// This side keeps a transcript on this device, or stops (6.2): the other side is asked, and its
+    /// words are written only while its yes stands. Needs the kit's AI.
+    public func keepTranscript(_ on: Bool) {
+        guard let ai, let peerId, state.transcript.keeping != on else { return }
+        let now = scheduler.now()
+        if on {
+            guard live, let callId,
+                  let sink = ai.keepTranscript(TranscriptCall(callId: callId, peerId: peerId, peerName: state.peer?.name ?? "",
+                                                              context: context, startedAt: now)) else { return }
+            transcriptSink = sink
+            sink.consent(ConsentEntry(person: nil, what: .keeps, at: now))
+            // What holds of the other person's answer and refusal when it begins (an answer holds for the call)
+            if let answer = peerAnswer() { sink.consent(ConsentEntry(person: peerId, what: answer ? .allowed : .denied, at: now)) }
+            if peerRefused { sink.consent(ConsentEntry(person: peerId, what: .refusedCaptions, at: now)) }
+        } else {
+            closeTranscript(at: now)
+        }
+        state.transcript.keeping = on
+        signalling.emit("call-ai", CallAIWire.switched(to: peerId, feature: .transcript, on: on), ack: nil)
+        refreshNotices()
+        updateAI()
+    }
+
+    /// This person's answer to the other side's transcript (no answer is no; it can be taken back).
+    /// Works without the kit's AI: a phone that keeps nothing still answers for its person's words.
+    public func answerTranscript(allow: Bool) {
+        guard let peerId, state.transcript.myAnswer != allow else { return }
+        state.transcript.myAnswer = allow
+        signalling.emit("call-ai-consent", CallAIWire.consent(to: peerId, feature: .transcript, allow: allow), ack: nil)
+        // Said again in the hello (the stricter of the two ways holds on the other side)
+        updateAI()
+    }
+
+    /// This person refuses captions of their own voice, or takes it back (the owner's answer 6 of 13
+    /// December): no device makes lines of it, this one's neither. Works without the kit's AI.
+    public func refuseCaptions(_ on: Bool) {
+        guard let peerId, state.captions.refused != on else { return }
+        state.captions.refused = on
+        signalling.emit("call-ai-consent", CallAIWire.consent(to: peerId, feature: .captions, allow: !on), ack: nil)
+        updateAI()
     }
 
     public func setAudioOnly(_ on: Bool) {
@@ -588,6 +670,10 @@ public final class CallCore: CallEngine {
         case "live-spoken-line":
             // The line's speaker is its `from`, named by the name this side holds for that person
             guard fromPeer, let text = data["text"]?.string else { return }
+            if ai != nil {
+                // An older build's line through the relay: the AI's, under the same refusal and consent
+                return relayedLine(text)
+            }
             state.captions.peerStatus = nil
             addLine(CaptionLine(mine: false, from: from, name: state.peer?.name ?? "", text: text))
         case "live-spoken-line-translated":
@@ -597,6 +683,34 @@ public final class CallCore: CallEngine {
         case "caption-status":
             guard fromPeer, let status = data["state"]?.string.flatMap(CaptionPeerStatus.init(rawValue:)) else { return }
             state.captions.peerStatus = status
+        case "call-ai":
+            guard fromPeer, let (feature, on) = CallAIWire.readSwitch(data), feature == .transcript else { return }
+            let was = state.transcript.peerKeeps
+            state.transcript.peerKeeps = on
+            refreshNotices()
+            if on, !was, state.transcript.myAnswer == nil { emit(.transcriptAsked) }
+            // A keeper is told this side's answer again (it may have come before they kept)
+            if on, let answer = state.transcript.myAnswer, let peerId {
+                signalling.emit("call-ai-consent", CallAIWire.consent(to: peerId, feature: .transcript, allow: answer), ack: nil)
+            }
+        case "call-ai-consent":
+            guard fromPeer, let from, let (feature, allow) = CallAIWire.readConsent(data) else { return }
+            let now = scheduler.now()
+            switch feature {
+            case .transcript:
+                // Recorded only when it changes what holds (the same answer said again is no change)
+                let before = peerAnswer()
+                state.transcript.peerAnswer = allow
+                gate.answer(person: from, allow: allow, at: now)
+                if peerAnswer() != before { transcriptSink?.consent(ConsentEntry(person: from, what: allow ? .allowed : .denied, at: now)) }
+            case .captions:
+                let before = peerRefused
+                peerRefusedCaptions = !allow
+                if peerRefused != before {
+                    transcriptSink?.consent(ConsentEntry(person: from, what: allow ? .allowedCaptions : .refusedCaptions, at: now))
+                }
+            }
+            updateAI()
         case "call-notice":
             guard fromPeer, busy, let from, let code = data["code"]?.string, let on = data["on"]?.bool else { return }
             standing.removeAll { CallCore.isStanding($0, from: from, code: code) }
@@ -760,6 +874,9 @@ public final class CallCore: CallEngine {
         let made = host.makeLink(iceServers: setup.iceServers, relayOnly: relayOnly)
         made.delegate = self
         link = made
+        // A new connection's data channel opens anew; its hello goes then
+        dataOpen = false
+        helloSent = nil
         linkState = .new
         mayTrickle = false
         ownCandidatesHeld = []
@@ -1160,6 +1277,14 @@ public final class CallCore: CallEngine {
                                                      ("auto", state.audioOnlyAuto ? .bool(true) : nil), ("rev", .number(Double(qualityRev)))]), ack: nil)
         }
         if state.captions.shown { signalling.emit("captions-shown", ["to": .string(peerId), "on": true], ack: nil) }
+        // The other side lost what it was told: the transcript kept here, this person's answers
+        if state.transcript.keeping { signalling.emit("call-ai", CallAIWire.switched(to: peerId, feature: .transcript, on: true), ack: nil) }
+        if let answer = state.transcript.myAnswer {
+            signalling.emit("call-ai-consent", CallAIWire.consent(to: peerId, feature: .transcript, allow: answer), ack: nil)
+        }
+        if state.captions.refused {
+            signalling.emit("call-ai-consent", CallAIWire.consent(to: peerId, feature: .captions, allow: false), ack: nil)
+        }
         if placed, link?.hasLocalOffer == true { offerRestart() }
     }
 
@@ -1224,6 +1349,8 @@ public final class CallCore: CallEngine {
         pathTimers = []
         answerPending = false
         captionAudio.listening = false
+        stopRecognisingAll()
+        closeTranscript(at: scheduler.now())
         link?.delegate = nil
         link?.close()
         link = nil
@@ -1274,6 +1401,14 @@ public final class CallCore: CallEngine {
         upgradeWanted = false
         restartPendingUntil = 0
         reportedRelayed = nil
+        peerHello = nil
+        helloSent = nil
+        dataOpen = false
+        aiStopped = [:]
+        gate = TranscriptGate()
+        peerRefusedCaptions = false
+        dataBudget.reset()
+        aiConfigured()
     }
 
     // MARK: - The person's call as the server holds it
@@ -1366,8 +1501,13 @@ public final class CallCore: CallEngine {
     }
 
     /// The microphone's audio goes to the speech route only while this side or the other shows
-    /// captions, the call runs, the microphone is on and the call is not held.
+    /// captions, the call runs, the microphone is on and the call is not held; with the device's AI,
+    /// never (`updateAI`).
     private func updateListening() {
+        guard ai == nil else {
+            captionAudio.listening = false
+            return updateAI()
+        }
         let captions = state.captions.shown || state.captions.othersShowing
         captionAudio.listening = captions && up && state.phase == .inCall && state.mic && !state.onHold
     }
@@ -1399,11 +1539,266 @@ public final class CallCore: CallEngine {
         emit(.captionLine(line))
     }
 
+    // MARK: - Captions on the device (on-device-ai.md 5, 6; the web's rules, web/ai/src/call.ts)
+
+    /// The language this person speaks: their setting as the session said, else English.
+    private var myLanguage: String { AILanguage.base(setup.language) ?? "en" }
+
+    private func aiConfigured() {
+        state.transcript.available = ai != nil
+        state.captions.onDevice = ai != nil
+    }
+
+    /// The other person refuses captions of their speech: through the service, or in their hello.
+    private var peerRefused: Bool { peerRefusedCaptions || peerHello?.refused == true }
+
+    /// Their answer to this side's transcript through the service at a time (the last that came before
+    /// it), with their hello not saying otherwise now: a yes needs the relayed yes and no hello that
+    /// says no or not yet. nil: no answer (no).
+    private func peerAnswer(at time: Double = .infinity) -> Bool? {
+        guard let peerId, let said = gate.answer(of: peerId, at: time) else { return nil }
+        switch peerHello?.allow {
+        case .given(false)?, .unanswered?: return false
+        default: return said
+        }
+    }
+
+    /// The other person's language as the recogniser takes it (`nl` of `nl-BE`), and as a line keeps it
+    /// (a peer announcing `zxx`, the consent lines' language, is `und`).
+    private var peerLang: String? { peerHello.map { $0.lang == AILine.consentLang ? "und" : $0.lang } }
+
+    /// What this device recognises, from what both sides want and can (5.1): the other person heard
+    /// here first, else their own lines asked of their device; this person's own speech only when the
+    /// other device asked for it (and this person does not refuse), or for this side's own transcript.
+    /// Then the hello, when it changed.
+    private func updateAI() {
+        guard let ai, let peerId else { return }
+        let running = up && state.phase == .inCall && !state.onHold
+        var way = CaptionWay.off
+        var reason: String?
+        var status: CaptionPeerStatus?
+        var heardPossible = false
+        if let hello = peerHello {
+            let base = AILanguage.base(hello.lang) ?? "und"
+            let ability = ai.captionAbility(base)
+            heardPossible = ability.isReady && aiStopped[.heard] == nil
+            if peerRefused {
+                status = .refused
+                reason = "refused"
+            } else if heardPossible {
+                way = .heard
+            } else if hello.ownReady {
+                way = .own
+            } else {
+                if let stopped = aiStopped[.heard] { reason = stopped } else if case .off(let why) = ability { reason = why } else { reason = "device" }
+                status = .unsupported
+            }
+        }
+        // The other person's words: read as captions, or kept in this side's transcript with their yes
+        let theirsWanted = state.captions.shown || (state.transcript.keeping && peerAnswer() == true)
+        state.captions.peerWay = theirsWanted ? way : .off
+        state.captions.peerOffReason = reason
+        // Known from the other device's hello (its `caption-status` of an own line that stopped is
+        // followed by a hello that says so)
+        if peerHello != nil { state.captions.peerStatus = status }
+        setRecognising(.heard, on: running && theirsWanted && way == .heard, language: peerHello.flatMap { AILanguage.base($0.lang) })
+
+        // This person's own speech: for the other device that asked (unless refused), or for this side's transcript
+        let mine = myLanguage
+        let ownAbility = ai.captionAbility(mine)
+        let ownWanted = (sendsOwn && !state.captions.refused) || state.transcript.keeping
+        setRecognising(.own, on: running && state.mic && ownWanted && ownAbility.isReady && aiStopped[.own] == nil, language: mine)
+
+        // Translation here (5.5): a pair this device cannot do shows the lines alone, and says so
+        if let theirs = peerHello.flatMap({ AILanguage.base($0.lang) }), state.captions.translation, theirs != mine {
+            state.captions.translationOff = !ai.translateAbility(from: theirs, to: mine).isReady
+        } else {
+            state.captions.translationOff = false
+        }
+
+        // The hello: what this device can do for its own speech, whether it needs the other's lines,
+        // this person's refusal and answer
+        let own: AIAbility = state.captions.refused ? .off("refused") : (aiStopped[.own].map { AIAbility.off($0) } ?? ownAbility)
+        let hello = AIHello(lang: mine, own: own, need: theirsWanted && peerHello != nil && !heardPossible && !peerRefused,
+                            refused: state.captions.refused, allow: state.transcript.myAnswer.map { .given($0) } ?? .unanswered)
+        if dataOpen, hello != helloSent, let text = AIChannelMessage.hello(hello).text {
+            helloSent = hello
+            link?.sendData(text)
+        }
+    }
+
+    /// The other device asked for this person's own lines, and reads captions.
+    private var sendsOwn: Bool { peerHello?.need == true && state.captions.othersShowing }
+
+    private func setRecognising(_ source: CaptionSource, on: Bool, language: String?) {
+        guard let ai else { return }
+        let current = recognising[source]
+        if on, let language {
+            guard current != language else { return }
+            if current != nil { ai.stopRecognising(source) }
+            recognising[source] = language
+            ai.recognise(source, language: language, line: { [weak self] id, text, final, spokenAt in
+                self?.recognised(source, id: id, text: text, final: final, spokenAt: spokenAt, language: language)
+            }, stopped: { [weak self] reason in
+                self?.recognitionStopped(source, reason: reason, language: language)
+            })
+            countUse("started", language: language)
+        } else if let current {
+            recognising[source] = nil
+            ai.stopRecognising(source)
+            countUse("finished", language: current)
+        }
+    }
+
+    private func stopRecognisingAll() {
+        for (source, language) in recognising {
+            ai?.stopRecognising(source)
+            countUse("finished", language: language)
+        }
+        recognising = [:]
+    }
+
+    /// A source stopped by itself (too warm, too slow, failed): not tried again until captions are
+    /// turned on again; the other side is told only that this side's own captions stopped (4.4).
+    private func recognitionStopped(_ source: CaptionSource, reason: String, language: String) {
+        guard recognising[source] == language else { return }
+        recognising[source] = nil
+        aiStopped[source] = reason
+        countUse("stopped", language: language, reason: reason)
+        if source == .own, let peerId, live {
+            signalling.emit("caption-status", ["to": .string(peerId), "state": "stopped"], ack: nil)
+        }
+        updateAI()
+    }
+
+    private func recognised(_ source: CaptionSource, id: String, text raw: String, final: Bool, spokenAt: Double?, language: String) {
+        guard recognising[source] == language, let peerId, live else { return }
+        let text = AILine.oneLine(raw)
+        guard !text.isEmpty else { return }
+        switch source {
+        case .heard:
+            // Kept only when their yes stood when their speech began; a line without that time is never kept
+            theirLine(CaptionLine(mine: false, from: peerId, name: state.peer?.name ?? "", text: text, id: "h-\(id)",
+                                  lang: peerLang, final: final), spokenAt: spokenAt, keepable: spokenAt != nil)
+        case .own:
+            // A refusal sends no line of this person's speech, even one recognised for the transcript
+            if sendsOwn, !state.captions.refused,
+               let message = AIChannelMessage.caption(AICaptionLine(id: id, text: text, final: final, lang: language)).text {
+                link?.sendData(message)
+            }
+            let line = CaptionLine(mine: true, name: "", text: text, id: "o-\(id)", lang: language, final: final)
+            if state.captions.shown { putLine(line) }
+            if final, let sink = transcriptSink, let spokenAt {
+                sink.line(TranscriptLine(at: spokenAt, person: nil, name: "", text: CallCore.spoken(text), lang: language))
+            }
+        }
+    }
+
+    /// A spoken line never looks like a consent line: a backslash before a text that begins `consent:`.
+    static func spoken(_ text: String) -> String {
+        text.hasPrefix(AILine.consentPrefix) ? "\\" + text : text
+    }
+
+    /// A line of the other person, recognised here or sent by their device: shown while this side reads
+    /// captions, translated here when asked, kept while their yes stood at `spokenAt`. A person who
+    /// refuses is shown and kept nowhere, whatever was on its way.
+    private func theirLine(_ line: CaptionLine, spokenAt: Double?, keepable: Bool) {
+        guard let peerId, !peerRefused else { return }
+        if state.captions.shown {
+            putLine(line)
+            if line.final { translate(line) }
+        }
+        if line.final, keepable, let at = spokenAt, let sink = transcriptSink, peerAnswer(at: at) == true {
+            sink.line(TranscriptLine(at: at, person: peerId, name: line.name, text: CallCore.spoken(line.text), lang: line.lang ?? "und"))
+        }
+    }
+
+    /// An older build's line through the service's relay (`live-spoken-line`), with the device's AI:
+    /// only from someone this device does not hear, judged by when it arrived.
+    private func relayedLine(_ raw: String) {
+        guard let peerId, !peerRefused, state.captions.peerWay != .heard else { return }
+        let text = AILine.oneLine(raw)
+        guard !text.isEmpty else { return }
+        let now = scheduler.now()
+        theirLine(CaptionLine(mine: false, from: peerId, name: state.peer?.name ?? "", text: text, id: "r-\(Int(now))",
+                              lang: peerLang ?? "und", final: true), spokenAt: now, keepable: true)
+    }
+
+    /// A line in the captions: a partial one replaced by the next of its id.
+    private func putLine(_ line: CaptionLine) {
+        if let id = line.id, let index = state.captions.lines.lastIndex(where: { $0.id == id }),
+           state.captions.lines.count - index <= 10 {
+            state.captions.lines[index] = line
+            if line.final { emit(.captionLine(line)) }
+            return
+        }
+        state.captions.lines.append(line)
+        if state.captions.lines.count > CallCore.maxLines { state.captions.lines.removeFirst() }
+        if line.final { emit(.captionLine(line)) }
+    }
+
+    /// The other person's finished line in this person's language, on this device (5.5).
+    private func translate(_ line: CaptionLine) {
+        let mine = myLanguage
+        guard let ai, state.captions.translation, let id = line.id, let from = AILanguage.base(line.lang), from != mine,
+              ai.translateAbility(from: from, to: mine).isReady else { return }
+        ai.translate(line.text, from: from, to: mine) { [weak self] translation in
+            guard let self, let translation, !translation.isEmpty,
+                  let index = self.state.captions.lines.lastIndex(where: { $0.id == id }) else { return }
+            self.state.captions.lines[index].translation = AILine.oneLine(translation)
+        }
+    }
+
+    /// The other device's data channel within its budget: a burst, then `dataPerSecond`. A link that
+    /// counted it on its own thread, before the hop to this queue, passed only what was within it.
+    private func withinBudget() -> Bool {
+        if link?.countsDataBudget == true { return true }
+        return dataBudget.take(now: scheduler.now())
+    }
+
+    /// A message on the call's data channel: the other device's hello, or a line of its own speech
+    /// (taken only from someone this device does not hear). Held to its budget before anything else.
+    private func dataReceived(_ text: String) {
+        guard ai != nil, withinBudget(), let message = AIChannelMessage(text: text), let peerId else { return }
+        switch message {
+        case .hello(let hello):
+            peerHello = hello
+            state.captions.peerLanguage = peerLang
+            updateAI()
+        case .caption(let line):
+            guard live, !peerRefused, state.captions.peerWay != .heard else { return }
+            let text = AILine.oneLine(line.text)
+            guard !text.isEmpty else { return }
+            let lang = line.lang == AILine.consentLang ? "und" : line.lang
+            // Judged by when it arrived: the best this device knows of when it was said
+            theirLine(CaptionLine(mine: false, from: peerId, name: state.peer?.name ?? "", text: text, id: "p-\(line.id)",
+                                  lang: lang, final: line.final), spokenAt: scheduler.now(), keepable: true)
+        }
+    }
+
+    private func closeTranscript(at now: Double) {
+        guard let sink = transcriptSink else { return }
+        transcriptSink = nil
+        sink.consent(ConsentEntry(person: nil, what: .stops, at: now))
+        sink.close()
+        state.transcript.keeping = false
+    }
+
+    /// One use for the counts (section 16): never a person, a call or a text.
+    private func countUse(_ event: String, language: String, reason: String? = nil) {
+        guard let ai, let usage = AIUsage(capability: "captions", runner: ai.captionRunner(language),
+                                          kind: state.meeting == nil ? "pair" : "meeting", event: event, reason: reason, lang: language) else { return }
+        signalling.emit("ai-usage", usage.json, ack: nil)
+    }
+
     // MARK: - Notices and rules
 
     private func refreshNotices() {
         var notices: [CallNotice] = []
         if state.captions.shown || state.captions.othersShowing { notices.append(.captionsOn) }
+        if state.transcript.keeping || state.transcript.peerKeeps {
+            notices.append(.transcriptKept(mine: state.transcript.keeping, theirs: state.transcript.peerKeeps))
+        }
         notices += standing
         if let relayWarning { notices.append(.relayWarning(minutesLeft: relayWarning)) }
         if let promptLeft { notices.append(.inactivity(secondsLeft: promptLeft)) }
@@ -1577,5 +1972,17 @@ extension CallCore: PeerLinkDelegate {
     public func link(_ link: PeerLink, pointer text: String) {
         guard link === self.link else { return }
         pointerReceived(text)
+    }
+
+    public func linkDataOpened(_ link: PeerLink) {
+        guard link === self.link else { return }
+        dataOpen = true
+        helloSent = nil
+        updateAI()
+    }
+
+    public func link(_ link: PeerLink, data text: String) {
+        guard link === self.link else { return }
+        dataReceived(text)
     }
 }

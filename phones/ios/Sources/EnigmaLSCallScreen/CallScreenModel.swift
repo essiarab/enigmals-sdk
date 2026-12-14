@@ -54,7 +54,18 @@ public enum CallScreenModel {
                 } else if let text {
                     texts.append(CallText(literal: text))
                 }
-            case .captionsOn: texts.append(CallText("notice.captionsOn"))
+            case .captionsOn:
+                // On the devices (on-device-ai.md 6.1): who reads them, made where, nothing kept
+                if state.captions.onDevice {
+                    if state.captions.shown { texts.append(CallText("ai.captionsOnDevice")) }
+                    if state.captions.othersShowing { texts.append(CallText("ai.captionsReadBy", name: name)) }
+                } else {
+                    texts.append(CallText("notice.captionsOn"))
+                }
+            case .transcriptKept(let mine, let theirs):
+                // The standing mark while a transcript is kept (6.2)
+                if mine { texts.append(CallText("ai.transcriptKeptMine")) }
+                if theirs { texts.append(CallText("ai.transcriptKeptTheirs", name: name)) }
             case .relayWarning: texts.append(CallText("notice.relayWarning"))
             case .peerAway: texts.append(CallText("notice.peerAway", name: name))
             case .peerOnHold: texts.append(CallText("notice.peerOnHold", name: name))
@@ -68,13 +79,64 @@ public enum CallScreenModel {
         if state.audioOnly {
             texts.append(CallText(state.audioOnlyAuto ? "notice.audioOnlyAuto" : "notice.audioOnly"))
         }
-        if state.captions.shown, state.captions.peerStatus != nil {
-            texts.append(CallText("notice.peerCaptionsOff", name: name))
+        if state.captions.shown, let status = state.captions.peerStatus {
+            texts.append(peerCaptionsOff(state, status: status))
+        }
+        if state.captions.shown, state.captions.translationOff {
+            texts.append(CallText("ai.translationOff"))
         }
         if !state.peerMedia.mic && !state.peerMedia.hold && !state.notices.contains(.peerOnHold) {
             texts.append(CallText("notice.peerMuted", name: name))
         }
         return texts
+    }
+
+    /// Why the other person's speech has no captions here: they refused them, this phone cannot
+    /// recognise their language (named in the app's language), it is too warm, or it cannot at all;
+    /// without the device's AI, the old line.
+    static func peerCaptionsOff(_ state: CallState, status: CaptionPeerStatus,
+                                languageName: (String) -> String = languageName) -> CallText {
+        let name = state.peer?.name ?? ""
+        if status == .refused { return CallText("ai.captionsRefusedBy", name: name) }
+        guard state.captions.onDevice, status == .unsupported else { return CallText("notice.peerCaptionsOff", name: name) }
+        switch state.captions.peerOffReason {
+        case "language":
+            return CallText("ai.captionsOffLanguage", name: state.captions.peerLanguage.map(languageName) ?? name)
+        case "thermal": return CallText("ai.captionsStoppedHeat")
+        default: return CallText("ai.captionsOffDevice")
+        }
+    }
+
+    /// A language's name in the app's language (`fi`: "Finnish", "suomi"...).
+    static func languageName(_ code: String) -> String {
+        let language = Locale.preferredLanguages.first ?? "en"
+        return Locale(identifier: language).localizedString(forLanguageCode: code) ?? code
+    }
+
+    /// The other person keeps a transcript and this one has not answered: the question, with Allow and
+    /// Don't allow (6.2). It never blocks the call's controls and has no time limit.
+    public static func transcriptQuestion(_ state: CallState) -> CallText? {
+        guard state.transcript.asked, onScreen(state.phase), state.phase != .ended else { return nil }
+        return CallText("ai.transcriptAsk", name: state.peer?.name ?? "")
+    }
+
+    /// More's switches of the device's AI while the call runs: keep a transcript (with the kit's AI),
+    /// and refuse captions of one's own voice (always: it binds the other device).
+    public static func keepTranscriptOffered(_ state: CallState) -> Bool {
+        state.transcript.available && state.phase == .inCall
+    }
+
+    /// This person's answer to the other's transcript, once given, while they keep it: More's switch
+    /// that takes it back or gives it again (the owner's answer 7; withdrawing is as easy as giving).
+    /// nil: no switch (not asked, or not answered yet: the question shows).
+    public static func answerSwitch(_ state: CallState) -> Bool? {
+        guard state.transcript.peerKeeps, state.phase == .inCall || state.phase == .reconnecting else { return nil }
+        return state.transcript.myAnswer
+    }
+
+    /// Captions are made on this device and may be wrong: the panel says so (on-device-ai.md 14).
+    public static func captionsFootnote(_ state: CallState) -> CallText? {
+        state.captions.shown && state.captions.onDevice ? CallText("ai.machineMade") : nil
     }
 
     /// Who added someone to the call, by name: the meeting's `addedBy` (call-protocol.md section 6),

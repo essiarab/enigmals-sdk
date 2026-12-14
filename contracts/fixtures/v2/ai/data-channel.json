@@ -1,0 +1,234 @@
+{
+  "spec": "docs/design/on-device-ai.md 5.3",
+  "channel": {
+    "label": "<tenant>-data",
+    "id": 8,
+    "negotiated": true,
+    "maxBytes": 4096
+  },
+  "limits": {
+    "textChars": 500,
+    "idChars": 40,
+    "langChars": 35
+  },
+  "valid": [
+    {
+      "name": "hello",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "fi",
+        "own": "ready",
+        "need": false
+      }
+    },
+    {
+      "name": "hello, cannot caption own speech, asks for the other's own lines",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "ar",
+        "own": "off",
+        "need": true
+      }
+    },
+    {
+      "name": "hello, a model to download",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "nl-BE",
+        "own": "downloadable",
+        "need": false
+      }
+    },
+    {
+      "name": "hello with the sender's refusal and its answer to the reader's transcript (said again on this link: the stricter holds)",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "de",
+        "own": "off",
+        "need": false,
+        "refused": true,
+        "allow": false
+      }
+    },
+    {
+      "name": "hello with no answer yet",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "fr",
+        "own": "ready",
+        "need": true,
+        "refused": false,
+        "allow": null
+      }
+    },
+    {
+      "name": "a final line",
+      "message": {
+        "t": "caption",
+        "id": "l1",
+        "text": "Hyvää huomenta, aloitetaan.",
+        "final": true,
+        "lang": "fi"
+      }
+    },
+    {
+      "name": "a partial line, replaced by the same id",
+      "message": {
+        "t": "caption",
+        "id": "l2",
+        "text": "Guten Mor",
+        "final": false,
+        "lang": "de"
+      }
+    },
+    {
+      "name": "Arabic",
+      "message": {
+        "t": "caption",
+        "id": "l3",
+        "text": "صباح الخير، لنبدأ الاجتماع.",
+        "final": true,
+        "lang": "ar"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "not JSON",
+      "data": "caption: hello"
+    },
+    {
+      "name": "unknown type",
+      "message": {
+        "t": "transcript",
+        "id": "l1",
+        "text": "x",
+        "final": true,
+        "lang": "en"
+      }
+    },
+    {
+      "name": "an empty line",
+      "message": {
+        "t": "caption",
+        "id": "l1",
+        "text": "",
+        "final": true,
+        "lang": "en"
+      }
+    },
+    {
+      "name": "a line past 500 characters",
+      "repeat": {
+        "field": "text",
+        "char": "a",
+        "count": 501
+      },
+      "message": {
+        "t": "caption",
+        "id": "l1",
+        "final": true,
+        "lang": "en"
+      }
+    },
+    {
+      "name": "no id",
+      "message": {
+        "t": "caption",
+        "text": "hello",
+        "final": true,
+        "lang": "en"
+      }
+    },
+    {
+      "name": "final not a boolean",
+      "message": {
+        "t": "caption",
+        "id": "l1",
+        "text": "hello",
+        "final": "yes",
+        "lang": "en"
+      }
+    },
+    {
+      "name": "a language that is no tag",
+      "message": {
+        "t": "caption",
+        "id": "l1",
+        "text": "hello",
+        "final": true,
+        "lang": "english please"
+      }
+    },
+    {
+      "name": "hello of another version",
+      "message": {
+        "t": "ai",
+        "v": 2,
+        "lang": "en",
+        "own": "ready",
+        "need": false
+      }
+    },
+    {
+      "name": "hello with an unknown state",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "en",
+        "own": "maybe",
+        "need": false
+      }
+    },
+    {
+      "name": "an array",
+      "message": [
+        {
+          "t": "ai"
+        }
+      ]
+    },
+    {
+      "name": "over 4,096 bytes",
+      "repeat": {
+        "field": "pad",
+        "char": "x",
+        "count": 4100
+      },
+      "message": {
+        "t": "caption",
+        "id": "l1",
+        "text": "hello",
+        "final": true,
+        "lang": "en"
+      }
+    },
+    {
+      "name": "a refusal that is no boolean",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "en",
+        "own": "ready",
+        "need": false,
+        "refused": "yes"
+      }
+    },
+    {
+      "name": "an answer that is no boolean",
+      "message": {
+        "t": "ai",
+        "v": 1,
+        "lang": "en",
+        "own": "ready",
+        "need": false,
+        "allow": 1
+      }
+    }
+  ]
+}

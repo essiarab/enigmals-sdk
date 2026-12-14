@@ -159,6 +159,11 @@ class CallActivity : Activity() {
     private lateinit var addSomeone: Control
     private lateinit var conversation: Control
     private lateinit var more: Control
+    private lateinit var transcriptButton: Control
+    private lateinit var refuseButton: Control
+    private lateinit var answerButton: Control
+    private lateinit var question: View
+    private lateinit var questionText: TextView
 
     private val tick = object : Runnable {
         override fun run() {
@@ -237,6 +242,10 @@ class CallActivity : Activity() {
         title = findViewById(R.id.callTitle)
         status = findViewById(R.id.callStatus)
         notices = findViewById(R.id.notices)
+        question = findViewById(R.id.transcriptQuestion)
+        questionText = findViewById(R.id.transcriptQuestionText)
+        findViewById<View>(R.id.transcriptAllow).setOnClickListener { engine.answerTranscript(true) }
+        findViewById<View>(R.id.transcriptDeny).setOnClickListener { engine.answerTranscript(false) }
         avatar = findViewById(R.id.avatar)
         captions = findViewById(R.id.captions)
         banner = findViewById(R.id.banner)
@@ -398,6 +407,11 @@ class CallActivity : Activity() {
             closeMore()
             engine.open()
         }
+        // AI on the phone: a transcript kept here (everyone is asked), and a refusal of captions of this person's voice
+        transcriptButton = Control(null, R.drawable.enigmals_ic_call_transcript, R.string.enigmals_callTranscriptKeep, inSheet = true) { engine.setTranscript(spec?.keepingTranscript != true) }
+        refuseButton = Control(null, R.drawable.enigmals_ic_call_captions, R.string.enigmals_callCaptionsRefuse, inSheet = true) { engine.refuseCaptions(spec?.refusingCaptions != true) }
+        // The answer to the other side's transcript, changed or taken back at any time (review A-4)
+        answerButton = Control(null, R.drawable.enigmals_ic_call_transcript, R.string.enigmals_callTranscriptAllowTheirs, inSheet = true) { engine.answerTranscript(spec?.allowingTheirs != true) }
         pointer = Control(null, R.drawable.enigmals_ic_call_pointer, R.string.enigmals_callPointerAsk, inSheet = true) {
             closeMore()
             engine.askPointer()
@@ -474,6 +488,14 @@ class CallActivity : Activity() {
         share.on(state.screen)
         captionsButton.on(state.captions.shown)
         translate.on(state.captions.translation)
+        transcriptButton.on(s.keepingTranscript)
+        refuseButton.on(s.refusingCaptions)
+        answerButton.on(s.allowingTheirs)
+        showQuestion(s)
+        // The other side stopped keeping a transcript: said once
+        if (state.peer != null && before.ai.keptBy.any { it != "me" } && state.ai.keptBy.none { it != "me" } && state.phase == Phase.IN_CALL) {
+            Toast.makeText(this, getString(R.string.enigmals_callTranscriptStopped, state.peer?.name ?: ""), Toast.LENGTH_LONG).show()
+        }
         audioOnly.set(R.drawable.enigmals_ic_call_video_off, if (state.audioOnly) R.string.enigmals_callAudioOnlyBack else R.string.enigmals_callAudioOnly)
         audioOnly.on(state.audioOnly)
         showSheet(
@@ -483,6 +505,9 @@ class CallActivity : Activity() {
                 blur.takeIf { s.canBlur },
                 captionsButton,
                 translate.takeIf { state.captions.shown },
+                transcriptButton.takeIf { s.aiControls },
+                answerButton.takeIf { s.answerControl },
+                refuseButton.takeIf { s.refuseControl },
                 audioOnly.takeIf { s.video },
                 addSomeone.takeIf { s.canAddSomeone },
                 conversation,
@@ -915,6 +940,21 @@ class CallActivity : Activity() {
             view.setBackgroundResource(R.drawable.enigmals_notice_background)
             view.setPadding(dp(12), dp(8), dp(12), dp(8))
             notices.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(6) })
+        }
+    }
+
+    /** The other side's transcript question, with its two answers; no time limit, the buttons stay usable. */
+    private fun showQuestion(s: CallScreenSpec) {
+        val q = s.transcriptQuestion
+        if (q == null || inPip) {
+            question.visibility = View.GONE
+            return
+        }
+        val text = text(q)
+        if (question.visibility != View.VISIBLE || questionText.text.toString() != text) {
+            questionText.text = text
+            // Its live region tells a screen reader (design 14)
+            question.visibility = View.VISIBLE
         }
     }
 

@@ -1,0 +1,184 @@
+{
+  "spec": "docs/design/on-device-ai.md 6.2, 6.3 and the owner's answers 6 and 7 (13 December 2026)",
+  "notes": "Features: `transcript` (call-ai: this person keeps a transcript on their device; call-ai-consent: this person allows their words in the others' transcripts) and, for call-ai-consent only, `captions` (allow: false is this person's refusal of live captions of their own speech; captions are allowed until refused). A transcript needs every speaker's yes in every call: no answer is no. Each event is relayed to the other person of a running two-person call (`to`) or to everyone of a small meeting (`callId`), with the sender as `from`; it carries no word of the call. The service records each on the call (who, which, on or allow, when), nothing else. A client says its switches again when the other person joins or comes back. A payload with both `to` and `callId` (an app names the call it is in) is a two-person call's: `to` decides; the relayed payload of a two-person call carries no callId.",
+  "send": {
+    "valid": [
+      {
+        "event": "call-ai",
+        "payload": {
+          "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "feature": "transcript",
+          "on": true
+        }
+      },
+      {
+        "event": "call-ai",
+        "payload": {
+          "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "feature": "transcript",
+          "on": false
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "transcript",
+          "allow": true
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "feature": "transcript",
+          "allow": false
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "captions",
+          "allow": false
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "captions",
+          "allow": true
+        }
+      },
+      {
+        "event": "call-ai",
+        "payload": {
+          "to": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "feature": "transcript",
+          "on": true
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "emp_Ana-01",
+          "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "feature": "captions",
+          "allow": false
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "name": "no target",
+        "event": "call-ai",
+        "payload": {
+          "feature": "transcript",
+          "on": true
+        }
+      },
+      {
+        "name": "captions are no call-ai feature (captions-shown says who reads them)",
+        "event": "call-ai",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "captions",
+          "on": true
+        }
+      },
+      {
+        "name": "an unknown feature",
+        "event": "call-ai",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "summary",
+          "on": true
+        }
+      },
+      {
+        "name": "on not a boolean",
+        "event": "call-ai",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "transcript",
+          "on": "yes"
+        }
+      },
+      {
+        "name": "an unknown consent feature",
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "recording",
+          "allow": true
+        }
+      },
+      {
+        "name": "allow missing",
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "emp_Ana-01",
+          "feature": "transcript"
+        }
+      },
+      {
+        "name": "a target that is no id",
+        "event": "call-ai-consent",
+        "payload": {
+          "to": "not an id!",
+          "feature": "transcript",
+          "allow": true
+        }
+      }
+    ]
+  },
+  "relayed": {
+    "valid": [
+      {
+        "event": "call-ai",
+        "payload": {
+          "from": "emp_Ana-01",
+          "feature": "transcript",
+          "on": true
+        }
+      },
+      {
+        "event": "call-ai",
+        "payload": {
+          "from": "emp_Ana-01",
+          "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "feature": "transcript",
+          "on": false
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "feature": "transcript",
+          "allow": true
+        }
+      },
+      {
+        "event": "call-ai-consent",
+        "payload": {
+          "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "callId": "3b1f0c2e-6a7d-4e8f-9a0b-1c2d3e4f5a6b",
+          "feature": "captions",
+          "allow": false
+        }
+      }
+    ]
+  },
+  "record": {
+    "notes": "What the service keeps of the switches, on the call's event of type `ai` (one a call): a list of at most 64 entries, each who (an id), which (feature), what (on, off, allowed, denied) and when. No text, no length, no count of lines.",
+    "entry": {
+      "by": "emp_Ana-01",
+      "feature": "transcript",
+      "event": "on",
+      "at": "2026-12-13T10:00:00.000Z"
+    }
+  }
+}

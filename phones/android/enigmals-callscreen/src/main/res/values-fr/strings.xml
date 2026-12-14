@@ -98,4 +98,24 @@
         <item quantity="many">Cet appel passe par un relais et se termine dans %1$s minutes : les appels par un relais ont une durée limitée. Le Wi-Fi peut donner une connexion directe sans limite.</item>
         <item quantity="other">Cet appel passe par un relais et se termine dans %1$s minutes : les appels par un relais ont une durée limitée. Le Wi-Fi peut donner une connexion directe sans limite.</item>
     </plurals>
+
+    <!-- AI on the phone (docs/design/on-device-ai.md 6, 15) -->
+    <string name="enigmals_callCaptionsOnDevice">Les sous-titres sont créés sur ce téléphone. Rien n\'est envoyé ni enregistré.</string>
+    <string name="enigmals_callCaptionsReadBy">%1$s lit des sous-titres, créés sur son propre appareil.</string>
+    <string name="enigmals_callCaptionsOffLanguage">Les sous-titres ne sont pas disponibles en %1$s sur ce téléphone.</string>
+    <string name="enigmals_callCaptionsOffDevice">Ce téléphone ne peut pas créer de sous-titres.</string>
+    <string name="enigmals_callCaptionsStoppedHeat">Sous-titres en pause : le téléphone est trop chaud.</string>
+    <string name="enigmals_callCaptionsRefuse">Ne pas sous-titrer ma voix</string>
+    <string name="enigmals_callCaptionsRefusing">Votre voix n\'est pas sous-titrée dans cet appel.</string>
+    <string name="enigmals_callCaptionsRefusedBy">%1$s a désactivé les sous-titres de sa voix.</string>
+    <string name="enigmals_callTranscriptKeep">Conserver une transcription</string>
+    <string name="enigmals_callTranscriptAsk">%1$s souhaite conserver une transcription de cet appel sur son appareil. Un résumé peut en être tiré sur son appareil. Elle n\'est pas envoyée à %2$s.</string>
+    <string name="enigmals_callTranscriptAllow">Autoriser</string>
+    <string name="enigmals_callTranscriptDeny">Ne pas autoriser</string>
+    <string name="enigmals_callTranscriptKeptBy">Transcription conservée par : %1$s</string>
+    <string name="enigmals_callTranscriptKeptByMe">Vous conservez une transcription de cet appel sur ce téléphone. Seules les paroles des personnes qui l\'autorisent y sont conservées.</string>
+    <string name="enigmals_callTranscriptStopped">%1$s ne conserve plus de transcription.</string>
+    <string name="enigmals_callTranslationOff">Pas de traduction pour cette paire de langues sur ce téléphone.</string>
+    <string name="enigmals_callTranscriptAllowTheirs">Autoriser mes paroles dans sa transcription</string>
+    <string name="enigmals_callTranscriptFailed">La transcription n\'a pas pu être enregistrée sur ce téléphone.</string>
 </resources>

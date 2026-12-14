@@ -78,7 +78,17 @@ data class PeerMedia(
  * One caption line: one's own (`mine`) or the other side's, with its translation when one came.
  * `from`: who spoke it (the line's `from`, the server's word); null for one's own.
  */
-data class CaptionLine(val mine: Boolean, val from: String?, val name: String, val text: String, val translation: String? = null)
+data class CaptionLine(
+    val mine: Boolean,
+    val from: String?,
+    val name: String,
+    val text: String,
+    val translation: String? = null,
+    /** The line's id where it has one (a line made on a phone, on-device-ai.md 5.3), to place its translation. */
+    val id: String? = null,
+    /** The language it was spoken in (a BCP 47 tag), where it is known. */
+    val lang: String? = null,
+)
 
 /** The captions of the call (`useLiveTranscript`). `peerStatus`: null, `unsupported` or `stopped`. */
 data class Captions(
@@ -157,6 +167,8 @@ data class CallState(
     val route: Route? = null,
     val routes: List<Route> = emptyList(),
     val meeting: Meeting? = null,
+    /** AI on the phone in this call (captions made here, the transcript's question and marks): CallAi.kt. */
+    val ai: AiCallState = AiCallState(),
 )
 
 /** What happens besides the state's changes. */
@@ -198,6 +210,15 @@ interface CallEngineApi {
     fun stopScreenShare()
     fun setCaptions(on: Boolean)
     fun setTranslation(on: Boolean)
+
+    /** Keeps a transcript of this call on this phone, or stops (on-device-ai.md 6.2): everyone else is asked. */
+    fun setTranscript(on: Boolean) = Unit
+
+    /** This person's answer to the other side's transcript; no answer is no. */
+    fun answerTranscript(allow: Boolean) = Unit
+
+    /** This person refuses captions of their own speech, or takes it back (the owner's answer 6). */
+    fun refuseCaptions(refuse: Boolean) = Unit
     fun setAudioOnly(on: Boolean)
     fun keepCall()
     fun askPointer()

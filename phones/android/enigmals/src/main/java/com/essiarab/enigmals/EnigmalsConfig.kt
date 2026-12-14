@@ -26,6 +26,12 @@ data class EnigmalsConfig(
     /** The screens the kit opens; :enigmals-callscreen has the default ones (DefaultCallScreens). */
     val screens: CallScreens = CallScreens.None,
     val ids: StableIds = StableIds(),
+    /**
+     * AI on the phone in the app's own calls (docs/design/on-device-ai.md 10.3): captions, their
+     * translation and transcripts made here, from the optional module :enigmals-ai
+     * (`EnigmalsAi.calls(...)`). Null: none (captions are not offered; there is no server path).
+     */
+    val ai: com.essiarab.enigmals.core.CallAiFactory? = null,
 )
 
 /** The call service, as this app's tenant reaches it. */

@@ -75,16 +75,33 @@ public struct CaptionLine: Equatable, Sendable {
     public var name: String
     public var text: String
     public var translation: String?
-    public init(mine: Bool, from: String? = nil, name: String, text: String, translation: String? = nil) {
+    /// A line made on a device (on-device-ai.md 5.3): its id (a partial line is replaced by the next
+    /// one of the same id), its speaker's language, and whether it is finished. nil, nil, true: a
+    /// line of the old relay.
+    public var id: String?
+    public var lang: String?
+    public var final: Bool
+    public init(mine: Bool, from: String? = nil, name: String, text: String, translation: String? = nil,
+                id: String? = nil, lang: String? = nil, final: Bool = true) {
         self.mine = mine
         self.from = from
         self.name = name
         self.text = text
         self.translation = translation
+        self.id = id
+        self.lang = lang
+        self.final = final
     }
 }
 
-public enum CaptionPeerStatus: String, Equatable, Sendable { case unsupported, stopped }
+/// Why the other person's speech has no captions here: their device cannot caption itself and this
+/// one cannot recognise them (`unsupported`), their captions stopped (`stopped`), or they refused
+/// captions of their voice (`refused`, the owner's answer 6 of 13 December).
+public enum CaptionPeerStatus: String, Equatable, Sendable { case unsupported, stopped, refused }
+
+/// How the other person's speech is captioned for this side (on-device-ai.md 5.1): recognised here
+/// from what this device plays (`heard`, the first choice), sent by their device (`own`), or not.
+public enum CaptionWay: String, Equatable, Sendable { case heard, own, off }
 
 public struct Captions: Equatable, Sendable {
     /// This side shows its captions.
@@ -93,15 +110,48 @@ public struct Captions: Equatable, Sendable {
     public var othersShowing = false
     public var lines: [CaptionLine] = []
     public var peerStatus: CaptionPeerStatus?
-    /// This side's lines are translated for it (`caption-translation`).
+    /// This side's lines are translated for it (on the device with the kit's AI; else `caption-translation`).
     public var translation = false
+    /// With the kit's AI: how the other person is captioned here, and the reason's code when not
+    /// (`language`, `device`, `no-runner`, `thermal`...: on-device-ai.md 4.1).
+    public var peerWay: CaptionWay = .off
+    public var peerOffReason: String?
+    /// This person refused captions of their own voice (no device makes lines of it, not even theirs).
+    public var refused = false
+    /// The other person's language, as their device announced it.
+    public var peerLanguage: String?
+    /// Lines are made on the devices (the kit's AI), never by a server.
+    public var onDevice = false
+    /// Translation is on and this device cannot translate the other person's language into this one's.
+    public var translationOff = false
     public init() {}
+}
+
+/// A transcript kept on a device (on-device-ai.md 6.2): a question to everyone, every call; no answer
+/// is no.
+public struct TranscriptState: Equatable, Sendable {
+    /// This device can keep one (the kit's AI is there).
+    public var available = false
+    /// This side keeps one.
+    public var keeping = false
+    /// The other side keeps one.
+    public var peerKeeps = false
+    /// This side's answer to the other's question: nil while not answered (no).
+    public var myAnswer: Bool?
+    /// The other side's answer to this side's question: nil while not answered (no).
+    public var peerAnswer: Bool?
+    public init() {}
+
+    /// The other side keeps one and this side has not answered: the question shows.
+    public var asked: Bool { peerKeeps && myAnswer == nil }
 }
 
 /// The notices the screen MUST show while they hold.
 public enum CallNotice: Equatable, Sendable {
     /// This side or the other reads captions.
     case captionsOn
+    /// This side or the other keeps a transcript on their device (the standing mark of 6.2).
+    case transcriptKept(mine: Bool, theirs: Bool)
     /// A standing notice of the host's about the other side (`call-notice`, `call-state`): `assistant`
     /// in the kit's own words, any other code as the host's `text`, shown as plain text.
     case standing(from: String, code: String, text: String?)
@@ -169,6 +219,7 @@ public struct CallState: Equatable, Sendable {
     /// The path was read since the connection came up (`relayed` says it); false: not known yet.
     public var pathKnown = false
     public var captions = Captions()
+    public var transcript = TranscriptState()
     public var notices: [CallNotice] = []
     public var pointer = PointerState()
     public var route: AudioRoute = .earpiece
@@ -188,6 +239,8 @@ public enum CallEvent: Equatable, Sendable {
     case notice(CallNotice)
     case captionLine(CaptionLine)
     case pointerAsked
+    /// The other person started keeping a transcript: this person is asked (no answer is no).
+    case transcriptAsked
 }
 
 /// The commands of section 6. `addSomeone` and `open` hand the call to the app (app-shell-calls.md
@@ -211,6 +264,12 @@ public protocol CallEngine: AnyObject {
     func stopScreenShare()
     func setCaptions(_ on: Bool)
     func setTranslation(_ on: Bool)
+    /// This side keeps a transcript on its device, or stops (on-device-ai.md 6.2).
+    func keepTranscript(_ on: Bool)
+    /// This person's answer to the other's transcript: allow, or not (an answer can be taken back).
+    func answerTranscript(allow: Bool)
+    /// This person refuses captions of their own voice, or takes the refusal back.
+    func refuseCaptions(_ on: Bool)
     func setAudioOnly(_ on: Bool)
     func keepCall()
     func askPointer()
@@ -228,4 +287,8 @@ public protocol CallEngine: AnyObject {
 extension CallEngine {
     /// An engine built before `stopPointer` joined the interface stops as `answerPointer(allow: false)`.
     public func stopPointer() { answerPointer(allow: false) }
+    /// An engine without the device's AI keeps no transcript and refuses nothing.
+    public func keepTranscript(_ on: Bool) {}
+    public func answerTranscript(allow: Bool) {}
+    public func refuseCaptions(_ on: Bool) {}
 }

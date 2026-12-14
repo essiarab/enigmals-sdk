@@ -97,4 +97,24 @@
         <item quantity="one">This call goes through a relay and ends in %1$s minute: calls through a relay have a time limit. Wi-Fi may give a direct connection with no limit.</item>
         <item quantity="other">This call goes through a relay and ends in %1$s minutes: calls through a relay have a time limit. Wi-Fi may give a direct connection with no limit.</item>
     </plurals>
+
+    <!-- AI on the phone (docs/design/on-device-ai.md 6, 15) -->
+    <string name="enigmals_callCaptionsOnDevice">Captions are made on this phone. Nothing is sent or saved.</string>
+    <string name="enigmals_callCaptionsReadBy">%1$s reads captions, made on their device.</string>
+    <string name="enigmals_callCaptionsOffLanguage">Captions are not available for %1$s on this phone.</string>
+    <string name="enigmals_callCaptionsOffDevice">This phone cannot make captions.</string>
+    <string name="enigmals_callCaptionsStoppedHeat">Captions paused: the phone is too warm.</string>
+    <string name="enigmals_callCaptionsRefuse">Don\'t caption my voice</string>
+    <string name="enigmals_callCaptionsRefusing">Your voice is not captioned in this call.</string>
+    <string name="enigmals_callCaptionsRefusedBy">%1$s turned off captions of their voice.</string>
+    <string name="enigmals_callTranscriptKeep">Keep a transcript</string>
+    <string name="enigmals_callTranscriptAsk">%1$s wants to keep a transcript of this call on their device. A summary may be made from it there. It is not sent to %2$s.</string>
+    <string name="enigmals_callTranscriptAllow">Allow</string>
+    <string name="enigmals_callTranscriptDeny">Don\'t allow</string>
+    <string name="enigmals_callTranscriptKeptBy">Transcript kept by: %1$s</string>
+    <string name="enigmals_callTranscriptKeptByMe">You keep a transcript of this call on this phone. Only the words of people who allow it are kept.</string>
+    <string name="enigmals_callTranscriptStopped">%1$s no longer keeps a transcript.</string>
+    <string name="enigmals_callTranslationOff">No translation for this language pair on this phone.</string>
+    <string name="enigmals_callTranscriptAllowTheirs">Allow my words in their transcript</string>
+    <string name="enigmals_callTranscriptFailed">The transcript could not be saved on this phone.</string>
 </resources>

@@ -6,7 +6,8 @@ extension CallStrings {
     static func text(_ call: CallText) -> String {
         if let literal = call.literal { return literal }
         guard let name = call.name else { return text(call.key) }
-        return text(call.key, name: name)
+        // The name isolated from the sentence's direction (a Latin name in an Arabic sentence)
+        return text(call.key, name: "\u{2068}\(name)\u{2069}")
     }
 
     static func clock(since: Date?, now: Date = Date()) -> String {

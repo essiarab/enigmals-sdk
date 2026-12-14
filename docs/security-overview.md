@@ -121,14 +121,25 @@ VP9.
 
 **Recording** is made on the recorder's own device and is never uploaded to the service.
 
-**Captions** are off at the start of every call. When a side turns them on, each side's lines go to
-the other side through the service; they are kept only if your `authorize` policy says so: by your
-server (`keepCaptions`, each line told to it), or by the service (`keepLines`, below). A browser recognises its own speech with the browser's speech recognition, which in
-some browsers sends the microphone's audio to the browser vendor's servers (Chrome's normally to
-Google); the kit does not yet ask for recognition on the device alone. A device without speech
-recognition of its own may, when your policy allows it, send its microphone's audio in short pieces
-to the service's speech-to-text, which keeps none of it. In an encrypted room the lines are sealed;
-while that room's transcript is on, a line's text also goes to the service for the transcript.
+**Captions** are off at the start of every call. The web kit recognises speech only on the person's
+own device, with an open model the kit ships (Whisper, with a voice detector), run in a worker of
+the page from model files fetched once from the models' address and checked against the kit's
+manifest; it uses no browser's or phone's own speech recognition and no server
+(docs/design/on-device-ai.md, the owner's answers of 13 December 2026). Where a device cannot, its
+captions are off and nothing is sent elsewhere. A reader's device recognises the voices it plays;
+where it cannot, the speaker's device recognises its own speech and sends its lines on the call's
+own data channel (`<tenant>-data`, between the devices: DTLS, like the call's voice), so the
+service carries no line of the web kit's. A person may refuse captions of their own speech. In an
+encrypted room the lines are sealed and only sealed; a room in clear has no captions from the web
+kit. Phone builds released before this keep their old way (their lines through the service's relay)
+until they are updated. The service is told only that someone reads captions or keeps a transcript
+and who allowed or refused (`captions-shown`, `call-ai`, `call-ai-consent`, recorded on the call
+without content), and counts uses from fixed lists of labels (`ai-usage`).
+
+A transcript is kept only on the device of the person who keeps it (and their other devices,
+through their own encrypted vault), at most 30 days unless they keep it; every other person of the
+call is asked in every call and no answer is no: their words are written only while their yes
+stands.
 
 **A two-person call's kept lines** (calls host interface 2.4, `policy.keepLines`) are the one place
 the service stores what was said in a call, and only where your tenant asks for it in that call's

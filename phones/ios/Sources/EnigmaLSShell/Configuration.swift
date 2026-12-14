@@ -11,6 +11,10 @@ public struct EnigmaLSConfiguration {
     public var service: Service
     public var brand: Brand
     public var ids: StableIds
+    /// The device's AI for the app's own calls (docs/design/on-device-ai.md 10.2): EnigmaLSAI's kit
+    /// (`EnigmaLSAIKit`) when the app takes it, else nil: captions of the app's own calls then go the
+    /// old way (the speech route) until the service removes it.
+    public var ai: CallAI?
     #if canImport(UIKit)
     /// The screens the kit shows a call in. EnigmaLSCallScreen has the default one
     /// (`DefaultCallScreen.shared`); nil: the app shows none of its own (CallKit's screen only).

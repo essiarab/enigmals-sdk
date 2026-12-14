@@ -96,4 +96,24 @@
         <item quantity="one">Dieser Anruf läuft über ein Relay und endet in %1$s Minute: Anrufe über ein Relay sind zeitlich begrenzt. Mit WLAN ist vielleicht eine direkte Verbindung ohne Zeitlimit möglich.</item>
         <item quantity="other">Dieser Anruf läuft über ein Relay und endet in %1$s Minuten: Anrufe über ein Relay sind zeitlich begrenzt. Mit WLAN ist vielleicht eine direkte Verbindung ohne Zeitlimit möglich.</item>
     </plurals>
+
+    <!-- AI on the phone (docs/design/on-device-ai.md 6, 15) -->
+    <string name="enigmals_callCaptionsOnDevice">Die Untertitel werden auf diesem Telefon erstellt. Nichts wird gesendet oder gespeichert.</string>
+    <string name="enigmals_callCaptionsReadBy">%1$s liest Untertitel, die auf dem eigenen Gerät erstellt werden.</string>
+    <string name="enigmals_callCaptionsOffLanguage">Untertitel sind für %1$s auf diesem Telefon nicht verfügbar.</string>
+    <string name="enigmals_callCaptionsOffDevice">Dieses Telefon kann keine Untertitel erstellen.</string>
+    <string name="enigmals_callCaptionsStoppedHeat">Untertitel pausiert: Das Telefon ist zu warm.</string>
+    <string name="enigmals_callCaptionsRefuse">Meine Stimme nicht untertiteln</string>
+    <string name="enigmals_callCaptionsRefusing">Ihre Stimme wird in diesem Anruf nicht untertitelt.</string>
+    <string name="enigmals_callCaptionsRefusedBy">%1$s hat die Untertitel der eigenen Stimme ausgeschaltet.</string>
+    <string name="enigmals_callTranscriptKeep">Transkript speichern</string>
+    <string name="enigmals_callTranscriptAsk">%1$s möchte ein Transkript dieses Anrufs auf dem eigenen Gerät speichern. Dort kann daraus eine Zusammenfassung erstellt werden. Es wird nicht an %2$s gesendet.</string>
+    <string name="enigmals_callTranscriptAllow">Erlauben</string>
+    <string name="enigmals_callTranscriptDeny">Nicht erlauben</string>
+    <string name="enigmals_callTranscriptKeptBy">Transkript gespeichert von: %1$s</string>
+    <string name="enigmals_callTranscriptKeptByMe">Sie speichern ein Transkript dieses Anrufs auf diesem Telefon. Nur die Worte von Personen, die es erlauben, werden gespeichert.</string>
+    <string name="enigmals_callTranscriptStopped">%1$s speichert kein Transkript mehr.</string>
+    <string name="enigmals_callTranslationOff">Keine Übersetzung für dieses Sprachpaar auf diesem Telefon.</string>
+    <string name="enigmals_callTranscriptAllowTheirs">Meine Worte im Transkript der anderen Person erlauben</string>
+    <string name="enigmals_callTranscriptFailed">Das Transkript konnte auf diesem Telefon nicht gespeichert werden.</string>
 </resources>

@@ -91,6 +91,30 @@ data class CallScreenSpec(
      * nor this side's pointing (its taps go to the other side) is showing.
      */
     val controlsMayHide: Boolean,
+    /**
+     * AI on the phone (on-device-ai.md 6): the other side's transcript question, shown inline with
+     * Allow and Don't allow, never in the way of the call's buttons and without a time limit; null
+     * while nobody asks.
+     */
+    val transcriptQuestion: ScreenText?,
+    /**
+     * The More sheet offers "Keep a transcript": the app has AI on the phone and it is a two-person
+     * call, or this person keeps one (its stop stays, also once the call grew into a meeting).
+     */
+    val aiControls: Boolean,
+    /** The More sheet offers "Don't caption my voice" (every app: the owner's answer 6). */
+    val refuseControl: Boolean,
+    /**
+     * The More sheet offers "Allow my words in their transcript": the other side keeps one and this
+     * person answered, so the answer can be changed or taken back (the question is shown before that).
+     */
+    val answerControl: Boolean,
+    /** This person's answer stands as a yes (the answer control shows on). */
+    val allowingTheirs: Boolean,
+    /** This person keeps a transcript (the sheet's button shows on). */
+    val keepingTranscript: Boolean,
+    /** This person refused captions of their voice (the sheet's button shows on). */
+    val refusingCaptions: Boolean,
 )
 
 object CallScreenModel {
@@ -139,8 +163,18 @@ object CallScreenModel {
             canSwap = remoteVideo && localVideo && pointer(state) != PointerUi.POINTING,
             peerMuted = live && !state.peerMedia.mic && !state.peerMedia.hold,
             controlsMayHide = state.phase == Phase.IN_CALL && remoteVideo && inactivity == null && pointer(state) != PointerUi.POINTING,
+            transcriptQuestion = if (live && state.ai.asked) ScreenText.Res(R.string.enigmals_callTranscriptAsk, listOf(name, appName)) else null,
+            aiControls = live && ((state.ai.available && state.meeting == null) || ME in state.ai.keptBy),
+            refuseControl = live && state.ai.consent,
+            answerControl = live && state.ai.keptBy.any { it != ME } && state.ai.myAnswer != null,
+            allowingTheirs = state.ai.myAnswer == true,
+            keepingTranscript = ME in state.ai.keptBy,
+            refusingCaptions = state.ai.refusing,
         )
     }
+
+    /** This person in the call's AI state (CallEngine.ME). */
+    private const val ME = "me"
 
     private fun status(state: CallState, name: String, appName: String): ScreenText? = when (state.phase) {
         Phase.INCOMING_RINGING -> when {
@@ -165,9 +199,16 @@ object CallScreenModel {
     /** The notices, the contract's first (they MUST show), then what the screen adds. */
     private fun notices(state: CallState, name: String, appName: String): List<ScreenText> {
         val out = mutableListOf<ScreenText>()
+        val ai = state.ai
         for (notice in state.notices) {
             when (notice) {
-                Notice.CaptionsOn -> out += ScreenText.Res(R.string.enigmals_callCaptionsOn)
+                // With AI on the phone the notice says where captions are made (6.1): here, or on the other side's device
+                Notice.CaptionsOn -> out += when {
+                    !ai.available -> ScreenText.Res(R.string.enigmals_callCaptionsOn)
+                    state.captions.shown -> ScreenText.Res(R.string.enigmals_callCaptionsOnDevice)
+                    ai.peerOnDevice -> ScreenText.Res(R.string.enigmals_callCaptionsReadBy, listOf(name))
+                    else -> ScreenText.Res(R.string.enigmals_callCaptionsOn)
+                }
                 // The one code the kit words itself; any other in its host's text, as text
                 is Notice.Standing -> out += if (notice.code == StandingNotices.ASSISTANT) {
                     ScreenText.Res(R.string.enigmals_callAssistantDetail, listOf(name))
@@ -180,6 +221,11 @@ object CallScreenModel {
                 is Notice.Inactivity -> Unit // its own prompt, with "I am still here"
             }
         }
+        // A kept transcript is a standing mark on every screen while it lasts (6.2)
+        if (ME in ai.keptBy) out += ScreenText.Res(R.string.enigmals_callTranscriptKeptByMe)
+        if (ai.keptBy.any { it != ME }) out += ScreenText.Res(R.string.enigmals_callTranscriptKeptBy, listOf(name))
+        if (ai.refusing) out += ScreenText.Res(R.string.enigmals_callCaptionsRefusing)
+        if (ai.transcriptError != null) out += ScreenText.Res(R.string.enigmals_callTranscriptFailed)
         if (state.held) out += ScreenText.Res(R.string.enigmals_callOnHold, listOf(appName))
         if (state.screen) out += ScreenText.Res(R.string.enigmals_callSharing, listOf(name))
         if (state.audioOnlyAuto) out += ScreenText.Res(R.string.enigmals_callAudioOnlyAuto)
@@ -202,10 +248,20 @@ object CallScreenModel {
     }
 
     private fun captionNote(state: CallState, name: String): ScreenText? = when {
+        state.ai.available && state.ai.stopped == "thermal" -> ScreenText.Res(R.string.enigmals_callCaptionsStoppedHeat)
+        state.ai.available && state.ai.peerRefused -> ScreenText.Res(R.string.enigmals_callCaptionsRefusedBy, listOf(name))
+        state.ai.available && state.captions.peerStatus != null -> state.ai.peerLanguage
+            ?.let { ScreenText.Res(R.string.enigmals_callCaptionsOffLanguage, listOf(languageName(it))) }
+            ?: ScreenText.Res(R.string.enigmals_callCaptionsOffDevice)
         state.captions.peerStatus != null -> ScreenText.Res(R.string.enigmals_callPeerCaptionsOff, listOf(name))
+        state.ai.available && state.captions.translation && state.ai.translationOff -> ScreenText.Res(R.string.enigmals_callTranslationOff)
         state.captions.lines.isEmpty() -> ScreenText.Res(R.string.enigmals_callCaptionsEmpty)
         else -> null
     }
+
+    /** A language's name in the phone's language (`fi` → "Finnish", "finnois", "suomi"). */
+    fun languageName(tag: String, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+        java.util.Locale.forLanguageTag(tag).getDisplayLanguage(locale).ifEmpty { tag }
 
     private fun pointer(state: CallState): PointerUi = when {
         state.phase != Phase.IN_CALL || !state.peerMedia.screen -> PointerUi.HIDDEN

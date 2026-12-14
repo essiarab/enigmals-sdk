@@ -302,7 +302,10 @@ class CallService : Service() {
 
         private fun start(answer: SessionAnswer, placeCall: ((CallEngine) -> Unit)? = null) {
             val feed = CaptionFeed()
-            val callMedia = CallMedia(this@CallService, feed, { piece -> engine?.speechPiece(piece) }) { handler.post(it) }
+            val ai = kitConfig.ai
+            // AI on the phone, when the app has :enigmals-ai: the microphone and the other side's sound go to it, inside the phone
+            val aiTap: ((Boolean, ByteArray, Int, Int) -> Unit)? = if (ai == null) null else { own, pcm, rate, channels -> engine?.aiAudio(own, pcm, rate, channels) }
+            val callMedia = CallMedia(this@CallService, feed, { piece -> engine?.speechPiece(piece) }, { handler.post(it) }, aiTap)
             media = callMedia
             val config = EngineConfig(
                 device = Codecs.profile(answer.videoCodec),
@@ -341,7 +344,7 @@ class CallService : Service() {
             })
             socket = client
             val speech = SpeechApi(http, kitConfig.service.restBase, { token }, { config.language }) { handler.post(it) }
-            made = CallEngine(config, client, callMedia.peers(answer.iceServers), clock, speech, ServiceHost(), feed, ReachKit.port(this@CallService))
+            made = CallEngine(config, client, callMedia.peers(answer.iceServers), clock, speech, ServiceHost(), feed, ReachKit.port(this@CallService), ai)
             answer.call?.let { made.setCallInfo(it) }
             engine = made
             handle.attach(made, callMedia)

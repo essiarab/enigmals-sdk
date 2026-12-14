@@ -187,6 +187,32 @@ public final class AcmeAppPlugin: EnigmaLSShellPlugin, CAPBridgedPlugin {
 Both answer only while the web view shows the site of Capacitor's server address (https, its host and
 its port); refuse the bridge to any other frame or site in your own guard.
 
+**The transcripts on the person's other devices.** With `EnigmaLSAI`, the transcripts your app's
+calls keep reach the person's other devices through their own vault, sealed end to end, written by
+the kit itself (`EnigmaLSAIVault`, which needs the core, `E2eeCore`). Once the person is signed in:
+
+```swift
+import EnigmaLSAIVault
+import EnigmaLSKeys
+import EnigmaLSShell
+
+let keys = KeysCore(configuration: AcmeKeysPlugin.keys!, store: SecureKeyStore(configuration: AcmeKeysPlugin.keys!))
+// https (http only on localhost, for development: the token never travels in the clear)
+guard let directory = DirectorySocket(site: serviceURL, tenant: "acme", user: person.id, keys: keys,
+                                      makeTransport: { URLSessionTransport() },
+                                      // the person's call token, as your page gets it from your server
+                                      auth: { done in fetchCallToken { token in done(token.map { ["token": .string($0), "v": 2] }) } }) else { return }
+aiKit.vault = EnigmaLSAIVault.sync(kit: aiKit, user: person.id, keys: keys, store: SecureKeyStore(configuration: AcmeKeysPlugin.keys!),
+                                   directory: directory)
+```
+
+Your app gives the person's **call token** (`{ token, v: 2 }`) as your page has it; the kit adds
+`keysOnly: true`, so the service takes the socket for the key directory alone (no presence, no
+messaging, closed after five minutes at most). The backup key is the one your page's engine keeps in
+the Keychain: with the person's backup off, nothing is synced. Your page then starts its engine with
+`notesSync: false` ([web](web.md)). The phone keeps one summary per transcript, the newest; another
+device's summary of a transcript the phone no longer holds stays on that device.
+
 ## 7. Try it
 
 Call the person from a browser: the phone rings through CallKit, also locked, and the call shows in

@@ -28,6 +28,7 @@ it.
 | `@essiarab/enigmals-web/react` | `EnigmaLSProvider` and hooks over the client |
 | `@essiarab/enigmals-web/calls/engine` | the two-person call engine, framework-free |
 | `@essiarab/enigmals-web/calls/react` | React hooks over the call engine: `useCall`, `useMesh`, `useCallQuality`, `useCallDevices`, `useCallGlance`, `useRemotePointer`, `useLiveTranscript`, `useBursts` |
+| `@essiarab/enigmals-web/ai`, `ai/react`, `ai/worker` | AI on the device (`createAi`): captions recognised in the page by kit-shipped open models in your worker (`serveAiWorker` with the runtime you install), a call's captions, consent and transcript; `useAiCapability`, `useCallAi` |
 | `@essiarab/enigmals-web/calls/media`, `calls/media/react` | the call screen's media helpers and their hooks (step 4, "Blur, voice isolation, devices and the rest") |
 | `@essiarab/enigmals-web/calls/reach` | the reach sensor, which the client starts itself when you give it `reach` |
 | `@essiarab/enigmals-web/calls/rooms` | the parts of rooms (HD meetings) below the client's `client.rooms` |
@@ -155,7 +156,7 @@ of `@essiarab/enigmals-web/calls/react` words the protocol's one code, `assistan
 languages, and gives your server's `text` for any other. The relay's time limit is your server's
 numbers (`authorize`'s `policy.relayLimit`): `call.relayWarning` says the minutes left at its
 `warnS`, and the call ends at its `limitS`. A caption line's speaker is its `from`
-(`useLiveTranscript({ self: me.id, ... })`'s lines): name it by the name you hold for that person.
+(`useLiveTranscript({ ai, engine: call.engine, self: me.id, ... })`'s lines): name it by the name you hold for that person. Captions are recognised on the device only, by the AI entry (`ai`, below): without it nothing is recognised.
 
 One connection carries the client and the calls: `useSocket()` is the client's socket of the moment
 (without React, `client.connection.socket()` and the client's `socket` event). A page that keeps its
@@ -168,6 +169,106 @@ is `createCallEngine(config)` of `@essiarab/enigmals-web/calls/engine`: `attach(
 to the screen), so that a window that opens during a call shows its standing notices.
 
 Every notice and end reason is a code; your page words it in its language.
+
+### Captions on the device
+
+Captions are recognised on the person's own device, by open models the kit ships, never by the
+browser's own recognition and never by a server (docs/design/on-device-ai.md). You install the
+inference runtime (Transformers.js) and give the kit a worker of your own that serves it; you name
+where the model files are (EnigmaLS's models' address, from your settings: add it to your page's
+Content-Security-Policy `connect-src`, nothing else is new); you serve ONNX Runtime's WebAssembly
+from your own origin (`wasmPaths` in your worker: required; without it, of your worker's origin, no
+model loads, so the runtime never fetches its code from a third party; the worker refuses every other
+way out).
+
+```js
+// ai-worker.js
+import * as runtime from '@huggingface/transformers';
+import { serveAiWorker } from '@essiarab/enigmals-web/ai/worker';
+serveAiWorker({ runtime, scope: self, wasmPaths: '/ort/' });
+```
+
+```js
+import { createAi } from '@essiarab/enigmals-web/ai';
+const ai = createAi({
+  tenant: 'acme',
+  models: { url: settings.aiModelsUrl },
+  createWorker: () => new Worker(new URL('./ai-worker.js', import.meta.url), { type: 'module' }),
+  notes: client.notes,                                   // transcripts are kept there
+  report: (usage) => client.connection.socket()?.emit('ai-usage', usage)
+});
+await ai.capability('captions', { lang: 'fi' });         // { state, reason?, runner, download: { bytes } }
+await ai.prepare('captions', { lang: 'fi' });            // from the person's tap: download, load, speed test
+const transcript = useLiveTranscript({ ai, engine: call.engine, socket, active, self: me.id, ... });
+```
+
+A capability that is `off` comes with its reason code (`language`, `device`, `storage`, `policy`,
+`no-runner`…): say so in your words and offer nothing else. `useLiveTranscript` also keeps a
+transcript on the device (`keep`), gives this person's answer to the others' (`allow`; no answer is
+no; `asked` is who waits for it) and lets a person refuse captions of their own speech (`refuse`).
+Everything of one call is that call's (a two-person call that becomes a meeting is still that call);
+the next call asks again. Transcripts and summaries kept with the backup on reach the person's other
+devices through their own vault. **Inside your iPhone app** (the engine given the app's keys plugin,
+`native: iosKeys('AcmeKeys')`) the page's notes sync is off by default (`notesSync`): the app's kit
+syncs them natively, and a page never reads the transcripts the phone keeps but the one the person
+opens there (the owner's decision of 13 December 2026); the page's own notes then stay on the device.
+Give `notesSync: false` yourself wherever else your page detects Capacitor or the app's shell, and
+`true` only to say otherwise. It is a policy, not an isolation: such a page still holds the person's
+backup key. Your own code may take the same state with `ai.captions(call.engine.ai, …)`:
+one AI a port, shared, each holder closing its own; give the conversation (`conv`) from either, so a
+transcript ends no later than the conversation's disappearing time. A transcript holds the consent
+record as lines of language `zxx` (`CONSENT_LANG`): `client.notes.read` leaves them out unless you
+ask (`consent: true`), the search never finds them; show them, if at all, as the record they are,
+never as something said. `ai.export` marks them so.
+
+### Summaries, questions, drafts and translation on the device
+
+The same entry summarizes, answers questions about a conversation, drafts a reply and translates,
+with open models the kit ships, in your worker (docs/design/on-device-ai.md 25): a small instruct
+model for the first three (capabilities `summary` and `assist`, one model), Opus-MT for translation
+(English with each of the six languages, other pairs through English). A language or a pair is
+offered only where it passed the kit's bar on its model; the text model needs a desktop browser with
+WebGPU (half floats). For now no language has passed for `summary` and `assist` (they are `off`,
+`language`, until a browser run passes; design 25.4), so build the buttons behind the capability's
+state; translation is offered for 17 pairs. Prepare each from the person's tap, as captions.
+
+```js
+await ai.capability('summary', { lang: 'de' });            // the reader's language
+await ai.prepare('summary', { lang: 'de' });
+const made = await ai.summaries.make({ note: transcriptId }, { purpose: 'interview', language: 'de' });
+// made.summary: { summary, points: [{ text, lines }], next, partial, made: { ai: true, … } }, kept beside the transcript
+await ai.summaries.make({ chat: { conv, lines } }, { language: 'de', keep: false });  // lines: [{ who, text }] you opened
+await ai.ask('When is the test day?', { lines, language: 'de' });  // { found, answer, lines: [indexes] }
+await ai.draft({ lines, me: 'Sara', language: 'de' });             // { text }: the person's to change
+await ai.prepare('translate', { from: 'fi', to: 'de' });
+await ai.translate('Hyvää huomenta', { from: 'fi', to: 'de' });     // { ok, text }
+call.translate(true);   // ai.captions(…): others' lines translated here, state().translations by line id
+```
+
+A summary's purpose is `meeting`, `chat` or `interview` (the same summary for both sides of an
+interview); its points name the lines they rest on (a transcript's line numbers, or the indexes of
+the lines you gave), so link each point to them. Show every summary, answer and draft as made by a
+model (`made.ai`, translations too), never act on one by itself. A summary never judges, scores or
+recommends a person nor reads a mood: what would is withheld (`withheld` counts it); a point whose
+amounts are not in the lines it names is dropped (`unfounded`); a summary the model wrote in another
+language than the reader's is refused (`wrong-language`). A `signal` stops a summary, a question or a
+draft under way (`cancelled`). Nothing of it leaves the device.
+
+- **Keeping a chat's summary** (`keep: true`) needs each line's `until`: when that message ends (its
+  disappearing time, ms), or `null` when it never does; the summary ends with the earliest
+  (`code: 'until'` when a line does not say). A summary the store refuses is `ok: false` with its code.
+- **An answer** read only the newest lines that fit: `partial: true` says older lines were not read,
+  so "not found" means "not in what was read", not "not said". Say so in your words.
+- **Translation** refuses a text over 4,000 characters (`too_large`), never cuts it.
+- **Credits**: a capability's state lists `credits` (`model`, `licence`, `attribution`, `changes`) for
+  the models it would run: show them where your app lists its credits. The bucket serves the models'
+  notices and licence texts beside the files (`<models url>/NOTICES.txt`, made by
+  `node web/ai/models/notices.mjs --write`; upload it with them). Opus-MT English-German is
+  CC-BY-4.0: its credit must be shown.
+- **The GPU**: `createAi({ gpu: { summary: false } })` keeps a capability off the GPU; the text models
+  need it, so `summary` and `assist` are then off (as `policy` turns a capability off altogether). A
+  model a page died loading or testing (the tab or its GPU process ended) is never offered again on
+  that device; the next tap takes the next model.
 
 ### Blur, voice isolation, devices and the rest
 

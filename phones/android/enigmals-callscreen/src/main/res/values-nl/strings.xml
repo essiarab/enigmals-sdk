@@ -96,4 +96,24 @@
         <item quantity="one">Dit gesprek loopt via een relay en eindigt over %1$s minuut: gesprekken via een relay hebben een tijdslimiet. Met wifi is misschien een directe verbinding zonder limiet mogelijk.</item>
         <item quantity="other">Dit gesprek loopt via een relay en eindigt over %1$s minuten: gesprekken via een relay hebben een tijdslimiet. Met wifi is misschien een directe verbinding zonder limiet mogelijk.</item>
     </plurals>
+
+    <!-- AI on the phone (docs/design/on-device-ai.md 6, 15) -->
+    <string name="enigmals_callCaptionsOnDevice">Ondertiteling wordt op deze telefoon gemaakt. Er wordt niets verzonden of opgeslagen.</string>
+    <string name="enigmals_callCaptionsReadBy">%1$s leest ondertiteling die op het eigen apparaat wordt gemaakt.</string>
+    <string name="enigmals_callCaptionsOffLanguage">Ondertiteling is niet beschikbaar voor het %1$s op deze telefoon.</string>
+    <string name="enigmals_callCaptionsOffDevice">Deze telefoon kan geen ondertiteling maken.</string>
+    <string name="enigmals_callCaptionsStoppedHeat">Ondertiteling gepauzeerd: de telefoon is te warm.</string>
+    <string name="enigmals_callCaptionsRefuse">Mijn stem niet ondertitelen</string>
+    <string name="enigmals_callCaptionsRefusing">Uw stem wordt in dit gesprek niet ondertiteld.</string>
+    <string name="enigmals_callCaptionsRefusedBy">%1$s heeft de ondertiteling van de eigen stem uitgezet.</string>
+    <string name="enigmals_callTranscriptKeep">Transcript bewaren</string>
+    <string name="enigmals_callTranscriptAsk">%1$s wil een transcript van dit gesprek op het eigen apparaat bewaren. Daar kan er een samenvatting van worden gemaakt. Het wordt niet naar %2$s verzonden.</string>
+    <string name="enigmals_callTranscriptAllow">Toestaan</string>
+    <string name="enigmals_callTranscriptDeny">Niet toestaan</string>
+    <string name="enigmals_callTranscriptKeptBy">Transcript bewaard door: %1$s</string>
+    <string name="enigmals_callTranscriptKeptByMe">U bewaart een transcript van dit gesprek op deze telefoon. Alleen de woorden van personen die het toestaan, worden bewaard.</string>
+    <string name="enigmals_callTranscriptStopped">%1$s bewaart geen transcript meer.</string>
+    <string name="enigmals_callTranslationOff">Geen vertaling voor dit talenpaar op deze telefoon.</string>
+    <string name="enigmals_callTranscriptAllowTheirs">Mijn woorden in het transcript van de ander toestaan</string>
+    <string name="enigmals_callTranscriptFailed">Het transcript kon niet op deze telefoon worden opgeslagen.</string>
 </resources>

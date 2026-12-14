@@ -41,6 +41,8 @@ final class NativeCall: NSObject {
                             foreground: UIApplication.shared.applicationState == .active,
                             hop: { DispatchQueue.main.async(execute: $0) })
         core.setup = CallSetup(grant: grant)
+        // The device's AI: captions made here, never the speech route (on-device-ai.md 5)
+        core.ai = EnigmaLS.configuration?.ai
         // The start rule's own class, `call-reach` on the socket; the session's STUN servers for its next runs
         core.reach = ReachProbe.shared.sensor
         ReachProbe.shared.sensor.remember(grant.iceServers)
@@ -52,7 +54,11 @@ final class NativeCall: NSObject {
 
     /// Connects, and follows the app, the network and the audio route until `close`.
     func connect() {
-        media.captionPieces = core.captionAudio
+        if let ai = core.ai {
+            media.captionAudio = (ai.audio(for: .own), ai.audio(for: .heard))
+        } else {
+            media.captionPieces = core.captionAudio
+        }
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(foreground), name: UIApplication.didBecomeActiveNotification, object: nil)
         center.addObserver(self, selector: #selector(background), name: UIApplication.willResignActiveNotification, object: nil)
