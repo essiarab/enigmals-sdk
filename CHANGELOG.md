@@ -1,16 +1,13 @@
 # Changelog
 
-## 0.23.2 - 2026-12-16
+## 0.23.3 - 2026-12-16
 
-A patch release (its Android kit on GitHub Packages alone): the second review's minor points of
-0.23.1.
+A patch release (its Android kit on GitHub Packages alone).
 
-- Changed, `enigmals-deploy.sh readers`: it remembers the readers it gave (`.state/readers`), and
-  one of those no longer in `ENIGMALS_REDIS_READERS` is named and removed only by
-  `readers prune`; an empty list removes nothing without it. A `*-reader` user it did not give
-  (made by hand) is never removed. A Redis that does not answer the admin user's list of users (a
-  wrong admin password) stops it, whatever the list says.
-- Fixed, a screen share said after its call ended started nothing (it made the call's shares' key
-  again for 12 hours).
-- Docs: the refusal `busy` (a group's change others kept making at that moment) is a page's "try
-  again", as `unavailable` (docs/guide.md, web-client.md).
+- Fixed, the console: a tenant's host's address (its callbacks; "New tenant" and the operator's
+  `host.url`) may be `http://host.docker.internal:<port>`, the machine's bridge as the copies name
+  it, as well as `https://`. A host app on the same machine as the service (the first tenant's, a
+  second one's such as Wuhuu's) could not be made in the console: outside the local stack it took
+  `https://` alone, while the first tenant, imported from `settings.env`, never met that rule. Only
+  that name, with its port, no user, password or fragment; every other `http://` address and the
+  files' door stay refused.
