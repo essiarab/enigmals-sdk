@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.6 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.7 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -260,9 +260,10 @@ Answer:
 | `policy.ringPush` | boolean | no |  |
 | `policy.meetingPush` | boolean | no |  |
 | `policy.keepLines` | boolean | no |  |
+| `policy.screenLine` | boolean | no |  |
 | `apart` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 3 items) | no |  |
 
-Cases (22):
+Cases (23):
 
 - `call-host/authorize-admin.json`: An administrator calls an account they share nothing with: allowed (the host applies its own rights)
 - `call-host/authorize-allowed.json`: Ana calls Ben about an order they share: allowed, the callee's phone named, the lines kept, the assistant's notice allowed; Ana spares the call the relay's limit
@@ -285,6 +286,7 @@ Cases (22):
 - `call-host/authorize-relay-limit.json`: Ana calls Ben: allowed, the relay's time limit the host's own numbers (a warning at 30 s, the end at 60 s), nobody spared
 - `call-host/authorize-ring-push.json`: A ring the service notifies of itself: Ana rings Cara, who is away
 - `call-host/authorize-ring.json`: A ring: Ana rings Cara, whose page is on screen at the host's site
+- `call-host/authorize-screen-line.json`: A call whose screen shares are written down, as the devices report them (best effort): Lea's guardians read that her screen was shared
 - `call-host/authorize-teammate.json`: Ana calls Cara, a colleague of the same team: allowed, a direct conversation
 
 <details><summary>Example: `call-host/authorize-admin.json`</summary>

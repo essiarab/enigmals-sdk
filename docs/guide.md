@@ -231,7 +231,9 @@ made-up engines inside it, so it opens with no stack
 **Words are yours.** The kit shows nothing and holds one sentence only: the protocol's standing
 notice `assistant`, in six languages, which `standingText` gives your call screen. An error is a
 code (`unavailable`, `refused`, `rate_limited`, ...); an event carries data. Your pages word both,
-in your languages. The packages are checked for it at every release: no other user-facing sentence,
+in your languages. `busy` (from 0.23.1, a group's change: others kept changing the group at that
+moment) and `unavailable` mean the same to the person: nothing was done, try again in a moment
+("Try again"); `refused` and `not_found` are not worth trying again. The packages are checked for it at every release: no other user-facing sentence,
 no domain, no host app's name (`scripts/release/pack.mjs`, `checkContent`).
 
 **Encryption on the device.** The first time a person signs in on a device, the engine makes the

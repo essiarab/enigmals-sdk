@@ -1,0 +1,58 @@
+{
+  "hostInterface": "2.7",
+  "kind": "callback",
+  "name": "authorize",
+  "case": "screen-line",
+  "title": "A call whose screen shares are written down, as the devices report them (best effort): Lea's guardians read that her screen was shared",
+  "notes": "`policy.screenLine` (2.7, optional): a screen share that starts in the call as the sharing device reports it (`call-media`'s `screen` turning true; best effort: a page or app that does not say it writes nothing) is written as the system line `{ type: 'screen-shared', data: { from, callId } }` in the conversation `to[].conversation` names, where the tenant has messaging, as a missed call's line is: once a share, by the call, the person and the share's count (`clientId: 'screen-shared:<callId>:<from>:<n>'`), at most 10 a person a call, asking `converse` first where messaging holds no open record of the key. A share started while the call rang is written at its answer. Who and when (the entry's time), never what was shown; the words are each device's. A share said again (a window that comes back) is the same share. Absent or false: no line, and the service keeps nothing of the call's shares. Written for two-person calls (the service sees no screen share of a small meeting's mesh).",
+  "request": {
+    "v": 2,
+    "from": "1042",
+    "to": [
+      "emp_Ana-01"
+    ],
+    "media": "video",
+    "ring": true,
+    "context": {
+      "order": "A-1047"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "from": {
+      "id": "1042",
+      "name": "Cara Fixture",
+      "img": null,
+      "lang": "fr",
+      "meetings": true,
+      "device": null
+    },
+    "to": [
+      {
+        "id": "emp_Ana-01",
+        "name": "Ana Fixture",
+        "img": "/pictures/ana.webp",
+        "lang": "de",
+        "meetings": true,
+        "allow": true,
+        "path": "app://orders/A-1047/chat",
+        "peerPath": "app://orders/A-1047/chat?with=emp_Ana-01",
+        "devices": [],
+        "onScreen": false,
+        "conversation": "orders/A-1047"
+      }
+    ],
+    "context": {
+      "order": "A-1047"
+    },
+    "policy": {
+      "relay": true,
+      "relayLimit": null,
+      "keepCaptions": false,
+      "serverCaptions": false,
+      "translate": false,
+      "screenLine": true
+    }
+  }
+}
