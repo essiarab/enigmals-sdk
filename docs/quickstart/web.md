@@ -433,6 +433,65 @@ function Session({ sessionId }) {
 close() }` (`state()` holds `status`, `peer`, `remote` and `error`; `close()` it when the page is
 done), or `createPairRoom(socket, context)` makes the same over a socket your page keeps itself.
 
+## 8. Groups of up to 256
+
+From release 0.23.0 (docs/design/large-groups.md 8). A group may hold 256 people
+where your tenant's ceiling allows it (50 until the service's operator raises it). The kit keeps a
+large group as fast on a low-end phone as a small one, if your page draws only what is on screen.
+[The large-group sample](../../samples/web/large/) shows every screen below at phone size, on a
+made-up service in the page (`samples/web/large/standIn.js`).
+
+**Names and pictures are yours.** Give the client your own lookup; the kit asks it 50 people at a
+time as rows come on screen, one ask at a time, and keeps the newest 600 for every hook:
+
+```js
+const client = createClient({ /* ... */, people: { lookup: (ids) => myApi.people(ids) } });   // { [id]: { name, image? } }
+const people = usePeople(ids);                                     // { [id]: person | null | undefined }
+```
+
+**A roster of 256**, searched by name, drawn a screen at a time:
+
+```js
+const roster = useGroupMembers(groupId, { query });     // count, owner, admins, rows (owner and admins first), person(id), show(start, end)
+const rows = useWindowRows(roster.rows.length);          // { ref, onScroll, start, end, before, after }: 56 px rows by default
+useEffect(() => roster.show(rows.start, rows.end), [roster.show, rows.start, rows.end]);   // their names asked
+const { statuses } = usePresence(roster.rows.slice(rows.start, rows.end).map((row) => row.id));
+// <ul ref={rows.ref} onScroll={rows.onScroll}> a spacer of rows.before px, the rows start..end, a spacer of rows.after px
+```
+
+**Roles and settings.** An owner and up to 20 admins. `useGroup(id)` gives `role` (`owner`,
+`admin`, `member`), `admins`, `settings` (`{ invite, send }`: `admins` or `members`), `powers` (which
+buttons to show: `invite`, `settings`, `roles`, `send`, `remove(user)`, `quiet(user)`) and the
+actions `setRole(user, 'admin' | 'member')`, `set({ name, invite, send })`, `quiet(user, on)`
+(read-only), `invite(people)`, `remove(user)`, `leave()`, each answering `{ ok }` or a code. The
+service decides; `powers` only keeps a page from offering what it would refuse.
+
+**The chat.** Draw the lines with `useWindowRows` too (fixed-height rows). Above 20 members:
+
+- `useConversation` watches the conversation while your page is visible (`conv:watch`), so typing
+  and others' read marks reach it; it gives `behind`, the messages a device still has to take while
+  it catches up: show the newest lines as they open and the count meanwhile.
+- `useTyping(conv)` gives `names` for one or two people and `count`: "4 people are typing".
+- `useReads(conv, messageId, { open })`: "Seen by 41 of 254", asked when the message's details
+  open (`readers` a page of 50 at a time, `loadMore`); up to 20 members, at once from what the page
+  holds.
+- `useMentions(conv, text, { caret })`: the members whose names answer what follows an `@`
+  (`matches`), `choose(id)` (the text with `@Name ` and the caret), and `to`, which your send
+  carries: `send(content, { to })`. In a conversation of more than 20 members the service notifies
+  those people at once; it learns who, never a word.
+- `useNotifySetting(conv)`: `mode` (`all`, `mentions`, `off`), `muted`, `set(mode)`,
+  `mute(MUTE_FOR.hours | MUTE_FOR.week | null)`.
+- A group call's two lines (`system.type` `group-call`) are one bubble: `foldCallLines(lines)` gives
+  the line that started it a `call` (`{ callId, by, state, people?, seconds? }`) and leaves out the
+  line that ended it.
+
+**A call from a group of more than four** rings only the people picked:
+`useCallPicker(groupId, { query })` gives the members who are in, the caller left out, those they
+spoke with last first, then by name, and `picked`, `toggle(id)` (`picked`, `unpicked`, or `full`
+past three: say "A call holds at most 4 people."), `full`. The call engine's
+`useGroupCall(engine, groupId).start(picker.picked)` rings them; its `ask()` is the bubble's "Ask to
+join".
+
 ## Words are yours
 
 The kit shows nothing, and holds no domain, no app name and one sentence only: the protocol's

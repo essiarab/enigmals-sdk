@@ -41,7 +41,11 @@ const SERVED = [
   ['/samples/web/', 'samples/web/'],
   ['/web/client/dist/', 'web/client/dist/'],
   ['/web/keys/engine/', 'web/keys/engine/'],
-  ['/web/keys/wasm/', 'web/keys/wasm/']
+  ['/web/keys/wasm/', 'web/keys/wasm/'],
+  // The rooms' kit, which the client's build imports (its HD meetings): JavaScript as published
+  ['/web/calls/rooms/', 'web/calls/rooms/'],
+  // The call engine's build (its hooks: a large group's call, useGroupCall)
+  ['/web/calls/engine/dist/', 'web/calls/engine/dist/']
 ];
 /** The kit's files that are CommonJS: an app's bundler takes them as they are; here they are wrapped. */
 const COMMONJS = /^\/(shared\/values|web\/keys\/wasm\/(core|seal))\.js$/;

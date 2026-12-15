@@ -1,0 +1,277 @@
+{
+  "protocol": 2,
+  "name": "group-call-ask-to-join",
+  "title": "Dan, a member who was not picked, asks to join while a seat is free; Ana adds him with one tap and his page joins at once, nothing rings",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "asker": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "asker": {
+      "person": "asker",
+      "peer": "caller"
+    }
+  },
+  "callId": "c-v2-ask",
+  "web": [
+    "caller",
+    "asker"
+  ],
+  "needs": [],
+  "host": [
+    "members-large.json"
+  ],
+  "notes": "The owner's decision 1 (docs/design/large-groups.md 6.4, 12): the caller chose whom to talk to, so a free seat is not an open door; anyone in the call adds the asker (`meeting-invite`, as Add someone), who is told `meeting-admitted` in place of a ring. A member who was picked and declined or missed the ring joins directly while their seat is free, as before.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "startGroupCall",
+      "group": "class-4b",
+      "invite": [
+        "$callee"
+      ]
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "groupId": "class-4b",
+        "invite": [
+          "$callee"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "callee",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          }
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-joined",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$callee"
+      }
+    },
+    {
+      "at": "asker",
+      "get": "group-call",
+      "data": {
+        "groupId": "class-4b",
+        "callId": "$meetingId",
+        "people": 2,
+        "live": true
+      }
+    },
+    {
+      "at": "asker",
+      "do": "askToJoin"
+    },
+    {
+      "at": "asker",
+      "send": "meeting-ask",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-asked",
+      "data": {
+        "callId": "$meetingId",
+        "user": {
+          "userId": "$asker",
+          "name": "Dan Fixture",
+          "image": null
+        }
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-asked",
+      "data": {
+        "callId": "$meetingId",
+        "user": {
+          "userId": "$asker",
+          "name": "Dan Fixture",
+          "image": null
+        }
+      }
+    },
+    {
+      "at": "caller",
+      "do": "admit",
+      "person": "asker"
+    },
+    {
+      "at": "caller",
+      "send": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$asker"
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$asker",
+            "name": "Dan Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "asker",
+      "get": "meeting-admitted",
+      "data": {
+        "callId": "$meetingId"
+      }
+    },
+    {
+      "at": "asker",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$asker",
+            "name": "Dan Fixture",
+            "image": null,
+            "state": "joined"
+          }
+        ],
+        "rejoined": false
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-joined",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$asker"
+      }
+    },
+    {
+      "at": "asker",
+      "unseen": "meeting-invite"
+    },
+    {
+      "at": "asker",
+      "get": "group-call",
+      "data": {
+        "groupId": "class-4b",
+        "callId": "$meetingId",
+        "people": 3,
+        "live": true
+      }
+    }
+  ]
+}

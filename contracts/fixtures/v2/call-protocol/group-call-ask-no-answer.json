@@ -1,0 +1,255 @@
+{
+  "protocol": 2,
+  "name": "group-call-ask-no-answer",
+  "title": "Nobody answers Dan's ask to join: it lapses after 30 s at a heartbeat of the call, he may ask once more, and not a third time",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "asker": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "asker": {
+      "person": "asker",
+      "peer": "caller"
+    }
+  },
+  "callId": "c-v2-noanswer",
+  "web": [
+    "caller",
+    "asker"
+  ],
+  "needs": [],
+  "host": [
+    "members-large.json"
+  ],
+  "notes": "Nothing runs on a timer on the service: an ask's 30 s are counted from it, and the heartbeat of a window in the call (`meeting-heartbeat`, every 15 s) closes the asks past them (`meeting-ask-over`, to the asker and to the call). The people in the call drop the ask after its 30 s by their own clock too. A person asks at most twice a call; `asked` also while their ask waits.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "startGroupCall",
+      "group": "class-4b",
+      "invite": [
+        "$callee"
+      ]
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "groupId": "class-4b",
+        "invite": [
+          "$callee"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "callee",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          }
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-joined",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$callee"
+      }
+    },
+    {
+      "at": "asker",
+      "get": "group-call",
+      "data": {
+        "groupId": "class-4b",
+        "callId": "$meetingId",
+        "people": 2,
+        "live": true
+      }
+    },
+    {
+      "at": "asker",
+      "do": "askToJoin"
+    },
+    {
+      "at": "asker",
+      "send": "meeting-ask",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-asked",
+      "data": {
+        "callId": "$meetingId",
+        "user": {
+          "userId": "$asker",
+          "name": "Dan Fixture",
+          "image": null
+        }
+      }
+    },
+    {
+      "wait": 30000
+    },
+    {
+      "at": "caller",
+      "send": "meeting-heartbeat",
+      "data": {
+        "callId": "$meetingId"
+      }
+    },
+    {
+      "at": "asker",
+      "get": "meeting-ask-over",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$asker",
+        "reason": "no-answer"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-ask-over",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$asker",
+        "reason": "no-answer"
+      }
+    },
+    {
+      "at": "asker",
+      "do": "askToJoin"
+    },
+    {
+      "at": "asker",
+      "send": "meeting-ask",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-asked",
+      "data": {
+        "callId": "$meetingId",
+        "user": {
+          "userId": "$asker",
+          "name": "Dan Fixture",
+          "image": null
+        }
+      }
+    },
+    {
+      "wait": 30000
+    },
+    {
+      "at": "caller",
+      "send": "meeting-heartbeat",
+      "data": {
+        "callId": "$meetingId"
+      }
+    },
+    {
+      "at": "asker",
+      "get": "meeting-ask-over",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$asker",
+        "reason": "no-answer"
+      }
+    },
+    {
+      "at": "asker",
+      "do": "askToJoin"
+    },
+    {
+      "at": "asker",
+      "send": "meeting-ask",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": false,
+        "code": "asked"
+      }
+    },
+    {
+      "at": "asker",
+      "unseen": "meeting-admitted"
+    }
+  ]
+}

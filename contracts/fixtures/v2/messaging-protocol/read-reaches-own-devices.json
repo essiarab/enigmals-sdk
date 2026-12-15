@@ -1,0 +1,1192 @@
+{
+  "messaging": 2,
+  "name": "read-reaches-own-devices",
+  "title": "In a class of 60 Ben's read reaches his own devices alone: nobody else's, unless they watch",
+  "notes": "docs/design/large-groups.md 5.2: above 20 members a read moves the reader's row and reaches their own devices and the pages watching the conversation (`conv:watch`); none watches here. 59 members x 3 devices a read otherwise.",
+  "tenant": {
+    "ceiling": 256
+  },
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    },
+    "p1": {
+      "id": "pupil-1",
+      "name": "Pupil 1 Fixture"
+    },
+    "p2": {
+      "id": "pupil-2",
+      "name": "Pupil 2 Fixture"
+    },
+    "p3": {
+      "id": "pupil-3",
+      "name": "Pupil 3 Fixture"
+    },
+    "p4": {
+      "id": "pupil-4",
+      "name": "Pupil 4 Fixture"
+    },
+    "p5": {
+      "id": "pupil-5",
+      "name": "Pupil 5 Fixture"
+    },
+    "p6": {
+      "id": "pupil-6",
+      "name": "Pupil 6 Fixture"
+    },
+    "p7": {
+      "id": "pupil-7",
+      "name": "Pupil 7 Fixture"
+    },
+    "p8": {
+      "id": "pupil-8",
+      "name": "Pupil 8 Fixture"
+    },
+    "p9": {
+      "id": "pupil-9",
+      "name": "Pupil 9 Fixture"
+    },
+    "p10": {
+      "id": "pupil-10",
+      "name": "Pupil 10 Fixture"
+    },
+    "p11": {
+      "id": "pupil-11",
+      "name": "Pupil 11 Fixture"
+    },
+    "p12": {
+      "id": "pupil-12",
+      "name": "Pupil 12 Fixture"
+    },
+    "p13": {
+      "id": "pupil-13",
+      "name": "Pupil 13 Fixture"
+    },
+    "p14": {
+      "id": "pupil-14",
+      "name": "Pupil 14 Fixture"
+    },
+    "p15": {
+      "id": "pupil-15",
+      "name": "Pupil 15 Fixture"
+    },
+    "p16": {
+      "id": "pupil-16",
+      "name": "Pupil 16 Fixture"
+    },
+    "p17": {
+      "id": "pupil-17",
+      "name": "Pupil 17 Fixture"
+    },
+    "p18": {
+      "id": "pupil-18",
+      "name": "Pupil 18 Fixture"
+    },
+    "p19": {
+      "id": "pupil-19",
+      "name": "Pupil 19 Fixture"
+    },
+    "p20": {
+      "id": "pupil-20",
+      "name": "Pupil 20 Fixture"
+    },
+    "p21": {
+      "id": "pupil-21",
+      "name": "Pupil 21 Fixture"
+    },
+    "p22": {
+      "id": "pupil-22",
+      "name": "Pupil 22 Fixture"
+    },
+    "p23": {
+      "id": "pupil-23",
+      "name": "Pupil 23 Fixture"
+    },
+    "p24": {
+      "id": "pupil-24",
+      "name": "Pupil 24 Fixture"
+    },
+    "p25": {
+      "id": "pupil-25",
+      "name": "Pupil 25 Fixture"
+    },
+    "p26": {
+      "id": "pupil-26",
+      "name": "Pupil 26 Fixture"
+    },
+    "p27": {
+      "id": "pupil-27",
+      "name": "Pupil 27 Fixture"
+    },
+    "p28": {
+      "id": "pupil-28",
+      "name": "Pupil 28 Fixture"
+    },
+    "p29": {
+      "id": "pupil-29",
+      "name": "Pupil 29 Fixture"
+    },
+    "p30": {
+      "id": "pupil-30",
+      "name": "Pupil 30 Fixture"
+    },
+    "p31": {
+      "id": "pupil-31",
+      "name": "Pupil 31 Fixture"
+    },
+    "p32": {
+      "id": "pupil-32",
+      "name": "Pupil 32 Fixture"
+    },
+    "p33": {
+      "id": "pupil-33",
+      "name": "Pupil 33 Fixture"
+    },
+    "p34": {
+      "id": "pupil-34",
+      "name": "Pupil 34 Fixture"
+    },
+    "p35": {
+      "id": "pupil-35",
+      "name": "Pupil 35 Fixture"
+    },
+    "p36": {
+      "id": "pupil-36",
+      "name": "Pupil 36 Fixture"
+    },
+    "p37": {
+      "id": "pupil-37",
+      "name": "Pupil 37 Fixture"
+    },
+    "p38": {
+      "id": "pupil-38",
+      "name": "Pupil 38 Fixture"
+    },
+    "p39": {
+      "id": "pupil-39",
+      "name": "Pupil 39 Fixture"
+    },
+    "p40": {
+      "id": "pupil-40",
+      "name": "Pupil 40 Fixture"
+    },
+    "p41": {
+      "id": "pupil-41",
+      "name": "Pupil 41 Fixture"
+    },
+    "p42": {
+      "id": "pupil-42",
+      "name": "Pupil 42 Fixture"
+    },
+    "p43": {
+      "id": "pupil-43",
+      "name": "Pupil 43 Fixture"
+    },
+    "p44": {
+      "id": "pupil-44",
+      "name": "Pupil 44 Fixture"
+    },
+    "p45": {
+      "id": "pupil-45",
+      "name": "Pupil 45 Fixture"
+    },
+    "p46": {
+      "id": "pupil-46",
+      "name": "Pupil 46 Fixture"
+    },
+    "p47": {
+      "id": "pupil-47",
+      "name": "Pupil 47 Fixture"
+    },
+    "p48": {
+      "id": "pupil-48",
+      "name": "Pupil 48 Fixture"
+    },
+    "p49": {
+      "id": "pupil-49",
+      "name": "Pupil 49 Fixture"
+    },
+    "p50": {
+      "id": "pupil-50",
+      "name": "Pupil 50 Fixture"
+    },
+    "p51": {
+      "id": "pupil-51",
+      "name": "Pupil 51 Fixture"
+    },
+    "p52": {
+      "id": "pupil-52",
+      "name": "Pupil 52 Fixture"
+    },
+    "p53": {
+      "id": "pupil-53",
+      "name": "Pupil 53 Fixture"
+    },
+    "p54": {
+      "id": "pupil-54",
+      "name": "Pupil 54 Fixture"
+    },
+    "p55": {
+      "id": "pupil-55",
+      "name": "Pupil 55 Fixture"
+    },
+    "p56": {
+      "id": "pupil-56",
+      "name": "Pupil 56 Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    },
+    "danLaptop": {
+      "person": "dan",
+      "device": "dan-laptop-01"
+    },
+    "p1": {
+      "person": "p1",
+      "device": "pupil-1-phone"
+    },
+    "p2": {
+      "person": "p2",
+      "device": "pupil-2-phone"
+    },
+    "p3": {
+      "person": "p3",
+      "device": "pupil-3-phone"
+    },
+    "p4": {
+      "person": "p4",
+      "device": "pupil-4-phone"
+    },
+    "p5": {
+      "person": "p5",
+      "device": "pupil-5-phone"
+    },
+    "p6": {
+      "person": "p6",
+      "device": "pupil-6-phone"
+    },
+    "p7": {
+      "person": "p7",
+      "device": "pupil-7-phone"
+    },
+    "p8": {
+      "person": "p8",
+      "device": "pupil-8-phone"
+    },
+    "p9": {
+      "person": "p9",
+      "device": "pupil-9-phone"
+    },
+    "p10": {
+      "person": "p10",
+      "device": "pupil-10-phone"
+    },
+    "p11": {
+      "person": "p11",
+      "device": "pupil-11-phone"
+    },
+    "p12": {
+      "person": "p12",
+      "device": "pupil-12-phone"
+    },
+    "p13": {
+      "person": "p13",
+      "device": "pupil-13-phone"
+    },
+    "p14": {
+      "person": "p14",
+      "device": "pupil-14-phone"
+    },
+    "p15": {
+      "person": "p15",
+      "device": "pupil-15-phone"
+    },
+    "p16": {
+      "person": "p16",
+      "device": "pupil-16-phone"
+    },
+    "p17": {
+      "person": "p17",
+      "device": "pupil-17-phone"
+    },
+    "p18": {
+      "person": "p18",
+      "device": "pupil-18-phone"
+    },
+    "p19": {
+      "person": "p19",
+      "device": "pupil-19-phone"
+    },
+    "p20": {
+      "person": "p20",
+      "device": "pupil-20-phone"
+    },
+    "p21": {
+      "person": "p21",
+      "device": "pupil-21-phone"
+    },
+    "p22": {
+      "person": "p22",
+      "device": "pupil-22-phone"
+    },
+    "p23": {
+      "person": "p23",
+      "device": "pupil-23-phone"
+    },
+    "p24": {
+      "person": "p24",
+      "device": "pupil-24-phone"
+    },
+    "p25": {
+      "person": "p25",
+      "device": "pupil-25-phone"
+    },
+    "p26": {
+      "person": "p26",
+      "device": "pupil-26-phone"
+    },
+    "p27": {
+      "person": "p27",
+      "device": "pupil-27-phone"
+    },
+    "p28": {
+      "person": "p28",
+      "device": "pupil-28-phone"
+    },
+    "p29": {
+      "person": "p29",
+      "device": "pupil-29-phone"
+    },
+    "p30": {
+      "person": "p30",
+      "device": "pupil-30-phone"
+    },
+    "p31": {
+      "person": "p31",
+      "device": "pupil-31-phone"
+    },
+    "p32": {
+      "person": "p32",
+      "device": "pupil-32-phone"
+    },
+    "p33": {
+      "person": "p33",
+      "device": "pupil-33-phone"
+    },
+    "p34": {
+      "person": "p34",
+      "device": "pupil-34-phone"
+    },
+    "p35": {
+      "person": "p35",
+      "device": "pupil-35-phone"
+    },
+    "p36": {
+      "person": "p36",
+      "device": "pupil-36-phone"
+    },
+    "p37": {
+      "person": "p37",
+      "device": "pupil-37-phone"
+    },
+    "p38": {
+      "person": "p38",
+      "device": "pupil-38-phone"
+    },
+    "p39": {
+      "person": "p39",
+      "device": "pupil-39-phone"
+    },
+    "p40": {
+      "person": "p40",
+      "device": "pupil-40-phone"
+    },
+    "p41": {
+      "person": "p41",
+      "device": "pupil-41-phone"
+    },
+    "p42": {
+      "person": "p42",
+      "device": "pupil-42-phone"
+    },
+    "p43": {
+      "person": "p43",
+      "device": "pupil-43-phone"
+    },
+    "p44": {
+      "person": "p44",
+      "device": "pupil-44-phone"
+    },
+    "p45": {
+      "person": "p45",
+      "device": "pupil-45-phone"
+    },
+    "p46": {
+      "person": "p46",
+      "device": "pupil-46-phone"
+    },
+    "p47": {
+      "person": "p47",
+      "device": "pupil-47-phone"
+    },
+    "p48": {
+      "person": "p48",
+      "device": "pupil-48-phone"
+    },
+    "p49": {
+      "person": "p49",
+      "device": "pupil-49-phone"
+    },
+    "p50": {
+      "person": "p50",
+      "device": "pupil-50-phone"
+    },
+    "p51": {
+      "person": "p51",
+      "device": "pupil-51-phone"
+    },
+    "p52": {
+      "person": "p52",
+      "device": "pupil-52-phone"
+    },
+    "p53": {
+      "person": "p53",
+      "device": "pupil-53-phone"
+    },
+    "p54": {
+      "person": "p54",
+      "device": "pupil-54-phone"
+    },
+    "p55": {
+      "person": "p55",
+      "device": "pupil-55-phone"
+    },
+    "p56": {
+      "person": "p56",
+      "device": "pupil-56-phone"
+    },
+    "benLaptop": {
+      "person": "ben",
+      "device": "ben-laptop-01"
+    }
+  },
+  "conversations": {
+    "class": {
+      "key": "group:class-4b"
+    }
+  },
+  "host": [],
+  "web": [
+    "anaLaptop",
+    "benPhone"
+  ],
+  "steps": [
+    {
+      "host": "conversations",
+      "data": {
+        "key": "group:class-4b",
+        "kind": "group",
+        "members": [
+          {
+            "id": "emp_Ana-01",
+            "state": "in",
+            "can": [
+              "send",
+              "attach",
+              "moderate"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "1042",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "a",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-1",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-2",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-3",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-4",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-5",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-6",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-7",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-8",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-9",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-10",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-11",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-12",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-13",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-14",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-15",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-16",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-17",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-18",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-19",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-20",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-21",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-22",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-23",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-24",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-25",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-26",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-27",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-28",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-29",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-30",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-31",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-32",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-33",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-34",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-35",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-36",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-37",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-38",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-39",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-40",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-41",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-42",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-43",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-44",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-45",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-46",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-47",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-48",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-49",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-50",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-51",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-52",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-53",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-54",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-55",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "pupil-56",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          }
+        ],
+        "context": {
+          "team": "class-4b"
+        },
+        "policy": {
+          "maxMembers": 256,
+          "leaseS": 86400
+        },
+        "rosterRev": 1764460860000
+      },
+      "answer": {
+        "id": "$conv:class",
+        "seq": 0
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "group:class-4b",
+        "context": {
+          "team": "class-4b"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:class",
+          "count": 60
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:class",
+        "clientId": "start",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-start",
+        "commit": {
+          "adds": [],
+          "removes": [],
+          "devices": {
+            "add": [],
+            "drop": []
+          }
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:start",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:class",
+        "clientId": "homework",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-homework",
+        "sealed": "sealed-homework"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:homework",
+          "conv": "$conv:class",
+          "seq": 2,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-homework",
+          "sealed": "sealed-homework"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:read",
+      "data": {
+        "conv": "$conv:class",
+        "seq": 2
+      },
+      "ack": {
+        "ok": true,
+        "read": 2,
+        "unread": 0
+      }
+    },
+    {
+      "at": "benLaptop",
+      "get": "msg:read",
+      "data": {
+        "conv": "$conv:class",
+        "user": "$ben",
+        "seq": 2
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "never": "msg:read"
+    },
+    {
+      "at": "caraLaptop",
+      "never": "msg:read"
+    },
+    {
+      "repeat": 56,
+      "at": "p{n}",
+      "never": "msg:read"
+    },
+    {
+      "at": "benLaptop",
+      "send": "msg:read",
+      "data": {
+        "conv": "$conv:class",
+        "seq": 1
+      },
+      "ack": {
+        "ok": true,
+        "read": 2,
+        "unread": 0
+      }
+    }
+  ]
+}

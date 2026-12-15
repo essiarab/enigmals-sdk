@@ -18,10 +18,11 @@ public struct NotifyPerson: Equatable {
 /// The people this phone was told of, in the app's group container (docs/design/
 /// phone-notification-avatars.md 6): one small JSON (the name, when it was said) and one JPEG a
 /// reference, each written whole, so the app and its notification extension share it and a hit reads
-/// two small files. At most `limit` people (200, about 2 MB): the oldest go. Nothing is read of the
+/// two small files. At most `limit` people (600, about 6 MB: a group of 256 and those who wrote
+/// elsewhere, docs/design/large-groups.md 8): the oldest go. Nothing is read of the
 /// files' dates and nothing is kept in UserDefaults. A file that cannot be read is no entry.
 public final class PeopleCache {
-    public static let limit = 200
+    public static let limit = 600
     /// The folder under the group container's Library/Caches
     public static let folderName = "enigmals-notify"
 

@@ -1,0 +1,35 @@
+{
+  "hostInterface": "2.6",
+  "kind": "event",
+  "name": "message.posted",
+  "case": "message.posted-to-many",
+  "title": "Ana wrote in her year group of 256: `to` is empty, `toCount` says 255 may read it",
+  "notes": "2.6: above 50 readers `to` is `[]` and `toCount` the number (a stream entry of 255 ids would be 10 KB). A host that needs each reader reads the roster (`groups/get`) or takes `conversation.unread`. Up to 50 readers `to` names them as before, and `toCount` may be absent.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "message.posted",
+    "at": 1764460860000,
+    "data": {
+      "conv": "665000000000000000000c93",
+      "key": "group:year-7",
+      "kind": "group",
+      "context": {
+        "team": "year-7"
+      },
+      "to": [],
+      "toCount": 255,
+      "message": {
+        "id": "665000000000000000000d97",
+        "seq": 12,
+        "from": "emp_Ana-01",
+        "device": "ana-laptop-01",
+        "kind": "application",
+        "at": 1764460860000,
+        "size": 96,
+        "files": 0
+      }
+    }
+  }
+}

@@ -73,6 +73,8 @@ The fields are the top level of each payload (`?`: optional).
 | `captions-shown` | `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `callId?` string (1 to 100 characters) or null, `on` boolean |
 | `meeting-start` | `groupId?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `peerId?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `invite?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 3 items) |
 | `meeting-invite` | `callId` string (1 to 100 characters), `userId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) |
+| `meeting-ask` | `callId` string (1 to 100 characters) |
+| `group-call:state` | `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) |
 | `meeting-join` | `callId` string (1 to 100 characters) |
 | `meeting-leave` | `callId` string (1 to 100 characters), `reason?` `"hang-up"`, `"inactive"`, `"relay-limit"`, `"connection-lost"`, `decline?` boolean |
 | `meeting-end` | `callId` string (1 to 100 characters), `reason` `"relay-limit"` |
@@ -127,6 +129,10 @@ The fields are the top level of each payload (`?`: optional).
 | `phone:checks` | `dev` string (1 to 100 characters) |
 | `meeting-upgraded` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) |
 | `meeting-people` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items) |
+| `meeting-asked` | `callId` string (1 to 100 characters), `user` object |
+| `meeting-admitted` | `callId` string (1 to 100 characters) |
+| `meeting-ask-over` | `callId` string (1 to 100 characters), `userId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `reason` `"no-answer"`, `"full"`, `"ended"` |
+| `group-call` | `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `callId` string (1 to 100 characters), `people` integer (0 to 4), `live` boolean |
 
 Acknowledged:
 
@@ -140,6 +146,8 @@ Acknowledged:
 | `phone:people-token` | `ok` `true`, `token` string (matching `^[A-Za-z0-9_-]{43}$`); or `ok` `false`, `code` `"not_enabled"`, `"not_found"` |
 | `meeting-start` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items); or `ok` `false` |
 | `meeting-join` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `rejoined?` boolean; or `ok` `false` |
+| `meeting-ask` | `ok` `true`; or `ok` `false`, `code?` `"full"`, `"asked"`, `"not_found"` |
+| `group-call:state` | `ok` `true`, `call` object or null; or `ok` `false` |
 
 ### A phone's session (`POST /api/calls/native/session`)
 
@@ -221,7 +229,7 @@ Below the service's minimum (426):
 | `code` | `"APP_TOO_OLD"` | yes |
 | `min` | `2` | yes |
 
-### Scenarios (31)
+### Scenarios (36)
 
 - `v2/call-protocol/answer-lost.json`: The callee answered here after another of its devices: told the call moved, it lets go quietly
 - `v2/call-protocol/answered-elsewhere.json`: Answered on another device of the callee: this window stops ringing, answers nothing and hangs nothing up
@@ -232,6 +240,11 @@ Below the service's minimum (426):
 - `v2/call-protocol/connection-lost.json`: A lost connection not back within 10 s: the call ends on both sides with the reason (one back by 9.9 s goes on)
 - `v2/call-protocol/context-kept.json`: A call's context: asked with what the page has, corrected by the host, and the host's given unchanged to the ring, the missed call, the phone's session and the events
 - `v2/call-protocol/declined.json`: A ring declined: the caller is told it was declined, nobody sends another hang-up
+- `v2/call-protocol/group-call-ask-no-answer.json`: Nobody answers Dan's ask to join: it lapses after 30 s at a heartbeat of the call, he may ask once more, and not a third time
+- `v2/call-protocol/group-call-ask-to-join.json`: Dan, a member who was not picked, asks to join while a seat is free; Ana adds him with one tap and his page joins at once, nothing rings
+- `v2/call-protocol/group-call-no-pick-refused.json`: A call from a group of more than four that picks nobody is refused (`pick`): nobody rings, not the first members of the list
+- `v2/call-protocol/group-call-pick.json`: A call from a group of more than four (60 members): Ana picks Ben and Cara, only they ring; Dan, not picked, sees the call's state and no ring
+- `v2/call-protocol/group-of-four-rings-all.json`: A call from a group of four rings the three others, as before: the pick is not read, and no bubble is told
 - `v2/call-protocol/guest-call.json`: A "Call me" link's guest rings its host: the host's side answers the guest id as a person's
 - `v2/call-protocol/hold.json`: The callee's phone takes a GSM call: its call is held (no audio, the connection and the heartbeat kept); the browser shows it and ends nothing
 - `v2/call-protocol/host-notice.json`: The host's own word to its own page: a host-notice to every page of the person, none to a phone's call socket

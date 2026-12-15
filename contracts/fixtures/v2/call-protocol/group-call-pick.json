@@ -1,0 +1,231 @@
+{
+  "protocol": 2,
+  "name": "group-call-pick",
+  "title": "A call from a group of more than four (60 members): Ana picks Ben and Cara, only they ring; Dan, not picked, sees the call's state and no ring",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "third": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "fourth": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "third": {
+      "person": "third",
+      "peer": "caller"
+    },
+    "fourth": {
+      "person": "fourth",
+      "peer": "caller"
+    }
+  },
+  "callId": "c-v2-pick",
+  "web": [
+    "caller"
+  ],
+  "needs": [],
+  "host": [
+    "members-large.json"
+  ],
+  "notes": "docs/design/large-groups.md 6: a call holds four people; in a group of more than four the caller picks one to three (`invite`), each one the host lets her ring beside the others (`authorize` with `alongside`), and nobody else is asked about or rung. The group's other members get `group-call` (how many are in it, whether it runs) at its start, at each coming and going, and at its end; a group the service keeps also gets one line in its chat (not here: the host keeps this group). The page opens its picker from the group's size (`needsPick`).",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "startGroupCall",
+      "group": "class-4b",
+      "invite": [
+        "$callee",
+        "$third"
+      ]
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "groupId": "class-4b",
+        "invite": [
+          "$callee",
+          "$third"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "invited"
+          },
+          {
+            "userId": "$third",
+            "name": "Cara Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "third",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "fourth",
+      "get": "group-call",
+      "data": {
+        "groupId": "class-4b",
+        "callId": "$meetingId",
+        "people": 1,
+        "live": true
+      }
+    },
+    {
+      "at": "fourth",
+      "unseen": "meeting-invite"
+    },
+    {
+      "told": "meeting.started",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "people": [
+          "$caller"
+        ]
+      }
+    },
+    {
+      "at": "callee",
+      "send": "meeting-join",
+      "data": {
+        "callId": "$meetingId"
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "class-4b",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$third",
+            "name": "Cara Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-joined",
+      "data": {
+        "callId": "$meetingId",
+        "userId": "$callee"
+      }
+    },
+    {
+      "at": "fourth",
+      "get": "group-call",
+      "data": {
+        "groupId": "class-4b",
+        "callId": "$meetingId",
+        "people": 2,
+        "live": true
+      }
+    },
+    {
+      "at": "third",
+      "send": "meeting-leave",
+      "data": {
+        "callId": "$meetingId",
+        "decline": true
+      }
+    },
+    {
+      "at": "callee",
+      "send": "meeting-leave",
+      "data": {
+        "callId": "$meetingId"
+      }
+    },
+    {
+      "at": "caller",
+      "get": "meeting-ended",
+      "data": {
+        "callId": "$meetingId",
+        "reason": "hang-up"
+      }
+    },
+    {
+      "at": "fourth",
+      "get": "group-call",
+      "data": {
+        "groupId": "class-4b",
+        "callId": "$meetingId",
+        "people": 0,
+        "live": false
+      }
+    },
+    {
+      "told": "meeting.ended",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "class-4b"
+      }
+    }
+  ]
+}

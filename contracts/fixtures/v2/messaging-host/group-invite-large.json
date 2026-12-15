@@ -1,0 +1,24 @@
+{
+  "hostInterface": "2.6",
+  "kind": "callback",
+  "name": "group",
+  "case": "invite-large",
+  "title": "Ben, an admin, asks Dan into a group of 40: `alongside` is empty and `alongsideCount` says 40",
+  "notes": "2.6: above 20 people asked and in, `alongside` is `[]` and `alongsideCount` says how many; the host reads the group (`groups/get`) when its rule needs them. `add` stays 1 to 19 a request: a page asks in turns. An admin asks as the owner does where the group's `invite` is `admins`; anyone in where it is `members`.",
+  "request": {
+    "v": 2,
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "action": "invite",
+    "add": [
+      "a"
+    ],
+    "alongside": [],
+    "alongsideCount": 40,
+    "group": "year-7"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true
+  }
+}

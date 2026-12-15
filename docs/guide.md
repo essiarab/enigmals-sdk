@@ -217,6 +217,17 @@ use the hooks of `@essiarab/enigmals-web/react`: `useConversation({ key })`, `us
 `useLinkPreview(url)`, `useLinkQa(code)`, `useGroups()`, `useQuietHours()`, and the others of `docs/design/web-client.md`. They answer state and functions,
 never an element. React is an optional peer: the root entry loads none.
 
+**A group of 256** (`samples/web/large/`, from release 0.23.0): the roster searched by name and
+drawn a screen at a time (`useGroupMembers`, `useWindowRows`), names and pictures from your own
+lookup (`ClientConfig.people`, `usePeople`), roles and settings (`useGroup`'s `role`, `settings`,
+`powers` and actions), mentions (`useMentions`), "Seen by" (`useReads`), a conversation's
+notifications (`useNotifySetting`), typing as names for two and a count beyond, the call's
+picker (`useCallPicker`), and the group's call: started with the people picked, asked to join from
+its bubble (`useGroupCall` of the call engine's hooks). The page runs on a made-up service and
+made-up engines inside it, so it opens with no stack
+(`http://localhost:5098/samples/web/large/`, or any server of the sample host). Step by step:
+[Quick start: your pages](quickstart/web.md#8-groups-of-up-to-256).
+
 **Words are yours.** The kit shows nothing and holds one sentence only: the protocol's standing
 notice `assistant`, in six languages, which `standingText` gives your call screen. An error is a
 code (`unavailable`, `refused`, `rate_limited`, ...); an event carries data. Your pages word both,

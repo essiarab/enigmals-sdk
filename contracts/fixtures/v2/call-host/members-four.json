@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.6",
+  "kind": "callback",
+  "name": "members",
+  "case": "four",
+  "title": "A team's group of four: Ana's call rings the three others, whoever she picks",
+  "notes": "A group of four or fewer is as before 2.6: its call rings every other member, and `meeting-start`'s `invite` is not read.",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01",
+    "groupId": "team-4"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "members": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042",
+      "a"
+    ]
+  }
+}

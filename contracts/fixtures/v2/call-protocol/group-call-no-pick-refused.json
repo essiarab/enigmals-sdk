@@ -1,0 +1,75 @@
+{
+  "protocol": 2,
+  "name": "group-call-no-pick-refused",
+  "title": "A call from a group of more than four that picks nobody is refused (`pick`): nobody rings, not the first members of the list",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "fourth": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "fourth": {
+      "person": "fourth",
+      "peer": "caller"
+    }
+  },
+  "callId": "c-v2-nopick",
+  "web": [
+    "caller"
+  ],
+  "needs": [],
+  "host": [
+    "members-large.json"
+  ],
+  "notes": "An older page (it sends no `invite`) shows the sentence and rings nobody: from the day the service ships, the wrong three never ring again (docs/design/large-groups.md 6.2).",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "startGroupCall",
+      "group": "class-4b"
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "groupId": "class-4b",
+        "invite": "$absent"
+      },
+      "ack": {
+        "ok": false,
+        "status": 400,
+        "msg": "Choose up to three people to call.",
+        "code": "pick"
+      }
+    },
+    {
+      "at": "callee",
+      "unseen": "meeting-invite"
+    },
+    {
+      "at": "fourth",
+      "unseen": "group-call"
+    },
+    {
+      "at": "caller",
+      "never": "meeting-heartbeat"
+    }
+  ]
+}

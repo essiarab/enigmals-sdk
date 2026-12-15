@@ -1,0 +1,303 @@
+{
+  "messaging": 2,
+  "name": "group-list-trimmed",
+  "title": "A group of 25: Dan, asked, sees it in his list with 20 of its people, his own row first, and how many; Ana reads it whole, its owner and admin first; above 20 only its leaders ask",
+  "notes": "0.23.0: a group of `grp:list` carries at most 20 member rows, the person's own first, and `count` (the people holding a place); `grp:get` gives them whole up to 50 and a page of 100 above (`after`, `next`), the owner and the admins first. A group's `invite` unsaid is `admins` above 20 people.",
+  "tenant": {
+    "groups": {
+      "max": 30
+    }
+  },
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    },
+    "gus": {
+      "id": "-gus_",
+      "name": "Gus Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "danLaptop": {
+      "person": "dan",
+      "device": "dan-laptop-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-7"
+    }
+  },
+  "host": [],
+  "web": [
+    "anaLaptop",
+    "danLaptop"
+  ],
+  "steps": [
+    {
+      "host": "groups",
+      "data": {
+        "groups": [
+          {
+            "id": "team-7",
+            "name": "Order A-1042",
+            "creator": "emp_Ana-01",
+            "members": [
+              {
+                "user": "emp_Ana-01",
+                "state": "joined",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460801000,
+                "joinedAt": 1764460801000,
+                "role": "admin"
+              },
+              {
+                "user": "pupil-01",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460802000,
+                "joinedAt": 1764460802000
+              },
+              {
+                "user": "pupil-02",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460803000,
+                "joinedAt": 1764460803000
+              },
+              {
+                "user": "pupil-03",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460804000,
+                "joinedAt": 1764460804000
+              },
+              {
+                "user": "pupil-04",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460805000,
+                "joinedAt": 1764460805000
+              },
+              {
+                "user": "pupil-05",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460806000,
+                "joinedAt": 1764460806000
+              },
+              {
+                "user": "pupil-06",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460807000,
+                "joinedAt": 1764460807000
+              },
+              {
+                "user": "pupil-07",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460808000,
+                "joinedAt": 1764460808000
+              },
+              {
+                "user": "pupil-08",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460809000,
+                "joinedAt": 1764460809000
+              },
+              {
+                "user": "pupil-09",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460810000,
+                "joinedAt": 1764460810000
+              },
+              {
+                "user": "pupil-10",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460811000,
+                "joinedAt": 1764460811000
+              },
+              {
+                "user": "pupil-11",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460812000,
+                "joinedAt": 1764460812000
+              },
+              {
+                "user": "pupil-12",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460813000,
+                "joinedAt": 1764460813000
+              },
+              {
+                "user": "pupil-13",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460814000,
+                "joinedAt": 1764460814000
+              },
+              {
+                "user": "pupil-14",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460815000,
+                "joinedAt": 1764460815000
+              },
+              {
+                "user": "pupil-15",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460816000,
+                "joinedAt": 1764460816000
+              },
+              {
+                "user": "pupil-16",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460817000,
+                "joinedAt": 1764460817000
+              },
+              {
+                "user": "pupil-17",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460818000,
+                "joinedAt": 1764460818000
+              },
+              {
+                "user": "pupil-18",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460819000,
+                "joinedAt": 1764460819000
+              },
+              {
+                "user": "pupil-19",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460820000,
+                "joinedAt": 1764460820000
+              },
+              {
+                "user": "pupil-20",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460821000,
+                "joinedAt": 1764460821000
+              },
+              {
+                "user": "pupil-21",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460822000,
+                "joinedAt": 1764460822000
+              },
+              {
+                "user": "pupil-22",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460823000,
+                "joinedAt": 1764460823000
+              },
+              {
+                "user": "a",
+                "state": "invited",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460840000
+              }
+            ],
+            "createdAt": 1764460800000,
+            "rosterRev": 1764460840000
+          }
+        ]
+      },
+      "answer": {
+        "kept": 1,
+        "ignored": 0
+      }
+    },
+    {
+      "at": "danLaptop",
+      "send": "grp:list",
+      "data": {},
+      "ack": {
+        "ok": true,
+        "groups": [
+          {
+            "id": "team-7",
+            "count": 25,
+            "mine": {
+              "state": "invited",
+              "role": "member"
+            },
+            "members": {
+              "$items": 20,
+              "first": {
+                "id": "$dan",
+                "state": "invited"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:get",
+      "data": {
+        "id": "team-7"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "count": 25,
+          "settings": {
+            "invite": "admins",
+            "send": "members"
+          },
+          "members": {
+            "$items": 25,
+            "first": {
+              "id": "$ana",
+              "role": "owner"
+            },
+            "last": {
+              "id": "$dan",
+              "state": "invited"
+            }
+          },
+          "next": "$absent"
+        }
+      }
+    }
+  ]
+}

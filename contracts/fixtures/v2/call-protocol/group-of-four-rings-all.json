@@ -1,0 +1,143 @@
+{
+  "protocol": 2,
+  "name": "group-of-four-rings-all",
+  "title": "A call from a group of four rings the three others, as before: the pick is not read, and no bubble is told",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "third": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "fourth": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "third": {
+      "person": "third",
+      "peer": "caller"
+    },
+    "fourth": {
+      "person": "fourth",
+      "peer": "caller"
+    }
+  },
+  "callId": "c-v2-four",
+  "web": [
+    "caller"
+  ],
+  "needs": [],
+  "host": [
+    "members-four.json"
+  ],
+  "notes": "Groups of four or fewer are unchanged by 0.23.0: everyone rings, whoever a page names in `invite`, and nothing of the large group's call (`group-call`, the chat's line, asking to join) is told.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "startGroupCall",
+      "group": "team-4",
+      "invite": [
+        "$callee"
+      ]
+    },
+    {
+      "at": "caller",
+      "send": "meeting-start",
+      "data": {
+        "groupId": "team-4",
+        "invite": [
+          "$callee"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "callId": "$meetingId",
+        "groupId": "team-4",
+        "relayLimit": null,
+        "people": [
+          {
+            "userId": "$caller",
+            "name": "Ana Fixture",
+            "image": null,
+            "state": "joined"
+          },
+          {
+            "userId": "$callee",
+            "name": "Ben Fixture",
+            "image": null,
+            "state": "invited"
+          },
+          {
+            "userId": "$third",
+            "name": "Cara Fixture",
+            "image": null,
+            "state": "invited"
+          },
+          {
+            "userId": "$fourth",
+            "name": "Dan Fixture",
+            "image": null,
+            "state": "invited"
+          }
+        ]
+      }
+    },
+    {
+      "at": "callee",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "team-4",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "third",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "team-4",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "fourth",
+      "get": "meeting-invite",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "team-4",
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "fourth",
+      "unseen": "group-call"
+    },
+    {
+      "told": "meeting.started",
+      "data": {
+        "callId": "$meetingId",
+        "groupId": "team-4",
+        "people": [
+          "$caller"
+        ]
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.5 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.6 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -547,27 +547,30 @@ Answer:
 | Field | Type | Required |
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
-| `members` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50 items) | yes |
+| `members` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 256 items) | yes |
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
-Cases (2):
+Cases (4):
 
+- `call-host/members-four.json`: A team's group of four: Ana's call rings the three others, whoever she picks
 - `call-host/members-group.json`: A group's members Ben may ring with its call
+- `call-host/members-large.json`: A class's group of 60 members Ana may ring with its call: more than 50 (2.6 answers up to 256); its call rings only the people she picks
 - `call-host/members-none.json`: Someone who is no member of the group: nobody to ring
 
-<details><summary>Example: `call-host/members-group.json`</summary>
+<details><summary>Example: `call-host/members-four.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
-    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-    "groupId": "team-7"
+    "user": "emp_Ana-01",
+    "groupId": "team-4"
   },
   "answer": {
     "v": 2,
     "members": [
+      "emp_Ana-01",
       "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
       "1042",
       "a"

@@ -1,0 +1,25 @@
+{
+  "hostInterface": "2.6",
+  "kind": "event",
+  "name": "group.changed",
+  "case": "group.changed-large",
+  "title": "A pupil joined the year group of 120: `members` is empty and `count` says 120",
+  "notes": "2.6: above 50 rows `members` is `[]` and `count` says how many people hold a place; a host that needs the rows reads the group (`groups/get`).",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "group.changed",
+    "at": 1764460920000,
+    "data": {
+      "group": "year-7",
+      "key": "group:year-7",
+      "name": "Year 7",
+      "action": "joined",
+      "by": "pupil-120",
+      "user": "pupil-120",
+      "members": [],
+      "count": 120
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "hostInterface": "2.6",
+  "kind": "api",
+  "name": "groups",
+  "method": "PUT",
+  "case": "groups-put-roles",
+  "title": "The host hands over a group with its roles and settings: Ben an admin, Cara read-only, only admins ask",
+  "notes": "2.6: a handed-over group's rows may say `role` (`admin`) and `quiet`, and the group `admins`, `invite` and `send`; rows to 512, people to the tenant's `max` and its ceiling. The roster stated from it gives the owner and the admins `moderate`, and a quiet row, or any member's where `send` is `admins`, no `send`. A group without them reads as before 2.6.",
+  "request": {
+    "v": 2,
+    "groups": [
+      {
+        "id": "team-9",
+        "name": "Order A-1044",
+        "creator": "emp_Ana-01",
+        "members": [
+          {
+            "user": "emp_Ana-01",
+            "state": "joined",
+            "by": null,
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460800000
+          },
+          {
+            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "joined",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460801000,
+            "role": "admin"
+          },
+          {
+            "user": "1042",
+            "state": "joined",
+            "by": "emp_Ana-01",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460802000,
+            "quiet": true
+          },
+          {
+            "user": "a",
+            "state": "invited",
+            "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "invitedAt": 1764460840000
+          }
+        ],
+        "createdAt": 1764460800000,
+        "rosterRev": 1764460840000,
+        "admins": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ],
+        "invite": "admins",
+        "send": "members"
+      }
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "kept": 1,
+    "ignored": 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "title": "The numbers of large groups (release 0.23.0, docs/design/large-groups.md 16.2), written once: the service's LIMITS.large and the kits' own limits are pinned equal to them. Sizes are counts unless said, times in milliseconds",
+  "hintsAbove": 20,
+  "largeAbove": 50,
+  "membersMax": 256,
+  "rowsMax": 512,
+  "devicesPerCommit": 50,
+  "manyDevices": 64,
+  "notifyEveryMs": 300000,
+  "readToldEveryMs": 30000,
+  "committerWaitMs": { "least": 2000, "more": 20000 },
+  "thumbLargeBytes": 8192,
+  "vaultKeysLarge": 50000,
+  "packetBytes": 1048576,
+  "notes": {
+    "hintsAbove": "members in: above it, live hints (typing, others' read marks) go to the watchers, notifications are coalesced, reads are on request",
+    "largeAbove": "members in: above it, what an older page cannot follow (a roster change as one row, the group information when asked, version 2 leaves alone); only a tenant whose ceiling is above 50 gets there",
+    "membersMax": "members in, a conversation or a group",
+    "rowsMax": "a roster's rows, a group's rows: those in and as many who left and still read up to then",
+    "devicesPerCommit": "devices one commit adds",
+    "manyDevices": "devices in the group: above it, key updates every 30 days and msg:got once a minute",
+    "notifyEveryMs": "one notification a reader a conversation, above hintsAbove, but for a message that names the reader",
+    "readToldEveryMs": "conversation.read to the host, a member a conversation, above hintsAbove",
+    "committerWaitMs": "a device that was not named waits `least`, and up to `more` again by a hash of its device, the conversation and the epoch, before it commits",
+    "thumbLargeBytes": "a picture's thumbnail above largeAbove",
+    "vaultKeysLarge": "keys the vault keeps of a conversation above largeAbove",
+    "packetBytes": "one socket packet"
+  }
+}

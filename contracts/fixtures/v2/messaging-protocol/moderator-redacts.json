@@ -1,0 +1,257 @@
+{
+  "messaging": 2,
+  "name": "moderator-redacts",
+  "title": "Ana moderates the group: she erases Ben's message, which Cara, who does not moderate, cannot",
+  "notes": "Messaging's host interface 2.6: a roster's `can` may hold `moderate` (a group's owner and admins): the member may redact any application entry of the conversation, a tombstone for everyone. Anyone may redact their own entry, as before.",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    },
+    "danLaptop": {
+      "person": "dan",
+      "device": "dan-laptop-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-7"
+    }
+  },
+  "host": [],
+  "web": [
+    "anaLaptop",
+    "benPhone"
+  ],
+  "steps": [
+    {
+      "host": "conversations",
+      "data": {
+        "key": "group:team-7",
+        "kind": "group",
+        "members": [
+          {
+            "id": "emp_Ana-01",
+            "state": "in",
+            "can": [
+              "send",
+              "attach",
+              "moderate"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "1042",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          }
+        ],
+        "context": {
+          "team": "team-7"
+        },
+        "policy": {
+          "maxMembers": 256,
+          "leaseS": 86400
+        },
+        "rosterRev": 1764460860000
+      },
+      "answer": {
+        "id": "$conv:group",
+        "seq": 0
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "group:team-7",
+        "context": {
+          "team": "team-7"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:group",
+          "count": 3,
+          "mine": {
+            "can": [
+              "send",
+              "attach",
+              "moderate"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:group",
+        "clientId": "start",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-start",
+        "commit": {
+          "adds": [],
+          "removes": [],
+          "devices": {
+            "add": [],
+            "drop": []
+          }
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:start",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:group",
+        "clientId": "spam",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-spam",
+        "sealed": "sealed-spam"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:spam",
+          "conv": "$conv:group",
+          "seq": 2,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "kind": "application",
+          "epoch": 1,
+          "body": "kf-spam",
+          "sealed": "sealed-spam"
+        }
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:group",
+        "id": "$msg:spam"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:group",
+        "id": "$msg:start"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:group",
+        "id": "$msg:spam"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:spam",
+          "seq": 2,
+          "body": "",
+          "sealed": "",
+          "redactedAt": "*"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "msg:changed",
+      "data": {
+        "conv": "$conv:group",
+        "message": {
+          "id": "$msg:spam",
+          "sealed": "",
+          "redactedAt": "*"
+        }
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "get": "msg:changed",
+      "data": {
+        "conv": "$conv:group",
+        "message": {
+          "id": "$msg:spam",
+          "sealed": ""
+        }
+      }
+    },
+    {
+      "told": "message.changed",
+      "data": {
+        "conv": "$conv:group",
+        "key": "group:team-7",
+        "id": "$msg:spam",
+        "change": "redacted"
+      }
+    }
+  ]
+}

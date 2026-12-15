@@ -1,0 +1,44 @@
+{
+  "hostInterface": "2.6",
+  "kind": "event",
+  "name": "group.changed",
+  "case": "group.changed-role",
+  "title": "Ana made Ben an admin of her group",
+  "notes": "2.6: the actions `role` (an admin named or unnamed: `user`), `set` (the group's name or settings changed) and `quiet` (a member made read-only or let send again: `user`); `members` carries each row's `role` and `quiet`, `count` the people holding a place. Optional to handle; a host of 2.5 ignores the actions it does not know.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "group.changed",
+    "at": 1764460900000,
+    "data": {
+      "group": "team-7",
+      "key": "group:team-7",
+      "name": "Order A-1042",
+      "action": "role",
+      "by": "emp_Ana-01",
+      "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "members": [
+        {
+          "user": "emp_Ana-01",
+          "state": "joined"
+        },
+        {
+          "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "state": "joined",
+          "role": "admin"
+        },
+        {
+          "user": "1042",
+          "state": "joined",
+          "quiet": true
+        },
+        {
+          "user": "a",
+          "state": "invited"
+        }
+      ],
+      "count": 4
+    }
+  }
+}

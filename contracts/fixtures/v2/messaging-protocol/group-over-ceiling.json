@@ -1,0 +1,149 @@
+{
+  "messaging": 2,
+  "name": "group-over-ceiling",
+  "title": "A tenant whose ceiling is 3: a group of 4 handed over is ignored, Ana's group of 4 refused before the host is asked, her group of 3 made",
+  "notes": "0.23.0 (docs/design/large-groups.md 16.6): a tenant's ceiling (the registry's `messaging.ceiling`, 2 to 256, 50 unless its operator says more) bounds the groups the service keeps as it bounds the rosters a host states: a group holds at most the smaller of the tenant's `max` and its ceiling (`too_large`).",
+  "tenant": {
+    "groups": {
+      "invite": "members",
+      "moderate": true,
+      "lapseDays": 30
+    },
+    "ceiling": 3
+  },
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    },
+    "gus": {
+      "id": "-gus_",
+      "name": "Gus Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-7"
+    }
+  },
+  "host": [
+    "group-create.json"
+  ],
+  "web": [
+    "anaLaptop"
+  ],
+  "steps": [
+    {
+      "host": "groups",
+      "data": {
+        "groups": [
+          {
+            "id": "team-7",
+            "name": "Order A-1042",
+            "creator": "emp_Ana-01",
+            "members": [
+              {
+                "user": "emp_Ana-01",
+                "state": "joined",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460801000,
+                "joinedAt": 1764460801000
+              },
+              {
+                "user": "1042",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460802000,
+                "joinedAt": 1764460802000
+              },
+              {
+                "user": "a",
+                "state": "invited",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460840000
+              }
+            ],
+            "createdAt": 1764460800000,
+            "rosterRev": 1764460840000
+          }
+        ]
+      },
+      "answer": {
+        "kept": 0,
+        "ignored": 1
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:create",
+      "data": {
+        "name": "Team",
+        "people": [
+          "$ben",
+          "$cara",
+          "$dan"
+        ]
+      },
+      "ack": {
+        "ok": false,
+        "code": "too_large"
+      }
+    },
+    {
+      "asked": "group",
+      "count": 0
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:create",
+      "data": {
+        "name": "Team",
+        "people": [
+          "$ben",
+          "$cara"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "count": 3,
+          "mine": {
+            "role": "owner"
+          },
+          "settings": {
+            "invite": "members",
+            "send": "members"
+          }
+        }
+      }
+    },
+    {
+      "asked": "group",
+      "count": 1
+    }
+  ]
+}

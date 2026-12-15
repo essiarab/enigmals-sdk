@@ -1,0 +1,262 @@
+{
+  "messaging": 2,
+  "name": "group-admins",
+  "title": "Ana names Ben an admin: he takes Dan's invitation back and cannot remove Ana; Cara, a member, names nobody; unnamed, Ben removes nobody",
+  "notes": "0.23.0 (docs/design/large-groups.md 7): an owner (the creator's place) and up to the tenant's `admins` admins, whom the owner alone names (`grp:role`); an admin removes members and takes invitations back, only the owner removes an admin, nobody the owner. The roster the service states gives the owner and the admins `moderate`. The tenant's groups the service keeps with their defaults (`tenant`: the settings this scenario's tenant is made with).",
+  "tenant": {
+    "groups": {}
+  },
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    },
+    "gus": {
+      "id": "-gus_",
+      "name": "Gus Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-7"
+    }
+  },
+  "host": [],
+  "web": [
+    "anaLaptop",
+    "benPhone",
+    "caraLaptop"
+  ],
+  "steps": [
+    {
+      "host": "groups",
+      "data": {
+        "groups": [
+          {
+            "id": "team-7",
+            "name": "Order A-1042",
+            "creator": "emp_Ana-01",
+            "members": [
+              {
+                "user": "emp_Ana-01",
+                "state": "joined",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460801000,
+                "joinedAt": 1764460801000
+              },
+              {
+                "user": "1042",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460802000,
+                "joinedAt": 1764460802000
+              },
+              {
+                "user": "a",
+                "state": "invited",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460840000
+              }
+            ],
+            "createdAt": 1764460800000,
+            "rosterRev": 1764460840000
+          }
+        ]
+      },
+      "answer": {
+        "kept": 1,
+        "ignored": 0
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:role",
+      "data": {
+        "id": "team-7",
+        "user": "$ben",
+        "role": "admin"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "id": "team-7",
+          "creator": "$ana",
+          "admins": [
+            "$ben"
+          ],
+          "mine": {
+            "state": "joined",
+            "role": "owner"
+          },
+          "count": 4
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "grp:changed",
+      "data": {
+        "id": "team-7",
+        "action": "role",
+        "user": "$ben"
+      }
+    },
+    {
+      "told": "group.changed",
+      "data": {
+        "group": "team-7",
+        "action": "role",
+        "by": "$ana",
+        "user": "$ben",
+        "count": 4
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "grp:get",
+      "data": {
+        "id": "team-7"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "mine": {
+            "role": "admin"
+          },
+          "members": {
+            "$items": 4,
+            "first": {
+              "id": "$ana",
+              "state": "joined",
+              "role": "owner"
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "grp:remove",
+      "data": {
+        "id": "team-7",
+        "user": "$dan"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "count": 3
+        }
+      }
+    },
+    {
+      "told": "group.changed",
+      "data": {
+        "group": "team-7",
+        "action": "removed",
+        "by": "$ben",
+        "user": "$dan"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "grp:remove",
+      "data": {
+        "id": "team-7",
+        "user": "$ana"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "grp:role",
+      "data": {
+        "id": "team-7",
+        "user": "$cara",
+        "role": "admin"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:role",
+      "data": {
+        "id": "team-7",
+        "user": "$ana",
+        "role": "admin"
+      },
+      "ack": {
+        "ok": false,
+        "code": "invalid"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:role",
+      "data": {
+        "id": "team-7",
+        "user": "$ben",
+        "role": "member"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "admins": []
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "grp:remove",
+      "data": {
+        "id": "team-7",
+        "user": "$cara"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "asked": "group",
+      "count": 0
+    }
+  ]
+}

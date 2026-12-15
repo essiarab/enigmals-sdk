@@ -109,6 +109,9 @@ Answer:
 | `list.devices[].key` | string (matching `^[A-Za-z0-9_-]{122}$`) | yes |
 | `list.devices[].addedAt` | integer (0 or more) | yes |
 | `list.devices[].sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `list.devices[].mls` | object | no |
+| `list.devices[].mls.key` | string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `list.devices[].mls.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `list.lost` | list of string (matching `^[A-Za-z0-9_-]{22}$`) (at most 50 items) | yes |
 | `list.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `log` | list of object (at most 10000 items) | yes |

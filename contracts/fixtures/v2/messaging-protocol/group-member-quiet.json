@@ -1,0 +1,232 @@
+{
+  "messaging": 2,
+  "name": "group-member-quiet",
+  "title": "Ben, an admin of the group the host handed over, makes Cara read-only; he cannot make Ana read-only, Cara cannot make Dan; Ana lets Cara send again",
+  "notes": "0.23.0: the owner or an admin makes a member read-only (`grp:quiet`), never the owner nor an admin: the member's `can` loses `send`. A group handed over (`groups`, 2.6) keeps its rows' `role` and `quiet` and its `admins`, `invite` and `send`.",
+  "tenant": {
+    "groups": {}
+  },
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    },
+    "gus": {
+      "id": "-gus_",
+      "name": "Gus Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-7"
+    }
+  },
+  "host": [],
+  "web": [
+    "anaLaptop",
+    "benPhone",
+    "caraLaptop"
+  ],
+  "steps": [
+    {
+      "host": "groups",
+      "data": {
+        "groups": [
+          {
+            "id": "team-7",
+            "name": "Order A-1042",
+            "creator": "emp_Ana-01",
+            "members": [
+              {
+                "user": "emp_Ana-01",
+                "state": "joined",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460801000,
+                "joinedAt": 1764460801000,
+                "role": "admin"
+              },
+              {
+                "user": "a",
+                "state": "invited",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460840000
+              },
+              {
+                "user": "1042",
+                "state": "joined",
+                "by": "emp_Ana-01",
+                "invitedAt": 1764460802000,
+                "joinedAt": 1764460802000
+              }
+            ],
+            "createdAt": 1764460800000,
+            "rosterRev": 1764460840000,
+            "admins": [
+              "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+            ],
+            "invite": "admins",
+            "send": "members"
+          }
+        ]
+      },
+      "answer": {
+        "kept": 1,
+        "ignored": 0
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "grp:quiet",
+      "data": {
+        "id": "team-7",
+        "user": "$cara",
+        "on": true
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "settings": {
+            "invite": "admins",
+            "send": "members"
+          },
+          "members": {
+            "$items": 4,
+            "last": {
+              "id": "$cara",
+              "state": "joined",
+              "quiet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "get": "grp:changed",
+      "data": {
+        "id": "team-7",
+        "action": "quiet",
+        "user": "$cara"
+      }
+    },
+    {
+      "told": "group.changed",
+      "data": {
+        "group": "team-7",
+        "action": "quiet",
+        "by": "$ben",
+        "user": "$cara"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "group:team-7"
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "sendable": false
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "grp:quiet",
+      "data": {
+        "id": "team-7",
+        "user": "$ana",
+        "on": true
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "grp:quiet",
+      "data": {
+        "id": "team-7",
+        "user": "$dan",
+        "on": true
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "grp:invite",
+      "data": {
+        "id": "team-7",
+        "people": [
+          "$gus"
+        ]
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "grp:quiet",
+      "data": {
+        "id": "team-7",
+        "user": "$cara",
+        "on": false
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "group:team-7"
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "sendable": true
+        }
+      }
+    }
+  ]
+}

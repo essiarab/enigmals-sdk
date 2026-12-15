@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.5 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.6 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -136,31 +136,33 @@ Answer:
 | `key` | string (1 to 200 characters) | yes | `v` is `2`, `allow` is `true` |
 | `kind` | `"direct"`, `"group"` | yes | `v` is `2`, `allow` is `true` |
 | `pair` | list of 2: id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no | `v` is `2`, `allow` is `true` |
-| `members` | list of object (1 to 50 items) | yes | `v` is `2`, `allow` is `true` |
+| `members` | list of object (1 to 512 items) | yes | `v` is `2`, `allow` is `true` |
 | `members[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes | `v` is `2`, `allow` is `true` |
 | `members[].state` | `"in"`, `"invited"`, `"left"`, `"removed"` | yes | `v` is `2`, `allow` is `true` |
-| `members[].can` | list of `"send"`, `"attach"`, `"pin"` (at most 2 items) | yes | `v` is `2`, `allow` is `true` |
+| `members[].can` | list of `"send"`, `"attach"`, `"pin"`, `"moderate"` (at most 4 items) | yes | `v` is `2`, `allow` is `true` |
 | `members[].from` | `"start"`, `"now"` | yes | `v` is `2`, `allow` is `true` |
 | `members[].until` | `"now"` | no | `v` is `2`, `allow` is `true` |
 | `members[].share` | integer (0 or more) | no | `v` is `2`, `allow` is `true` |
 | `context` | object or null | yes | `v` is `2`, `allow` is `true` |
 | `policy` | object | yes | `v` is `2`, `allow` is `true` |
-| `policy.maxMembers` | integer (2 to 50) | yes | `v` is `2`, `allow` is `true` |
+| `policy.maxMembers` | integer (2 to 256) | yes | `v` is `2`, `allow` is `true` |
 | `policy.leaseS` | integer (60 or more) | yes | `v` is `2`, `allow` is `true` |
 | `rosterRev` | integer (0 or more) | yes | `v` is `2`, `allow` is `true` |
 | `v` | `2` | yes | `v` is `2`, `allow` is `false` |
 | `allow` | `false` | yes | `v` is `2`, `allow` is `false` |
 
-Cases (14):
+Cases (16):
 
 - `messaging-host/converse-admin.json`: Eve, an administrator, opens a support conversation with Ben
 - `messaging-host/converse-blocked.json`: Dan opens a conversation with Ben, who blocked him: refused, nothing else said
+- `messaging-host/converse-class.json`: Ana opens her class: 22 people in (above the 20 of live hints), Ana and Ben moderate
 - `messaging-host/converse-colleague.json`: Ana opens her conversation with Cara, a colleague of her team
 - `messaging-host/converse-contact.json`: Dan opens his direct conversation with Ana, whom he may reach
 - `messaging-host/converse-demo.json`: Gus, a demo account, opens his order's chat with Ana: he may send, never attach
 - `messaging-host/converse-direct-allowed.json`: Ben opens his direct conversation with Ana: allowed because they share an order
 - `messaging-host/converse-group.json`: Ana opens her group: Ana, Ben and Cara joined, Dan invited (he reads nothing until he accepts)
 - `messaging-host/converse-handover.json`: Cara took Ben's conversation over from Ana: Cara and Ben in, Ana left at the hand-over
+- `messaging-host/converse-large.json`: Ana opens her year group: 256 people in, four who left and still read up to then; Ana and Ben moderate
 - `messaging-host/converse-not-member.json`: Dan opens Ana and Ben's order's chat: refused
 - `messaging-host/converse-order-and-direct.json`: Dan opens his order's chat with Ana, whom he may also reach directly
 - `messaging-host/converse-order-other-side.json`: Ben opens the same chat first: the same roster
@@ -324,6 +326,7 @@ Request:
 | `add` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 19 items) | yes |
 | `alongside` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 20 items) | yes |
 | `group` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
+| `alongsideCount` | integer (0 or more) | no |
 
 Answer:
 
@@ -334,11 +337,12 @@ Answer:
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
-Cases (3):
+Cases (4):
 
 - `messaging-host/group-accept.json`: Dan accepts Ana's invitation: the host is asked again whether he may come in beside those in it now
 - `messaging-host/group-create.json`: Ana makes a group with Ben and Cara: the host allows it
 - `messaging-host/group-invite-blocked.json`: Ana asks Dan into the group where Ben is: Dan blocked Ben, so the host refuses
+- `messaging-host/group-invite-large.json`: Ben, an admin, asks Dan into a group of 40: `alongside` is empty and `alongsideCount` says 40
 
 <details><summary>Example: `messaging-host/group-accept.json`</summary>
 
@@ -405,16 +409,16 @@ Request:
 | `key` | string (1 to 200 characters) | yes |
 | `kind` | `"direct"`, `"group"` | yes |
 | `pair` | list of 2: id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
-| `members` | list of object (1 to 50 items) | yes |
+| `members` | list of object (1 to 512 items) | yes |
 | `members[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `members[].state` | `"in"`, `"invited"`, `"left"`, `"removed"` | yes |
-| `members[].can` | list of `"send"`, `"attach"`, `"pin"` (at most 2 items) | yes |
+| `members[].can` | list of `"send"`, `"attach"`, `"pin"`, `"moderate"` (at most 4 items) | yes |
 | `members[].from` | `"start"`, `"now"` | yes |
 | `members[].until` | `"now"` | no |
 | `members[].share` | integer (0 or more) | no |
 | `context` | object or null | yes |
 | `policy` | object | yes |
-| `policy.maxMembers` | integer (2 to 50) | yes |
+| `policy.maxMembers` | integer (2 to 256) | yes |
 | `policy.leaseS` | integer (60 or more) | yes |
 | `rosterRev` | integer (0 or more) | yes |
 | `closed` | boolean | no |
@@ -429,10 +433,11 @@ Answer:
 | `seq` | integer (0 or more) | yes |
 | `ignored` | boolean | no |
 
-Cases (4):
+Cases (5):
 
 - `messaging-host/api-conversations-closed.json`: The pair's order was closed: the conversation is closed, both told
 - `messaging-host/api-conversations-invite.json`: Dan accepted the group's invitation: the whole roster, Dan in and reading from now
+- `messaging-host/api-conversations-large.json`: Acme states a class of 60: the conversation is made, nothing written in it yet
 - `messaging-host/api-conversations-older.json`: A roster older than the one held: ignored
 - `messaging-host/api-conversations-share.json`: Ana handed Ben's conversation to Cara: Cara in from the start, Ana left and sharing the history's keys with her for a week (`share`, added for M4)
 
@@ -1071,6 +1076,7 @@ Answer:
 | `messages[].system.data` | object | yes |
 | `messages[].legacy` | boolean | no |
 | `messages[].redactedAt` | integer (0 or more) | no |
+| `messages[].for` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | no |
 | `messages[].at` | integer (0 or more) | yes |
 | `devices` | list of object (at most 100 items) | no |
 | `devices[].kind` | `"browser"`, `"app"` | yes |
@@ -1090,9 +1096,11 @@ Answer:
 | `groups[].invitedAt` | integer (0 or more) | yes |
 | `groups[].joinedAt` | integer (0 or more) or null | yes |
 | `groups[].leftAt` | integer (0 or more) or null | yes |
-| `groups[].others` | list of object (at most 50 items) | yes |
+| `groups[].others` | list of object (at most 512 items) | yes |
 | `groups[].others[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].others[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `groups[].others[].role` | `"admin"` | no |
+| `groups[].others[].quiet` | boolean | no |
 
 Cases (3):
 
@@ -1224,15 +1232,21 @@ Request:
 | `groups[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].name` | string (at most 60 characters) | yes |
 | `groups[].creator` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
-| `groups[].members` | list of object (1 to 50 items) | yes |
+| `groups[].members` | list of object (1 to 512 items) | yes |
 | `groups[].members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
 | `groups[].members[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | no |
 | `groups[].members[].invitedAt` | integer (0 or more) | no |
 | `groups[].members[].joinedAt` | integer (0 or more) or null | no |
 | `groups[].members[].leftAt` | integer (0 or more) or null | no |
+| `groups[].members[].role` | `"admin"` | no |
+| `groups[].members[].quiet` | boolean | no |
 | `groups[].createdAt` | integer (0 or more) | yes |
 | `groups[].rosterRev` | integer (0 or more) | yes |
+| `groups[].admins` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50 items) | no |
+| `groups[].invite` | `"admins"`, `"members"` | no |
+| `groups[].send` | `"admins"`, `"members"` | no |
+| `groups[].count` | integer (0 or more) | no |
 
 Answer:
 
@@ -1242,11 +1256,12 @@ Answer:
 | `kept` | integer (0 or more) | yes |
 | `ignored` | integer (0 or more) | yes |
 
-Cases (1):
+Cases (2):
 
+- `messaging-host/api-groups-put-roles.json`: The host hands over a group with its roles and settings: Ben an admin, Cara read-only, only admins ask
 - `messaging-host/api-groups.json`: The host hands over the groups it kept: the first is kept, the second the service holds at a later revision already
 
-<details><summary>Example: `messaging-host/api-groups.json`</summary>
+<details><summary>Example: `messaging-host/api-groups-put-roles.json`</summary>
 
 ```json
 {
@@ -1254,8 +1269,8 @@ Cases (1):
     "v": 2,
     "groups": [
       {
-        "id": "team-7",
-        "name": "Order A-1042",
+        "id": "team-9",
+        "name": "Order A-1044",
         "creator": "emp_Ana-01",
         "members": [
           {
@@ -1270,54 +1285,38 @@ Cases (1):
             "state": "joined",
             "by": "emp_Ana-01",
             "invitedAt": 1764460800000,
-            "joinedAt": 1764460801000
+            "joinedAt": 1764460801000,
+            "role": "admin"
           },
           {
             "user": "1042",
-            "state": "left",
+            "state": "joined",
             "by": "emp_Ana-01",
             "invitedAt": 1764460800000,
             "joinedAt": 1764460802000,
-            "leftAt": 1764460830000
+            "quiet": true
           },
           {
             "user": "a",
             "state": "invited",
-            "by": "emp_Ana-01",
+            "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
             "invitedAt": 1764460840000
           }
         ],
         "createdAt": 1764460800000,
-        "rosterRev": 1764460860000
-      },
-      {
-        "id": "team-8",
-        "name": "Order A-1043",
-        "creator": "emp_Ana-01",
-        "members": [
-          {
-            "user": "emp_Ana-01",
-            "state": "joined",
-            "by": null,
-            "invitedAt": 1764460800000,
-            "joinedAt": 1764460800000
-          },
-          {
-            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-            "state": "invited",
-            "by": "emp_Ana-01",
-            "invitedAt": 1764460800000
-          }
+        "rosterRev": 1764460840000,
+        "admins": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
         ],
-        "createdAt": 1764460800000,
-        "rosterRev": 1764460800000
+        "invite": "admins",
+        "send": "members"
       }
     ]
   },
   "answer": {
     "v": 2,
     "kept": 1,
-    "ignored": 1
+    "ignored": 0
   }
 }
 ```
@@ -1385,33 +1384,86 @@ Answer:
 | `key` | string (1 to 200 characters) | yes |
 | `name` | string (at most 60 characters) | yes |
 | `creator` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
-| `members` | list of object (at most 50 items) | yes |
+| `members` | list of object (at most 512 items) | yes |
 | `members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
 | `members[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
 | `members[].invitedAt` | integer (0 or more) | yes |
 | `members[].joinedAt` | integer (0 or more) or null | yes |
 | `members[].leftAt` | integer (0 or more) or null | yes |
+| `members[].role` | `"admin"` | no |
+| `members[].quiet` | boolean | no |
 | `createdAt` | integer (0 or more) | yes |
 | `rosterRev` | integer (0 or more) | yes |
+| `admins` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50 items) | no |
+| `invite` | `"admins"`, `"members"` | no |
+| `send` | `"admins"`, `"members"` | no |
+| `count` | integer (0 or more) | no |
 
-Cases (2):
+Cases (3):
 
+- `messaging-host/api-groups-get-admins.json`: The host reads Ana's group with its roles: Ben an admin, Cara read-only, Dan asked by Ben; only admins ask, everyone sends
 - `messaging-host/api-groups-get-unknown.json`: A group the service does not keep: not found
 - `messaging-host/api-groups-get.json`: The host reads one of the groups the service keeps: its name, who made it, and every row
 
-<details><summary>Example: `messaging-host/api-groups-get-unknown.json`</summary>
+<details><summary>Example: `messaging-host/api-groups-get-admins.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
-    "id": "team-9"
+    "id": "team-7"
   },
-  "status": 404,
   "answer": {
     "v": 2,
-    "code": "not_found"
+    "id": "team-7",
+    "key": "group:team-7",
+    "name": "Order A-1042",
+    "creator": "emp_Ana-01",
+    "members": [
+      {
+        "user": "emp_Ana-01",
+        "state": "joined",
+        "by": null,
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460800000,
+        "leftAt": null
+      },
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "joined",
+        "by": "emp_Ana-01",
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460801000,
+        "leftAt": null,
+        "role": "admin"
+      },
+      {
+        "user": "1042",
+        "state": "joined",
+        "by": "emp_Ana-01",
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460802000,
+        "leftAt": null,
+        "quiet": true
+      },
+      {
+        "user": "a",
+        "state": "invited",
+        "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "invitedAt": 1764460840000,
+        "joinedAt": null,
+        "leftAt": null
+      }
+    ],
+    "createdAt": 1764460800000,
+    "rosterRev": 1764460840000,
+    "admins": [
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "invite": "admins",
+    "send": "members",
+    "count": 4
   }
 }
 ```
@@ -1442,15 +1494,21 @@ Answer:
 | `groups[].key` | string (1 to 200 characters) | yes |
 | `groups[].name` | string (at most 60 characters) | yes |
 | `groups[].creator` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
-| `groups[].members` | list of object (at most 50 items) | yes |
+| `groups[].members` | list of object (at most 512 items) | yes |
 | `groups[].members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
 | `groups[].members[].by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
 | `groups[].members[].invitedAt` | integer (0 or more) | yes |
 | `groups[].members[].joinedAt` | integer (0 or more) or null | yes |
 | `groups[].members[].leftAt` | integer (0 or more) or null | yes |
+| `groups[].members[].role` | `"admin"` | no |
+| `groups[].members[].quiet` | boolean | no |
 | `groups[].createdAt` | integer (0 or more) | yes |
 | `groups[].rosterRev` | integer (0 or more) | yes |
+| `groups[].admins` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50 items) | no |
+| `groups[].invite` | `"admins"`, `"members"` | no |
+| `groups[].send` | `"admins"`, `"members"` | no |
+| `groups[].count` | integer (0 or more) | no |
 | `next` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
 
 Cases (2):
@@ -1655,12 +1713,13 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (6):
+Cases (7):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
 - `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows
+- `messaging-host/api-status-interfaces-2-6.json`: The service tells its host API's version, 2.6, and every call it knows
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 
@@ -1728,6 +1787,7 @@ Cases (6):
 | `kind` | `"direct"`, `"group"` | yes |
 | `context` | object or null | yes |
 | `to` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50 items) | yes |
+| `toCount` | integer (0 or more) | no |
 | `first` | boolean | no |
 | `message` | object | yes |
 | `message.id` | id (1 to 64 of `A-Z a-z 0-9 _ -`) | yes |
@@ -1739,9 +1799,10 @@ Cases (6):
 | `message.size` | integer (0 or more) | yes |
 | `message.files` | integer (0 or more) | yes |
 
-Cases (1):
+Cases (2):
 
 - `messaging-host/event-message-posted.json`: Ana wrote to Ben: the host decides the alerts (push, browser notification, unread e-mail) from this alone
+- `messaging-host/event-message-to-many.json`: Ana wrote in her year group of 256: `to` is empty, `toCount` says 255 may read it
 
 <details><summary>Example: `messaging-host/event-message-posted.json`</summary>
 
@@ -1934,18 +1995,23 @@ Cases (1):
 | `group` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `key` | string (1 to 200 characters) | yes |
 | `name` | string (at most 60 characters) | yes |
-| `action` | `"created"`, `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"`, `"deleted"` | yes |
+| `action` | `"created"`, `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"`, `"deleted"`, `"role"`, `"set"`, `"quiet"` | yes |
 | `by` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null | yes |
 | `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
 | `added` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 19 items) | no |
 | `members` | list of object (at most 50 items) | yes |
 | `members[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `members[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `members[].role` | `"admin"` | no |
+| `members[].quiet` | boolean | no |
+| `count` | integer (0 or more) | no |
 | `ended` | `true` | no |
 
-Cases (2):
+Cases (4):
 
 - `messaging-host/event-group-changed-ended.json`: Ana's account was deleted and nobody else was in her group: it went, with its conversation
+- `messaging-host/event-group-changed-large.json`: A pupil joined the year group of 120: `members` is empty and `count` says 120
+- `messaging-host/event-group-changed-role.json`: Ana made Ben an admin of her group
 - `messaging-host/event-group-changed.json`: Ana asked Dan into the group: the host may send its own notification of the invitation
 
 <details><summary>Example: `messaging-host/event-group-changed-ended.json`</summary>
