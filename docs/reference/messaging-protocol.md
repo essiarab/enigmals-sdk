@@ -106,6 +106,7 @@ What the directory sends:
 | Event | Fields |
 | :--- | :--- |
 | `id:changed` | `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `gen` integer (1 or more), `rev` integer (1 or more) |
+| `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
 ### Scenarios (67)

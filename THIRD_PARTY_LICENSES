@@ -288,5 +288,8 @@ safe-buffer	5.2.1	MIT
 semver	7.8.6	ISC
 zod	4.6.7	MIT
 
+## @essiarab/enigmals-ui: npm dependencies
+# none: the screens SDK bundles no npm package and depends on none (the web kit is its peer, React an optional one of its react entry)
+
 ## Conditions
 # MPL-2.0: file-level copyleft: its files stay unmodified (or their changes are published under MPL-2.0), and their source is offered with the notice

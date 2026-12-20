@@ -5,6 +5,7 @@ each device, two-person calls, small meetings, rooms and call links. It draws no
 word: you keep your screens, your words and your theme; the kit gives state, functions and codes.
 Two samples use it, one in plain JavaScript and one in React: [`samples/web/`](../../samples/web/).
 
+
 Before this page: your server signs a call token for each person
 ([your server, step 3](host-server.md#3-sign-a-call-token-for-each-person)).
 

@@ -44,8 +44,9 @@ keeps, with the optional callback `group`), `presence:choose` to call protocol 2
 events to messaging protocol 2. **Release 0.20.0** adds the calls' host interface 2.5 (the phones
 the service keeps, quiet hours for notifications, a block that closes rooms) and messaging's 2.5 (a
 reported file's checked type, `notify`'s `hold`, a host's read of its groups), and `phone:pair`,
-`phone:people-token`, `phone:checks`, `quiet:get` and `quiet:set` to call protocol 2. All of it is
-additive: a host of an earlier 2.x is served as before.
+`phone:people-token`, `phone:checks`, `quiet:get` and `quiet:set` to call protocol 2. **Release 0.24.0**
+adds messaging's host interface 2.7: a roster's member may be `quiet`, one who reads along and whose
+read position nobody else is told. All of it is additive: a host of an earlier 2.x is served as before.
 
 ## Inside a version: only additions
 

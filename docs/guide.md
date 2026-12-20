@@ -1,8 +1,9 @@
 # EnigmaLS: a developer's guide
 
 EnigmaLS gives an app calls, meetings and end-to-end encrypted messaging, inside the app's own
-pages and phone apps. It gives the framework and the interfaces; it draws nothing and says no word
-to a person. Your app keeps its screens, its words, its theme, its accounts and its sign-in.
+pages and phone apps. It gives the framework and the interfaces; the web kit draws nothing and says no
+word to a person. Your app keeps its screens, its words, its theme, its accounts and its sign-in.
+
 
 This guide is the entry to every document for developers. Two samples show it all with a made-up
 app (the tenant `sample`, three made-up people): one in plain JavaScript and one in React
@@ -36,7 +37,7 @@ tenant. The guide follows them.
 Keys are made and kept only on the person's device, by the web kit's engine, under your site's
 origin. Your code never sees a private key: the client answers state and codes, never a key.
 
-The four kits are open source under the Apache-2.0 licence and published together, one version for
+The kits are open source under the Apache-2.0 licence and published together, one version for
 all ([versions.md](reference/versions.md)): the host kit and the web kit on npm, the Android kit on
 Maven Central, the iPhone kit as a Swift package from https://github.com/essiarab/enigmals-sdk, which
 also holds the phone kits' sources, these documents and the samples (the host kit's and the web

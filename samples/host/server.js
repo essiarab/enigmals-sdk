@@ -21,7 +21,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { signCallToken, verifyHostToken } = require('./kit');
+const { signAdminToken, signCallToken, verifyHostToken } = require('./kit');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -45,7 +45,9 @@ const SERVED = [
   // The rooms' kit, which the client's build imports (its HD meetings): JavaScript as published
   ['/web/calls/rooms/', 'web/calls/rooms/'],
   // The call engine's build (its hooks: a large group's call, useGroupCall)
-  ['/web/calls/engine/dist/', 'web/calls/engine/dist/']
+  ['/web/calls/engine/dist/', 'web/calls/engine/dist/'],
+  // The screens SDK's build (its frame, samples/web/ui): a package of its own (uiRoot)
+  ['/web/ui/dist/', 'dist/']
 ];
 /** The kit's files that are CommonJS: an app's bundler takes them as they are; here they are wrapped. */
 const COMMONJS = /^\/(shared\/values|web\/keys\/wasm\/(core|seal))\.js$/;
@@ -126,6 +128,8 @@ const CALLBACKS = {
       context: null, policy: { maxMembers: 2, leaseS: 86400 }, rosterRev: 1
     };
   },
+  /** The groups the service keeps: the sample's people may be in any together, and nobody else. @param {any} ask */
+  'msg-host/group': (ask) => ({ v: V, allow: [ask.from, ...(ask.add ?? [])].every((/** @type {string} */ id) => personOf(id)) }),
   /** A message notification, in the app's own words. @param {any} ask */
   'msg-host/notify': (ask) => {
     const from = personOf(ask.from);
@@ -152,6 +156,35 @@ function kitRoot(root = ROOT, find = (name) => packageFile(name, '')) {
   return fs.existsSync(path.join(root, 'web', 'keys', 'engine')) ? root : find('@essiarab/enigmals-web');
 }
 
+/**
+ * Where the screens SDK's files are: this repository's web/ui, or its installed package; null where it is
+ * not installed (only its own sample needs it).
+ * @param {string} [root] @param {(name: string) => string} [find]
+ * @returns {string|null}
+ */
+function uiRoot(root = ROOT, find = (name) => packageFile(name, '')) {
+  const own = path.join(root, 'web', 'ui');
+  if (fs.existsSync(path.join(own, 'tools'))) return own;
+  try {
+    return find('@essiarab/enigmals-ui');
+  } catch {
+    return null;
+  }
+}
+
+/** Where the files' door is, on the app's address as on the service's. */
+const FILES = '/api/msg/v1/';
+/** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} serviceUrl */
+function passOn(req, res, serviceUrl) {
+  const { host: _host, ...headers } = req.headers;
+  const asked = http.request(new URL(String(req.url), serviceUrl), { method: req.method, headers }, (answer) => {
+    res.writeHead(Number(answer.statusCode), answer.headers);
+    answer.pipe(res);
+  });
+  asked.on('error', () => (res.headersSent ? res.destroy() : json(res, 502, { msg: 'The service did not answer' })));
+  req.pipe(asked);
+}
+
 /** @param {http.IncomingMessage} req @returns {Promise<any>} */
 const bodyOf = (req) => new Promise((resolve, reject) => {
   const parts = /** @type {Buffer[]} */ ([]);
@@ -168,10 +201,10 @@ const bodyOf = (req) => new Promise((resolve, reject) => {
 
 /**
  * The sample host's server.
- * @param {{ tenant: string, secret: string, serviceUrl: string, kit?: string }} settings - `kit`: the
- *   folder the kit's files are served from (kitRoot).
+ * @param {{ tenant: string, secret: string, serviceUrl: string, kit?: string, ui?: string|null }} settings -
+ *   `kit`, `ui`: the folders the web kit's and the screens SDK's files are served from (kitRoot, uiRoot).
  */
-function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot() }) {
+function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot(), ui = uiRoot() }) {
   if (!/^[a-z0-9]{2,20}$/.test(tenant)) throw new Error('sample host: the tenant is 2 to 20 lower-case letters and digits');
   if (typeof secret !== 'string' || secret.length < 32) throw new Error('sample host: SAMPLE_SECRET of 32 characters at least is needed');
   if (!serviceUrl) throw new Error('sample host: ENIGMALS_URL is needed');
@@ -189,6 +222,18 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot() }) {
         if (!answer) return json(res, 404, { msg: 'Not found' });
         const said = answer(await bodyOf(req));
         return json(res, said === null ? 404 : 200, said);
+      }
+      // The files' door, on the app's own address: sealed bytes passed on to the service, as a load balancer does
+      if (url.pathname.startsWith(FILES)) return passOn(req, res, serviceUrl);
+      // A person gives up their old messages (no device and no backup left): the app allows them new keys. A
+      // real app asks for their password or passkey again first; the sample has none to ask for
+      if (url.pathname === '/start-again' && req.method === 'POST') {
+        const person = personOf(url.searchParams.get('as'));
+        if (!person) return json(res, 404, { msg: 'No such person' });
+        const allowed = await fetch(new URL('/internal/keys/v2/identity/reset', serviceUrl), {
+          method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${signAdminToken(/** @type {any} */ (record))}` }, body: JSON.stringify({ v: V, user: person.id })
+        });
+        return json(res, allowed.ok ? 200 : 502, {});
       }
       if (req.method !== 'GET') return json(res, 405, { msg: 'Not allowed' });
       // What any page of the app knows: the service's address, the tenant, the people
@@ -217,9 +262,9 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot() }) {
         return res.end(text);
       }
       const served = SERVED.find(([prefix]) => url.pathname.startsWith(prefix));
-      const base = served && served[1].startsWith('samples/') ? ROOT : kit;
-      const file = served ? path.join(base, served[1], url.pathname.slice(served[0].length) || 'index.html') : null;
-      if (!file || !file.startsWith(path.join(base, /** @type {string[]} */ (served)[1])) || !fs.existsSync(file)) return json(res, 404, { msg: 'Not found' });
+      const base = served && served[1].startsWith('samples/') ? ROOT : served && served[0] === '/web/ui/dist/' ? ui : kit;
+      const file = served && base ? path.join(base, served[1], url.pathname.slice(served[0].length) || 'index.html') : null;
+      if (!file || !file.startsWith(path.join(/** @type {string} */ (base), /** @type {string[]} */ (served)[1])) || !fs.existsSync(file)) return json(res, 404, { msg: 'Not found' });
       const shown = fs.statSync(file).isDirectory() ? path.join(file, 'index.html') : file;
       res.writeHead(200, { 'content-type': TYPES[/** @type {keyof typeof TYPES} */ (path.extname(shown))] || 'application/octet-stream' });
       return fs.createReadStream(shown).pipe(res);
@@ -229,7 +274,7 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot() }) {
   });
 }
 
-module.exports = { createSampleHost, kitRoot, PEOPLE, CALLBACKS };
+module.exports = { createSampleHost, kitRoot, uiRoot, PEOPLE, CALLBACKS };
 
 if (require.main === module) {
   const port = Number(process.env.SAMPLE_PORT || 5098);

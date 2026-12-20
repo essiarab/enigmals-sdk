@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.6 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.7 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -143,6 +143,7 @@ Answer:
 | `members[].from` | `"start"`, `"now"` | yes | `v` is `2`, `allow` is `true` |
 | `members[].until` | `"now"` | no | `v` is `2`, `allow` is `true` |
 | `members[].share` | integer (0 or more) | no | `v` is `2`, `allow` is `true` |
+| `members[].quiet` | boolean | no | `v` is `2`, `allow` is `true` |
 | `context` | object or null | yes | `v` is `2`, `allow` is `true` |
 | `policy` | object | yes | `v` is `2`, `allow` is `true` |
 | `policy.maxMembers` | integer (2 to 256) | yes | `v` is `2`, `allow` is `true` |
@@ -151,7 +152,7 @@ Answer:
 | `v` | `2` | yes | `v` is `2`, `allow` is `false` |
 | `allow` | `false` | yes | `v` is `2`, `allow` is `false` |
 
-Cases (16):
+Cases (17):
 
 - `messaging-host/converse-admin.json`: Eve, an administrator, opens a support conversation with Ben
 - `messaging-host/converse-blocked.json`: Dan opens a conversation with Ben, who blocked him: refused, nothing else said
@@ -167,6 +168,7 @@ Cases (16):
 - `messaging-host/converse-order-and-direct.json`: Dan opens his order's chat with Ana, whom he may also reach directly
 - `messaging-host/converse-order-other-side.json`: Ben opens the same chat first: the same roster
 - `messaging-host/converse-order.json`: Ana opens her chat with Ben about an order they share: the pair, both may send and attach
+- `messaging-host/converse-quiet-reader.json`: Two children's chat that a parent of each reads along: the parents are quiet
 - `messaging-host/converse-second-order.json`: Ana and Ben share a second order: a conversation of its own
 - `messaging-host/converse-suspended.json`: Finn, whose account is suspended, opens a conversation with Ana: refused
 
@@ -416,6 +418,7 @@ Request:
 | `members[].from` | `"start"`, `"now"` | yes |
 | `members[].until` | `"now"` | no |
 | `members[].share` | integer (0 or more) | no |
+| `members[].quiet` | boolean | no |
 | `context` | object or null | yes |
 | `policy` | object | yes |
 | `policy.maxMembers` | integer (2 to 256) | yes |
@@ -1713,13 +1716,14 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (7):
+Cases (8):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
 - `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows
 - `messaging-host/api-status-interfaces-2-6.json`: The service tells its host API's version, 2.6, and every call it knows
+- `messaging-host/api-status-interfaces-2-7.json`: The service tells its host API's version, 2.7, and every call it knows
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 

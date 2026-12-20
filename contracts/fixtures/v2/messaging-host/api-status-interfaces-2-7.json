@@ -1,0 +1,47 @@
+{
+  "hostInterface": "2.7",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-7",
+  "title": "The service tells its host API's version, 2.7, and every call it knows",
+  "notes": "2.7 adds no call: a roster's member may be `quiet`. A host that states it asks first that the service says 2.7 (an older one takes the roster and ignores the field). A host that gets a refusal of a call reads it here: a call the service does not list is one it does not know yet (an older release while a deploy swaps its copies), to be asked again; a call it lists was refused.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "interfaces": {
+      "msg": {
+        "version": "2.7",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}

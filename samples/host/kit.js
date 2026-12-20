@@ -11,4 +11,4 @@ try {
   tokens = require('../../service/calls/src/auth/tokens');
 }
 
-module.exports = { signCallToken: tokens.signCallToken, verifyHostToken: tokens.verifyHostToken };
+module.exports = { signCallToken: tokens.signCallToken, verifyHostToken: tokens.verifyHostToken, signAdminToken: tokens.signAdminToken };
