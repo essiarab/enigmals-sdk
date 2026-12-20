@@ -8,6 +8,7 @@ import { EnigmaLSProvider, useConnection, useConversation, useIdentity, useLinks
 import { startEngineTab } from '/web/keys/engine/store/leader.js';
 import { io } from '/vendor/socket.io.js';
 import { sessionOf, dmKey, nameOf, PEOPLE_READY } from '../session.js';
+import { deviceWords } from '../device.js';
 
 const people = await PEOPLE_READY;
 
@@ -22,7 +23,7 @@ function Status() {
   const connected = useConnection();
   const identity = useIdentity();
   const { total } = useUnread();
-  return h('p', { className: 'status' }, `${connected ? 'Connected' : 'Connecting'}; this device: ${identity ? identity.state : 'starting'}; unread: ${total}`);
+  return h('p', { className: 'status', role: 'status' }, `${connected ? 'Connected' : 'Connecting'}; unread: ${total}; ${deviceWords(identity)}.`);
 }
 
 function Conversation({ me, peer }) {
@@ -45,16 +46,16 @@ function Conversation({ me, peer }) {
     setProblem(sent.ok ? null : sent.code);
   };
   return h('fieldset', null,
-    h('ol', { className: 'lines' },
+    h('ol', { className: 'lines', role: 'log', 'aria-label': 'Messages' },
       thread.records.filter((line) => line.kind === 'message').map((line) => h('li', { key: line.id, className: line.from === me ? 'mine' : '' }, `${nameOf(line.from)}: ${line.content?.text ?? '…'}`)),
       thread.pending.map((pending) => h('li', { key: pending.clientId, className: 'mine' }, `${pending.content?.text ?? ''} (${pending.state === 'failed' ? 'not sent' : 'sending'})`))),
-    h('form', { onSubmit: send }, h('input', { value: text, onChange: (event) => setText(event.target.value), placeholder: 'A message' }), ' ', h('button', null, 'Send')),
-    problem && h('p', { className: 'status' }, `Not sent (${problem})`));
+    h('form', { onSubmit: send }, h('input', { value: text, onChange: (event) => setText(event.target.value), placeholder: 'A message', 'aria-label': 'A message' }), ' ', h('button', null, 'Send')),
+    problem && h('p', { className: 'status', role: 'alert' }, `Not sent (${problem})`));
 }
 
 function MadeLink({ link, token }) {
   const left = useMsLeft(link.msLeft);
-  return h('li', null, `${location.origin}/samples/web/guest.html#${token}: ${Math.ceil(left / 1000)} s left`);
+  return h('li', null, h('a', { href: `/samples/web/guest.html#${token}`, target: '_blank' }, 'The link'), ` rings you for ${Math.ceil(left / 1000)} s more, from anyone who opens it`);
 }
 
 function Links() {
@@ -69,7 +70,7 @@ function Links() {
   return h('fieldset', null,
     h('button', { onClick: make }, 'Make a call link'),
     h('ul', null, made.map((one) => h(MadeLink, { key: one.token, ...one }))),
-    problem && h('p', { className: 'status' }, `No link (${problem})`));
+    problem && h('p', { className: 'status', role: 'alert' }, `No link (${problem})`));
 }
 
 function App() {

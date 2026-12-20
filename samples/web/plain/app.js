@@ -4,6 +4,7 @@ import { createClient } from '/web/client/dist/index.js';
 import { startEngineTab } from '/web/keys/engine/store/leader.js';
 import { io } from '/vendor/socket.io.js';
 import { sessionOf, dmKey, nameOf, PEOPLE_READY } from '../session.js';
+import { deviceWords } from '../device.js';
 
 const $ = (id) => document.getElementById(id);
 const people = await PEOPLE_READY;
@@ -39,7 +40,7 @@ $('start').addEventListener('click', async () => {
 
   const status = () => {
     const { connected, encryption } = client.snapshot();
-    $('status').textContent = `${connected ? 'Connected' : 'Connecting'}; this device: ${encryption.identity ? encryption.identity.state : 'starting'}`;
+    $('status').textContent = `${connected ? 'Connected' : 'Connecting'}; ${deviceWords(encryption.identity)}.`;
   };
   client.on('connection', status);
   client.encryption.subscribe(status);
@@ -86,14 +87,15 @@ $('start').addEventListener('click', async () => {
     if (!text) return;
     $('text').value = '';
     const sent = await thread.send({ v: 1, t: 'text', text });
-    if (!sent.ok) $('status').textContent = `Not sent (${sent.code})`;
+    $('problem').textContent = sent.ok ? '' : `Not sent (${sent.code})`;
   });
 
   // A call link: its token is the kit's; its address on this site is the app's
   $('link').addEventListener('click', async () => {
     try {
       const { token, link } = await client.links.create();
-      $('made').textContent = `${location.origin}/samples/web/guest.html#${token} (open for ${Math.round(link.msLeft / 60000)} minutes)`;
+      const address = Object.assign(document.createElement('a'), { href: `/samples/web/guest.html#${token}`, target: '_blank', textContent: 'The link' });
+      $('made').replaceChildren(address, ` rings you for ${Math.round(link.msLeft / 60000)} minutes, from anyone who opens it`);
     } catch (err) {
       $('made').textContent = `No link (${err.code || 'failed'})`;
     }

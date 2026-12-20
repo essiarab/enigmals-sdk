@@ -14,15 +14,16 @@
       <button id="start">Sign in</button>
     </fieldset>
     <section id="app" hidden>
-      <p class="status" id="status"></p>
+      <p class="status" id="status" role="status"></p>
       <fieldset>
         <label>Write to <select id="peer"></select></label>
-        <ol class="lines" id="lines"></ol>
-        <form id="compose"><input id="text" autocomplete="off" placeholder="A message" required> <button>Send</button></form>
+        <ol class="lines" id="lines" role="log" aria-label="Messages"></ol>
+        <form id="compose"><input id="text" autocomplete="off" aria-label="A message" placeholder="A message" required> <button>Send</button></form>
+        <p class="status" id="problem" role="status"></p>
       </fieldset>
       <fieldset>
         <button id="link">Make a call link</button>
-        <p id="made"></p>
+        <p id="made" role="status"></p>
       </fieldset>
     </section>
   </main>
