@@ -89,7 +89,7 @@ What a device sends:
 
 | Event | Request | Acknowledgement |
 | :--- | :--- | :--- |
-| `id:hello` | `device` string (matching `^[A-Za-z0-9_-]{22}$`), `ts` integer (0 or more), `nonce` string (matching `^[A-Za-z0-9_-]{22}$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `gen` integer (1 or more), `rev` integer (1 or more) |
+| `id:hello` | `device` string (matching `^[A-Za-z0-9_-]{22}$`), `ts` integer (0 or more), `nonce` string (matching `^[A-Za-z0-9_-]{22}$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `gen` integer (1 or more), `rev` integer (1 or more), `back?` integer (0 or more) |
 | `id:setup` | `ak` string (matching `^[A-Za-z0-9_-]{122}$`), `list` object | `ok` `true`, `gen` integer (1 or more), `rev` `1` |
 | `id:list` | `list` object, `hello?` object | `ok` `true`, `rev` integer (1 or more) |
 | `id:mls` | `device` string (matching `^[A-Za-z0-9_-]{22}$`), `key` string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true` |

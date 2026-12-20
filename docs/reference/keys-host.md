@@ -6,9 +6,14 @@ after your own checks, because who a person is belongs to your app:
 
 - `identity/reset`: allow a person a new account key (they lost every device and their backup).
   Ask it only after you re-checked their sign-in; their devices then set up again.
-- `devices/suspend`: suspend one device of a person, or all of them (a session an administrator
-  ended, an account suspended): they leave every group. Ask it beside the calls' `sessions/end` and
-  `users/shut`.
+- `devices/suspend`: sign one device of a person out from afar, or all of them (a session an
+  administrator ended, an account suspended): they leave every group. Ask it beside the calls'
+  `sessions/end` and `users/shut`. **This deletes what the device holds, for good**: its messages, its
+  keys and its place among the person's devices go as its page or app opens the next time, with a new
+  sign-in (the engine does it at its start) or without one (where your page calls `forgetSignedOut`,
+  from 0.24.2). Whoever signs in there again begins as on a new device, and needs another device or
+  their backup for the older messages. So do not ask it for a session that only ran out, nor for a
+  person who signed in again since: it would be their device of now.
 - `users/export` and `users/delete`: a person's entry, for their data export and their account's
   deletion.
 
@@ -24,6 +29,28 @@ refusal rejected with its `code` and `status`, a service not reached with `unava
 
 What a device says to the directory (its keys, its list, its vault, linking a new device) is in the
 [messaging protocol](messaging-protocol.md#the-key-directory).
+
+## A device that was signed out, with nobody signed in
+
+From 0.24.2 your page or app can ask, before anybody signs in, whether a device it holds was signed out
+from afar or its account deleted, and then delete what it holds:
+
+```js
+import { forgetSignedOut, forgetDevice } from '@essiarab/enigmals-web/keys/engine/store/forget.js';
+
+const looked = await forgetSignedOut({ tenant, url, native, signedIn: () => whoIsSignedIn() });
+// [{ user, state, forgotten }]
+```
+
+- It is for a page where **nobody is signed in**. `signedIn` is your own word on who is, if anybody (the id
+  or null, or a promise of it): it is asked right before each device would be wiped, that person's is never
+  touched, and nothing is wiped where it fails. Everybody whose engine runs in any tab is left alone too.
+  Always give it: somebody may sign in while the service is asked.
+- `state`: `signed-out` and `closed` (the account was deleted) were wiped; `listed`, `replaced` (the person
+  began again with new keys elsewhere), `unknown`, `signed-in` and `unreachable` were not.
+- A device wipes itself only on a word that is newer than what it knows of itself. A directory restored from
+  a backup therefore wipes nobody; devices signed out before the service was 0.24.2 are `unknown`.
+- `forgetDevice({ tenant, user, native, signedIn })` wipes at once, for when your own server said so.
 
 ## Every call
 
