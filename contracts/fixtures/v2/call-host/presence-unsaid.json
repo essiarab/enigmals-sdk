@@ -1,0 +1,26 @@
+{
+  "hostInterface": "2.8",
+  "kind": "callback",
+  "name": "presence",
+  "case": "unsaid",
+  "title": "A family's app: Cara may see Ana, and nothing is said of the other person she asks about",
+  "notes": "`unsaid: true`: those left out of `see` are left out of the page's answer too, in place of reading offline. Nobody is taken for away whom the host merely does not show; that nothing is said tells the viewer no reason either.",
+  "request": {
+    "v": 2,
+    "user": "1042",
+    "ids": [
+      "emp_Ana-01",
+      "a"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "mode": "available",
+    "until": null,
+    "see": [
+      "emp_Ana-01"
+    ],
+    "unsaid": true
+  }
+}

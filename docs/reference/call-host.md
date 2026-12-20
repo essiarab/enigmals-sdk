@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.7 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.8 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -690,13 +690,15 @@ Answer:
 | `mode` | `"available"`, `"busy"`, `"hidden"` | no |
 | `until` | integer (0 or more) or null | no |
 | `see` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 200 items) | yes |
+| `unsaid` | boolean | no |
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
-Cases (4):
+Cases (5):
 
 - `call-host/presence-hidden.json`: Cara chose to hide: she is offline to everyone, and sees nobody's status
 - `call-host/presence-standing.json`: Ben's first page connects: his own standing only, Busy until 16:30
+- `call-host/presence-unsaid.json`: A family's app: Cara may see Ana, and nothing is said of the other person she asks about
 - `call-host/presence-viewer.json`: A page of Ana's asks about Ben, Cara and Dan: she shares her status, and may see Ben and Cara
 - `call-host/presence-word-left-out.json`: Ben's first page connects at a tenant whose record has the service keep his choice: the host says whom he sees, not his standing
 

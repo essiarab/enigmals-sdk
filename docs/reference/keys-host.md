@@ -146,6 +146,24 @@ Answer:
 | `log[].rev` | integer (1 or more) | yes |
 | `log[].hash` | string (matching `^[A-Za-z0-9_-]{43}$`) | yes |
 | `log[].at` | integer (0 or more) | yes |
+| `was` | list of object | no |
+| `was[].ak` | string (matching `^[A-Za-z0-9_-]{122}$`) | yes |
+| `was[].gen` | integer (1 or more) | yes |
+| `was[].cert` | object | yes |
+| `was[].cert.v` | `1` | yes |
+| `was[].cert.user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `was[].cert.device` | string (matching `^[A-Za-z0-9_-]{22}$`) | yes |
+| `was[].cert.kind` | `"full"`, `"call"` | yes |
+| `was[].cert.key` | string (matching `^[A-Za-z0-9_-]{122}$`) | yes |
+| `was[].cert.addedAt` | integer (0 or more) | yes |
+| `was[].cert.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `was[].cert.mls` | object | no |
+| `was[].cert.mls.key` | string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `was[].cert.mls.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `was[].mls` | list of object (at most 4 items) | yes |
+| `was[].mls[].key` | string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `was[].mls[].sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `was[].at` | integer (0 or more) | yes |
 
 #### Call `devices/suspend`
 

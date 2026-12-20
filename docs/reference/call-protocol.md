@@ -124,7 +124,7 @@ The fields are the top level of each payload (`?`: optional).
 | `call-ai-consent` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId?` string (1 to 100 characters), `feature` `"transcript"`, `"captions"`, `allow` boolean |
 | `call-notice` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `code` string (matching `^[a-z0-9-]{1,40}$`), `on` boolean, `text?` string (1 to 200 characters) |
 | `host-notice` | `code` string (matching `^[a-z0-9-]{1,40}$`), `data` object |
-| `presence:status` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `s` `"online"`, `"away"`, `"busy"`, `"in_call"`, `"offline"`, `u?` integer (0 or more) |
+| `presence:status` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `s` `"online"`, `"away"`, `"busy"`, `"in_call"`, `"offline"`, `u?` integer (0 or more), `unsaid?` `true` |
 | `presence:own` | `mode` `"available"`, `"busy"`, `"hidden"`, `until` integer (0 or more) or null |
 | `phone:checks` | `dev` string (1 to 100 characters) |
 | `meeting-upgraded` | `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) |
