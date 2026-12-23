@@ -2,17 +2,17 @@
 
 EnigmaLS is an end-to-end encrypted calls, meetings and messaging service that an app adds to its
 own pages and phone apps. This repository holds its kits, their documentation and examples, at
-version 0.24.4. It is made from the service's own repository at each release: changes land
+version 0.24.5. It is made from the service's own repository at each release: changes land
 there, and an issue here reaches the same people.
 
 Documentation: https://enigmals.essiarab.com/docs (also in [`docs/`](docs/guide.md) here).
 
 | Kit | Where | Take it |
 | :--- | :--- | :--- |
-| Host kit, for your app's server: the call token, the host interfaces' contracts and fixtures, the events' readers, the host check | npm | `npm install @essiarab/enigmals-host@0.24.4` |
-| Web kit, for your app's pages: the client, the encryption engine and its WebAssembly core, React hooks, the call engine, rooms | npm | `npm install @essiarab/enigmals-web@0.24.4` |
+| Host kit, for your app's server: the call token, the host interfaces' contracts and fixtures, the events' readers, the host check | npm | `npm install @essiarab/enigmals-host@0.24.5` |
+| Web kit, for your app's pages: the client, the encryption engine and its WebAssembly core, React hooks, the call engine, rooms | npm | `npm install @essiarab/enigmals-web@0.24.5` |
 | Android kit: the call engine, Telecom, the ring's notifications, the default call screens, a Trusted Web Activity's entries | Maven Central | `implementation("com.essiarab.enigmals:enigmals:0.24.0")` (and `enigmals-callscreen`, `enigmals-twa`; Central has a minor release's kit, x.y.0, so a patch release names its minor's) |
-| iPhone kit: the call engine, PushKit and CallKit, the default call screen, the notification and broadcast extensions' bodies | Swift Package Manager, this repository | `.package(url: "https://github.com/essiarab/enigmals-sdk.git", exact: "0.24.4")` |
+| iPhone kit: the call engine, PushKit and CallKit, the default call screen, the notification and broadcast extensions' bodies | Swift Package Manager, this repository | `.package(url: "https://github.com/essiarab/enigmals-sdk.git", exact: "0.24.5")` |
 
 ## What is here
 
