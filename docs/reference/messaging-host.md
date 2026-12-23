@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.9 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.10 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 or 2.9 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -145,6 +145,9 @@ Answer:
 | `members[].share` | integer (0 or more) | no | `v` is `2`, `allow` is `true` |
 | `members[].quiet` | boolean | no | `v` is `2`, `allow` is `true` |
 | `members[].locate` | list of `"standing"`, `"live"`, `"once"` (1 to 3 items) | no | `v` is `2`, `allow` is `true` |
+| `members[].away` | object | no | `v` is `2`, `allow` is `true` |
+| `members[].away.everyS` | `0` or integer (1800 to 14400) | yes | `v` is `2`, `allow` is `true` |
+| `members[].rouse` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | no | `v` is `2`, `allow` is `true` |
 | `context` | object or null | yes | `v` is `2`, `allow` is `true` |
 | `policy` | object | yes | `v` is `2`, `allow` is `true` |
 | `policy.maxMembers` | integer (2 to 256) | yes | `v` is `2`, `allow` is `true` |
@@ -153,9 +156,10 @@ Answer:
 | `v` | `2` | yes | `v` is `2`, `allow` is `false` |
 | `allow` | `false` | yes | `v` is `2`, `allow` is `false` |
 
-Cases (18):
+Cases (19):
 
 - `messaging-host/converse-admin.json`: Eve, an administrator, opens a support conversation with Ben
+- `messaging-host/converse-away.json`: A trip of three: Ben's phone gives his place with the app closed, once an hour and when Ana asks
 - `messaging-host/converse-blocked.json`: Dan opens a conversation with Ben, who blocked him: refused, nothing else said
 - `messaging-host/converse-class.json`: Ana opens her class: 22 people in (above the 20 of live hints), Ana and Ben moderate
 - `messaging-host/converse-colleague.json`: Ana opens her conversation with Cara, a colleague of her team
@@ -424,6 +428,9 @@ Request:
 | `members[].share` | integer (0 or more) | no |
 | `members[].quiet` | boolean | no |
 | `members[].locate` | list of `"standing"`, `"live"`, `"once"` (1 to 3 items) | no |
+| `members[].away` | object | no |
+| `members[].away.everyS` | `0` or integer (1800 to 14400) | yes |
+| `members[].rouse` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | no |
 | `context` | object or null | yes |
 | `policy` | object | yes |
 | `policy.maxMembers` | integer (2 to 256) | yes |
@@ -622,12 +629,20 @@ Answer:
 | `shares[].how` | `"standing"`, `"live"`, `"once"` | yes |
 | `shares[].since` | integer (0 or more) | yes |
 | `shares[].until` | integer (0 or more) | no |
+| `away` | list of object (at most 50 items) | no |
+| `away[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `away[].state` | `"ok"`, `"asked"`, `"recent"`, `"budget"`, `"silent"`, `"denied"`, `"off"`, `"lost"`, `"behind"`, `"lapsed"`, `"gone"`, `"none"` | yes |
+| `away[].everyS` | integer (0 or more) | yes |
+| `away[].at` | integer (0 or more) | no |
+| `away[].platform` | `"ios"`, `"android"` | no |
+| `away[].late` | `true` | no |
 
-Cases (1):
+Cases (2):
 
+- `messaging-host/api-locations-away.json`: Of three people, Ben's closed phone gives his place, and Ana's was never set up
 - `messaging-host/api-locations.json`: Who of three people shares where they are: Ana with no end, Ben live for an hour, Cara not at all
 
-<details><summary>Example: `messaging-host/api-locations.json`</summary>
+<details><summary>Example: `messaging-host/api-locations-away.json`</summary>
 
 ```json
 {
@@ -642,19 +657,19 @@ Cases (1):
   "answer": {
     "v": 2,
     "now": 1764460800000,
-    "shares": [
+    "shares": [],
+    "away": [
       {
         "user": "emp_Ana-01",
-        "key": "trip:7",
-        "how": "standing",
-        "since": 1764460800000
+        "state": "none",
+        "everyS": 0
       },
       {
         "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-        "how": "live",
-        "since": 1764460800000,
-        "until": 1764464400000
+        "state": "denied",
+        "everyS": 3600,
+        "at": 1764460800000,
+        "platform": "ios"
       }
     ]
   }
@@ -1220,15 +1235,25 @@ Answer:
 | `locations[].how` | `"standing"`, `"live"`, `"once"` | yes |
 | `locations[].since` | integer (0 or more) | yes |
 | `locations[].until` | integer (0 or more) | no |
+| `away` | list of object (at most 3 items) | no |
+| `away[].device` | string (matching `^[A-Za-z0-9_-]{8,64}$`) | yes |
+| `away[].platform` | `"ios"`, `"android"` | yes |
+| `away[].app` | string (at most 40 characters) | yes |
+| `away[].state` | `"ok"`, `"asked"`, `"recent"`, `"budget"`, `"silent"`, `"denied"`, `"off"`, `"lost"`, `"behind"`, `"lapsed"`, `"gone"`, `"none"` | yes |
+| `away[].since` | integer (0 or more) | yes |
+| `away[].seen` | integer (0 or more) | yes |
+| `away[].until` | integer (0 or more) | yes |
+| `away[].at` | integer (0 or more) | no |
 
-Cases (4):
+Cases (5):
 
+- `messaging-host/api-users-export-away.json`: Ben's data while his phone gives his place with the app closed
 - `messaging-host/api-users-export-devices.json`: Ben's data with the devices he registered for message notifications: a browser and an iPhone app, never their push credentials
 - `messaging-host/api-users-export-groups.json`: Ben's data with the groups the service keeps: one he is in, one he declined
 - `messaging-host/api-users-export-locations.json`: Ana's data while she shares where she is
 - `messaging-host/api-users-export.json`: Ben's data: his conversations and entries as the service holds them (sealed: the readable copy is made on his device)
 
-<details><summary>Example: `messaging-host/api-users-export-devices.json`</summary>
+<details><summary>Example: `messaging-host/api-users-export-away.json`</summary>
 
 ```json
 {
@@ -1241,47 +1266,24 @@ Cases (4):
     "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
     "conversations": [
       {
-        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-        "kind": "direct",
+        "key": "trip:8",
+        "kind": "group",
         "context": {
-          "order": "A-1042"
+          "trip": "8"
         }
       }
     ],
-    "messages": [
+    "messages": [],
+    "devices": [],
+    "away": [
       {
-        "id": "665000000000000000000d92",
-        "conv": "665000000000000000000c90",
-        "seq": 2,
-        "rev": 2,
-        "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-        "device": "ben-phone-001",
-        "kind": "application",
-        "epoch": 1,
-        "body": "",
-        "sealed": "sealed-ben-hello",
-        "size": 16,
-        "at": 1764460801000
-      }
-    ],
-    "devices": [
-      {
-        "kind": "browser",
-        "platform": null,
-        "service": "updates.push.services.mozilla.com",
-        "fingerprint": "3032cf4947f6e213",
-        "lang": "nl",
-        "registeredAt": 1764374400000,
-        "seenAt": 1764460800000
-      },
-      {
-        "kind": "app",
+        "device": "dF1Xw-xpRLO70VgKJo_Xig",
         "platform": "ios",
-        "service": null,
-        "fingerprint": "4d442b109d23ade4",
-        "lang": null,
-        "registeredAt": 1764288000000,
-        "seenAt": 1764288000000
+        "app": "1.4.0 (12)",
+        "state": "ok",
+        "since": 1764460800000,
+        "seen": 1764460800000,
+        "until": 1767052800000
       }
     ]
   }
@@ -1835,9 +1837,10 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (10):
+Cases (11):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
+- `messaging-host/api-status-interfaces-2-10.json`: The service tells its host API's version, 2.10
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
 - `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows
@@ -1899,6 +1902,7 @@ Cases (10):
 | [`conversation.read`](#event-conversationread) | event | 2.0 |
 | [`conversation.unread`](#event-conversationunread) | event | 2.3 |
 | [`conversation.refused`](#event-conversationrefused) | event | 2.0 |
+| [`locations.away`](#event-locationsaway) | event | 2.10 |
 | [`group.changed`](#event-groupchanged) | event | 2.4 |
 
 #### Event `message.posted`
@@ -2105,6 +2109,37 @@ Cases (1):
   "data": {
     "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
     "from": "a"
+  }
+}
+```
+
+</details>
+
+#### Event `locations.away`
+
+`data`:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `state` | `"ok"`, `"asked"`, `"recent"`, `"budget"`, `"silent"`, `"denied"`, `"off"`, `"lost"`, `"behind"`, `"lapsed"`, `"gone"`, `"none"` | yes |
+
+Cases (1):
+
+- `messaging-host/event-locations-away.json`: Ben's closed phone no longer gives his place: its location permission is gone
+
+<details><summary>Example: `messaging-host/event-locations-away.json`</summary>
+
+```json
+{
+  "v": 2,
+  "id": "1764460860000-0",
+  "tenant": "acme",
+  "type": "locations.away",
+  "at": 1764460860000,
+  "data": {
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "state": "denied"
   }
 }
 ```

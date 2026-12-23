@@ -1,0 +1,40 @@
+{
+  "hostInterface": "2.10",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "export-away",
+  "title": "Ben's data while his phone gives his place with the app closed",
+  "notes": "`away` (2.10): the person's phones that may give their place with the app closed: which, since when, when the app was last opened and until when without it. Neither its keys nor where it is woken; absent where there is none.",
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "conversations": [
+      {
+        "key": "trip:8",
+        "kind": "group",
+        "context": {
+          "trip": "8"
+        }
+      }
+    ],
+    "messages": [],
+    "devices": [],
+    "away": [
+      {
+        "device": "dF1Xw-xpRLO70VgKJo_Xig",
+        "platform": "ios",
+        "app": "1.4.0 (12)",
+        "state": "ok",
+        "since": 1764460800000,
+        "seen": 1764460800000,
+        "until": 1767052800000
+      }
+    ]
+  }
+}

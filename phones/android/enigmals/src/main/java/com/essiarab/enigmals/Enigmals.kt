@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import com.essiarab.enigmals.checks.CallChecklist
 import com.essiarab.enigmals.core.NativeSession
+import com.essiarab.enigmals.place.EnigmalsPlace
 import com.essiarab.enigmals.ring.CallInvite
 import com.essiarab.enigmals.ring.CallNotifications
 import com.essiarab.enigmals.service.CallNotices
@@ -44,10 +45,14 @@ object Enigmals {
      * kit's call would open its session and quiet the person's page, and then nothing on the phone
      * rang (notifications off, 2026-12-02); left alone, the page rings it when it is open. Something
      * else required missing (full-screen notifications off: a heads-up that slides away): not the
-     * kit's call either, but the plain ring, whose Answer opens the host's web call.
+     * kit's call either, but the plain ring, whose Answer opens the host's web call. Also the wake-up for a
+     * place given with the app closed (EnigmalsPlace); [late]: the message's `getPriority()` is under its
+     * `getOriginalPriority()`, Android held it back, which whoever asked is told.
      */
     @JvmStatic
-    fun onPushMessage(context: Context, data: Map<String, String>): Boolean {
+    @JvmOverloads
+    fun onPushMessage(context: Context, data: Map<String, String>, late: Boolean = false): Boolean {
+        if (EnigmalsPlace.onPush(context, data, late)) return true
         val ring = CallInvite.parse(data, System.currentTimeMillis())
         if (ring != null) {
             val missing = CallChecklist.missing(context)

@@ -51,7 +51,10 @@ read position nobody else is told. **Release 0.24.3** adds the calls' host inter
 messaging's host interface 2.8 (`messaging.filesDoor` in the `status` answer) and, to messaging
 protocol 2, the event `conv:gone` and `total` in the answer of `msg:sync`. **Release 0.26.0** adds messaging's host interface 2.9 (a roster's
 `locate`, `locations`, `locations/stop`, `users/export`'s `locations`) and, to messaging protocol 2, `loc:share`,
-`loc:put`, `loc:stop`, `loc:get`, `loc:mine`, `loc:at`, `loc:gone`, `loc:wanted` and `mine.locate`. All of it is additive: a host of an earlier 2.x is served as before.
+`loc:put`, `loc:stop`, `loc:get`, `loc:mine`, `loc:at`, `loc:gone`, `loc:wanted` and `mine.locate`. **Release 0.27.0** adds
+messaging's host interface 2.10 (a roster's `away` and `rouse`, `away` in `locations` and `users/export`, the event
+`locations.away`) and, to messaging protocol 2, `loc:away:set`, `loc:away:off`, `loc:base`, `loc:base-wanted`,
+`mine.away`, `mine.rouse`, a place's `by`, and `away` in the answers of `loc:get` and `loc:mine`. All of it is additive: a host of an earlier 2.x is served as before.
 
 ## Inside a version: only additions
 

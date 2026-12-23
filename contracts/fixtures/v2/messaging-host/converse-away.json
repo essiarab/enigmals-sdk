@@ -1,0 +1,76 @@
+{
+  "hostInterface": "2.10",
+  "kind": "callback",
+  "name": "converse",
+  "case": "away",
+  "title": "A trip of three: Ben's phone gives his place with the app closed, once an hour and when Ana asks",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "key": "trip:8",
+    "context": {
+      "trip": "8"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "trip:8",
+    "kind": "group",
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start",
+        "locate": [
+          "standing",
+          "live",
+          "once"
+        ],
+        "rouse": [
+          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+        ]
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start",
+        "locate": [
+          "standing",
+          "live",
+          "once"
+        ],
+        "away": {
+          "everyS": 3600
+        }
+      },
+      {
+        "id": "1042",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      }
+    ],
+    "context": {
+      "trip": "8"
+    },
+    "policy": {
+      "maxMembers": 3,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460800000
+  },
+  "notes": "2.10: a member's `away` (with a `locate` that has `standing`): their phone may give their place with the app closed, a place at least every `everyS` seconds (0: only when asked; else 1800 to 14400). `rouse`: whose closed phones this member's ask wakes; the service knows no roles, the host says it of each. Cara, who has neither, sees the places and wakes nobody. Absent otherwise; a host that states `away` of nobody has none of this, and once it is stated no more nowhere, the phone is forgotten. A service before 2.10 ignores both."
+}

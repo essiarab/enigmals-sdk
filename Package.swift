@@ -11,6 +11,8 @@ import PackageDescription
 //   (EnigmaLSConfiguration).
 // - EnigmaLSBroadcast: the broadcast upload extension's body; it depends on nothing.
 // - EnigmaLSNotify: the notification service extension's body; it depends on nothing.
+// - EnigmaLSPlace: a person's place given while the app is closed: the facade for the app's bridge and
+//   the location push extension's body; it depends on EnigmaLSKeys alone.
 // - EnigmaLSCallScreen: the default call screen, which an app may replace with its own.
 // - EnigmaLSKeys: the end-to-end encryption's keys of the phone (Secure Enclave, Keychain) under the
 //   names the app gives (EnigmaLSKeysConfiguration).
@@ -38,6 +40,7 @@ let package = Package(
         .library(name: "EnigmaLSCore", targets: ["EnigmaLSCore"]),
         .library(name: "EnigmaLSBroadcast", targets: ["EnigmaLSBroadcast"]),
         .library(name: "EnigmaLSNotify", targets: ["EnigmaLSNotify"]),
+        .library(name: "EnigmaLSPlace", targets: ["EnigmaLSPlace"]),
         .library(name: "EnigmaLSShell", targets: ["EnigmaLSShell"]),
         .library(name: "EnigmaLSCallScreen", targets: ["EnigmaLSCallScreen"]),
         .library(name: "EnigmaLSKeys", targets: ["EnigmaLSKeys"]),
@@ -57,6 +60,7 @@ let package = Package(
         .target(name: "EnigmaLSCore", path: "\(kit)/Sources/EnigmaLSCore"),
         .target(name: "EnigmaLSBroadcast", path: "\(kit)/Sources/EnigmaLSBroadcast"),
         .target(name: "EnigmaLSNotify", path: "\(kit)/Sources/EnigmaLSNotify"),
+        .target(name: "EnigmaLSPlace", dependencies: ["EnigmaLSKeys"], path: "\(kit)/Sources/EnigmaLSPlace"),
         .target(name: "EnigmaLSShell",
                 dependencies: ["EnigmaLSCore", "EnigmaLSBroadcast", .product(name: "WebRTC", package: "Specs")],
                 path: "\(kit)/Sources/EnigmaLSShell",

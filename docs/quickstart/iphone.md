@@ -132,6 +132,18 @@ service's (your page asks `client.native.pair()`), the app sends the same body t
   | its own entitlements | `com.apple.developer.usernotifications.communication` = true (the capability Communication Notifications on the app's App ID; the extension's does not take it) |
   | its own `Info.plist` | `NSUserActivityTypes` with `INSendMessageIntent` and `INStartCallIntent`; `EnigmaLSAppGroup` |
   | its code | `EnigmaLSNotify.setSource(lookup:token:)` (the address built from your own site, the token your page asks your server for, or the service with `client.native.peopleToken(token)` where it keeps your tenant's phones), `EnigmaLSNotify.prefetch(refs:)` (the people your page lists), `EnigmaLSNotify.clear()` at sign-out |
+- **A place with the app closed** (0.27.0): where your server says `away` of a person, their phone gives its place
+  with your app closed, when somebody who may asks and at the pace you state. A location push service extension
+  that takes `EnigmaLSPlace` alone:
+
+  | Your app | adds |
+  | :--- | :--- |
+  | its location push extension | a target of its own (`<app's bundle id>.place`, iOS 15): `final class LocationPushService: EnigmaLSLocationPushService {}`, an `Info.plist` with `NSExtensionPointIdentifier` `com.apple.location.push.service`, its principal class and `EnigmaLSAppGroup`; entitlements with the App Group; its own App ID and App Store profile |
+  | its own entitlements | `com.apple.developer.location.push` = true (the capability Location Push Service Extension on the app's App ID), the App Group |
+  | its own `Info.plist` | `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`, `EnigmaLSAppGroup` |
+  | its code | it asks for "Always" where the person turns this on (the kit never asks); its bridge gives the page `LocationPort.away`: `EnigmaLSPlace.keys`, `.hold(_:service:)` (`service`: the https address the service answers at), `.drop` (at sign-out too); an `EnigmaLSPlaceError`'s `code` is the rejection's. `EnigmaLSPlace.last()` says when a place was last given so |
+
+  The service sends these pushes with the same APNs key as the rings.
 
 ## 6. A page in Capacitor's web view (optional)
 

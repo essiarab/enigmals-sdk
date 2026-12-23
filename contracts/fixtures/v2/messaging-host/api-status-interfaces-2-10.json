@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.10",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-10",
+  "title": "The service tells its host API's version, 2.10",
+  "notes": "2.10 adds no call: a member's `away` and `rouse`, `away` in the answers of `locations` and `users/export`, and the event `locations.away` (docs/design/away-places.md). A host states them only to a service that names 2.10 or later.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "messaging": {
+      "filesDoor": "https://chat.acme.example/api/msg/v1"
+    },
+    "interfaces": {
+      "msg": {
+        "version": "2.10",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "locations",
+          "locations/stop",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}

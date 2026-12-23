@@ -1,0 +1,319 @@
+{
+  "messaging": 2,
+  "name": "location-away-ask",
+  "title": "Ana looks where Ben is while his app is closed: his phone is woken, once a minute at most, and gives his place by itself",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "dF1Xw-xpRLO70VgKJo_Xig"
+    }
+  },
+  "conversations": {
+    "trip": {
+      "key": "trip:8"
+    }
+  },
+  "host": [
+    "converse-away.json"
+  ],
+  "web": [],
+  "notes": "docs/design/away-places.md. Nobody is told who asked. `by` is what the place is verified with: the phone's own key for places, certified by its device key. A phone that does not answer within half a minute is `silent`; its last place stays.",
+  "steps": [
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "trip:8",
+        "context": {
+          "trip": "8"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:trip",
+          "mine": {
+            "rouse": [
+              "$ben"
+            ],
+            "away": "$absent"
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "conv:open",
+      "data": {
+        "key": "trip:8"
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:trip",
+          "mine": {
+            "away": {
+              "everyS": 3600
+            },
+            "rouse": "$absent"
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:away:set",
+      "data": {
+        "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoL_3EYBjIJqeAk_WNkJCoZzRzwen9TUwaK_6xi1GF-oUOTT-7__vkA4o2PM5rwy3cPqX-KCCd2RDo6AewznfWg",
+        "agree": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDinyBTp7sYdKrm2tjShqn6OVdQ7S3PIug6VEVdTaozOznb4939Et_mVr69vVRs-5w37ksxQFyBtiHS0FKei2bQ",
+        "platform": "ios",
+        "app": "1.4.0 (12)",
+        "cert": {
+          "id": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEjn_UMvNAKOhGx8yEk4BHsIiYM4adrqYiun_OnF5D3qJOADppSq7Ec-xWZ-dUqmVLBOgrnZdcAN5c4ebRneer6Q",
+          "notAfter": 1767052800000,
+          "sig": "_vvDMGbC8p-yYO7H_d9M1dvGtBFCHRqg2uu0OF2FycWzx-c9ciAs63YfZiD95mU4tGT-1ezIh384Y9pDKuBfqQ"
+        },
+        "push": {
+          "kind": "apns-location",
+          "token": "535f5d74e6e601b259d4fc1cc2233cfc77000ba6b90e66075e000621414a1e99"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "now": "*",
+        "n": 1764460800000,
+        "everyS": 3600
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:share",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-1",
+        "how": "standing",
+        "epoch": 0,
+        "sealed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ack": {
+        "ok": true,
+        "now": "*"
+      }
+    },
+    {
+      "wait": 300000
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip"
+      },
+      "ack": {
+        "ok": true,
+        "away": [
+          {
+            "user": "$ben",
+            "state": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "woken": 0
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip",
+        "ask": true
+      },
+      "ack": {
+        "ok": true,
+        "away": [
+          {
+            "user": "$ben",
+            "state": "asked",
+            "next": "$absent"
+          }
+        ]
+      }
+    },
+    {
+      "woken": 1
+    },
+    {
+      "wait": 10000
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip",
+        "ask": true
+      },
+      "ack": {
+        "ok": true,
+        "away": [
+          {
+            "user": "$ben",
+            "state": "asked",
+            "next": "*"
+          }
+        ]
+      }
+    },
+    {
+      "woken": 1
+    },
+    {
+      "post": "ben-phone",
+      "data": {
+        "user": "$ben",
+        "n": 1764460800001,
+        "why": "ask",
+        "gives": [
+          {
+            "conv": "$conv:trip",
+            "event": "put",
+            "share": "share-1",
+            "epoch": 0,
+            "sealed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "status": 200,
+      "answer": {
+        "now": "*",
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "$conv:trip",
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "loc:at",
+      "data": {
+        "conv": "$conv:trip",
+        "place": {
+          "user": "$ben",
+          "device": "dF1Xw-xpRLO70VgKJo_Xig",
+          "share": "share-1",
+          "how": "standing",
+          "at": "*",
+          "epoch": 0,
+          "sealed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "by": {
+            "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoL_3EYBjIJqeAk_WNkJCoZzRzwen9TUwaK_6xi1GF-oUOTT-7__vkA4o2PM5rwy3cPqX-KCCd2RDo6AewznfWg",
+            "agree": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDinyBTp7sYdKrm2tjShqn6OVdQ7S3PIug6VEVdTaozOznb4939Et_mVr69vVRs-5w37ksxQFyBtiHS0FKei2bQ",
+            "notAfter": 1767052800000,
+            "sig": "_vvDMGbC8p-yYO7H_d9M1dvGtBFCHRqg2uu0OF2FycWzx-c9ciAs63YfZiD95mU4tGT-1ezIh384Y9pDKuBfqQ"
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip",
+        "ask": true
+      },
+      "ack": {
+        "ok": true,
+        "places": [
+          {
+            "user": "$ben",
+            "device": "dF1Xw-xpRLO70VgKJo_Xig",
+            "share": "share-1",
+            "how": "standing",
+            "since": "*",
+            "at": "*",
+            "epoch": 0,
+            "sealed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "by": {
+              "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoL_3EYBjIJqeAk_WNkJCoZzRzwen9TUwaK_6xi1GF-oUOTT-7__vkA4o2PM5rwy3cPqX-KCCd2RDo6AewznfWg",
+              "agree": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDinyBTp7sYdKrm2tjShqn6OVdQ7S3PIug6VEVdTaozOznb4939Et_mVr69vVRs-5w37ksxQFyBtiHS0FKei2bQ",
+              "notAfter": 1767052800000,
+              "sig": "_vvDMGbC8p-yYO7H_d9M1dvGtBFCHRqg2uu0OF2FycWzx-c9ciAs63YfZiD95mU4tGT-1ezIh384Y9pDKuBfqQ"
+            }
+          }
+        ],
+        "away": [
+          {
+            "user": "$ben",
+            "state": "recent",
+            "at": "*",
+            "next": "*"
+          }
+        ]
+      }
+    },
+    {
+      "woken": 1
+    },
+    {
+      "wait": 60000
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip",
+        "ask": true
+      },
+      "ack": {
+        "ok": true,
+        "away": [
+          {
+            "user": "$ben",
+            "state": "asked",
+            "at": "*"
+          }
+        ]
+      }
+    },
+    {
+      "woken": 2
+    },
+    {
+      "wait": 30000
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip"
+      },
+      "ack": {
+        "ok": true,
+        "away": [
+          {
+            "user": "$ben",
+            "state": "silent",
+            "at": "*"
+          }
+        ]
+      }
+    }
+  ]
+}

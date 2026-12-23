@@ -1,0 +1,163 @@
+{
+  "title": "A phone's own limits, whatever wakes it (docs/design/away-places.md 6): one fix a minute, and a bucket of asks that refills one at a time. A clock that went back begins them anew",
+  "everyMs": 60000,
+  "bucket": 20,
+  "refillMs": 360000,
+  "steps": [
+    {
+      "at": 1799658000000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658059999,
+      "why": "ask",
+      "may": false
+    },
+    {
+      "at": 1799658060000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658120000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658180000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658240000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658300000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658360000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658420000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658480000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658540000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658600000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658660000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658720000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658780000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658840000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658900000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799658960000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659020000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659080000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659140000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659200000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659260000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659320000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659380000,
+      "why": "ask",
+      "may": false
+    },
+    {
+      "at": 1799659380000,
+      "why": "beat",
+      "may": true
+    },
+    {
+      "at": 1799659439999,
+      "why": "beat",
+      "may": false
+    },
+    {
+      "at": 1799659500000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799659560000,
+      "why": "ask",
+      "may": false
+    },
+    {
+      "at": 1799655960000,
+      "why": "ask",
+      "may": true
+    },
+    {
+      "at": 1799828760000,
+      "why": "ask",
+      "may": true
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "title": "A place given with the app closed: the certificate of the place key, the place sealed, the base wrapped for a phone, the post and its signature (docs/design/away-places.md 3). A private key is the SHA-256 of its text; a nonce is random but here",
+  "now": 1799658000000,
+  "keys": {
+    "device": {
+      "text": "test-key-not-a-real-one/ana/device",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyZ4Wc5e7JS9MeI3k6zix2J8vjkSMsBYTMi5ZVm8PjNb72XHi-HS2NMf82EifNfrOImDA_UaaS0b4WhJJJDWy4g"
+    },
+    "place": {
+      "text": "test-key-not-a-real-one/ana/place",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPB-E2ZWmJ6xrcegXG6KOqB3EZglxSyCfQq6jIf0dhk4f9TgaX693-rQvNbaSwMbKE_5lO1hc-Vw-I2WPeKBVDA"
+    },
+    "agree": {
+      "text": "test-key-not-a-real-one/ana/agree",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5Xm7AQrInTfQ0Tm6n_DKEsaVwt411TpOAd08sYhrWylWpvXYDEIFl1HhKek8FqrKP7sPE2jp3cQsOI8T_OZ3Zg"
+    },
+    "wrapper": {
+      "text": "test-key-not-a-real-one/ben/device",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElLj_iSgxT1j5tsshNQg3NweOnZj5cn2YxuIOFrgJtmcVD2sMBf7W7Oec6C657ofuH0cSAV_NBfvyukifwMtOqw"
+    },
+    "moment": {
+      "text": "test-key-not-a-real-one/ben/moment",
+      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw"
+    }
+  },
+  "certificate": {
+    "tenant": "acme",
+    "user": "emp_Ana-01",
+    "device": "rR6d8ao-uu7kn88203HHUQ",
+    "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPB-E2ZWmJ6xrcegXG6KOqB3EZglxSyCfQq6jIf0dhk4f9TgaX693-rQvNbaSwMbKE_5lO1hc-Vw-I2WPeKBVDA",
+    "agree": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5Xm7AQrInTfQ0Tm6n_DKEsaVwt411TpOAd08sYhrWylWpvXYDEIFl1HhKek8FqrKP7sPE2jp3cQsOI8T_OZ3Zg",
+    "notAfter": 1802250000000,
+    "text": "enigmals-place-key.v1|acme|emp_Ana-01|rR6d8ao-uu7kn88203HHUQ|MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPB-E2ZWmJ6xrcegXG6KOqB3EZglxSyCfQq6jIf0dhk4f9TgaX693-rQvNbaSwMbKE_5lO1hc-Vw-I2WPeKBVDA|MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5Xm7AQrInTfQ0Tm6n_DKEsaVwt411TpOAd08sYhrWylWpvXYDEIFl1HhKek8FqrKP7sPE2jp3cQsOI8T_OZ3Zg|1802250000000",
+    "sig": "NJbJTe-N3TOPCRbo5ubRxphHZevEusEXI1vey6J_B8qdWaf5BDUKw64sjedtqmzyZ8lIIuR6auMfC9wMx28Mkg"
+  },
+  "hold": {
+    "v": 1,
+    "tenant": "acme",
+    "user": "emp_Ana-01",
+    "device": "rR6d8ao-uu7kn88203HHUQ",
+    "notAfter": 1802250000000,
+    "sent": 1799657999999,
+    "convs": [
+      {
+        "conv": "c00000000000000000000001",
+        "share": "aa0000000000000000000001",
+        "epoch": 7,
+        "base": "hIx0tWv3ba9qgpp5Lm_BWz8bJJplZQCgYW7vJUpBpgc",
+        "devices": [
+          {
+            "user": "emp_Ana-01",
+            "device": "rR6d8ao-uu7kn88203HHUQ",
+            "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyZ4Wc5e7JS9MeI3k6zix2J8vjkSMsBYTMi5ZVm8PjNb72XHi-HS2NMf82EifNfrOImDA_UaaS0b4WhJJJDWy4g"
+          },
+          {
+            "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+            "device": "1uqJtmE4nznzwK_o-gwrLw",
+            "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElLj_iSgxT1j5tsshNQg3NweOnZj5cn2YxuIOFrgJtmcVD2sMBf7W7Oec6C657ofuH0cSAV_NBfvyukifwMtOqw"
+          }
+        ]
+      }
+    ]
+  },
+  "seals": [
+    {
+      "name": "a fix with everything, rounded as every kit rounds it",
+      "conv": "c00000000000000000000001",
+      "share": "aa0000000000000000000001",
+      "epoch": 7,
+      "base": "hIx0tWv3ba9qgpp5Lm_BWz8bJJplZQCgYW7vJUpBpgc",
+      "fix": {
+        "lat": 50.846551,
+        "lon": 4.35171,
+        "acc": 12.2,
+        "age": 4000.4
+      },
+      "n": 1799658000000,
+      "bound": "enigmals-location.v1|acme|c00000000000000000000001|emp_Ana-01|rR6d8ao-uu7kn88203HHUQ|aa0000000000000000000001|7",
+      "place": "{\"v\":1,\"n\":1799658000000,\"lat\":50.84655,\"lon\":4.35171,\"acc\":13,\"age\":4000}",
+      "nonce": "B59OELSY4W-gdjsQ",
+      "sig": "vame8HLfzj9-mzJ4lqO1-ku_zrsK5t5aXW3ulkeljQXFaLZk6JEg4Py9M4eRBjSdlBucyE44f2cqWH-AEqP5jA",
+      "sealed": "B59OELSY4W-gdjsQTeI3PrC1KpTTmBQ5uK-aks2ZWi1AV3JgS27p7itGRcp28xgsV8oZTJ9bDMaGYMvzuY_lVvFjB_B1yOqG3JnMr5dD4_zT2Ji3Oag3XUOjfc-KDdKTz44agqslLfC4eF6NIMc-LfcEUM1UBzIp4-asrPZgBc0cQTWa7ibEV46nG8gqM8T3IRm-BrrwAQuiUexR7FI5R7eixDPoL09QrvTa4tt4InxbAxoT62SZIIDzqoOTRdDceRtyQ0g3cfzowT6MeZoJz8kb1tGrN8hyGv3xaZSjIOiW07JLUKEAzQGd5RzMrkzIH6iBXGLavVt4IvjhRLXuc7MRjXlUsUNgftIyW8Y6UjEXvZoLHiCzQOUoS459x7j-ud1Y63351xCZOkG-J8EwLYz2nc9V4gp_-zVF2ii-kB0QLSH1JVd5w0X2jLtHvl8vNoOnC-LJq9gaf0JU8oUND9TuglL1jkG0KgpfBRj2XIrlMLVGcS8BUCBtRgcMZNzKahHTd_OjkmMFtIJ4haBskHlJqO6nvBRo73UTkO9sO19wepy9E7DA42ti4ChWCqD6-7zcICLdg07I8Y-TFtzGNZpH3p-tNc5SLRusN-82svzxwySMiHXtYwkWwE-22-qScmcgS-rd7OYPJ9Uet7GaWxipwBjpvJ5dmgYgqystpKVdGcsffs6JV5O022F9"
+    },
+    {
+      "name": "south and west, nothing but where",
+      "conv": "c00000000000000000000001",
+      "share": "aa0000000000000000000001",
+      "epoch": 7,
+      "base": "hIx0tWv3ba9qgpp5Lm_BWz8bJJplZQCgYW7vJUpBpgc",
+      "fix": {
+        "lat": -33.925839,
+        "lon": -18.423218
+      },
+      "n": 1799658000001,
+      "bound": "enigmals-location.v1|acme|c00000000000000000000001|emp_Ana-01|rR6d8ao-uu7kn88203HHUQ|aa0000000000000000000001|7",
+      "place": "{\"v\":1,\"n\":1799658000001,\"lat\":-33.92584,\"lon\":-18.42322}",
+      "nonce": "Gtk5C4RSOts0y2Hz",
+      "sig": "az3Ol5GI0w5zqO8wWHFAJHSkRmXJA4pAn2KG1EyVCJzmMYBtSg1lawL7xjTbIJJlEvgGI_dnDAgBlCSxP0hceg",
+      "sealed": "Gtk5C4RSOts0y2Hzezsp9YtXJls5tIav8CH4O44WJ-WJ-KM3LZHyhx8mFBQVKWiw_tXbMMgSW0JQNhCAaBpCJUVVAcpvCqXNXQieV9Rp-aQEiXjBmPISE19I3hE-8R0sTVtV8c2E7wKjuhSftuWQc7ENq31qIt7Wq7XveZFQKU0vRpPptrZU7azN11-2u52BKlILL0zdy-bezOJNZSAVCD7ngjiNVVQcjhXYg8ZEt1y4KQpbynXLJBAdQbxKsuNxU8ZZUkiPTuXWrDfjazkRHgMqwT65YMaLEDr7tjh58bx0cUQIPKKi2q_auA8BSoI-87LLdiWZ4ZsaHlbj-0PwZS-6ZjGbZDBYQgc9E7yhnJrBids3LeDWgqWjM_jSWiKRJEuCScMt9GnOWM5ocx7RkCbBnsvX7fpmQUQ3HogiTt6h_J_3ZMUHH_7CnIHoVZnyF3_0R9DbW6_F8-2lrH4CjUgiOIwGrQctEWa5mo3UxIauW1N2SwqCuso0igGN-7i0NZnGeYYuTLTdkrNXX4a2V29b2Zj0AZikoE5J38OLYVAmJKimZV_L8EWyeYNDbIFeE5duQj45I1wtJMXrpyypTUtse1FHIGhntGLOa0hStVTBDdVS5miXmOTTTgKHvWPLaxdZtiDKzou6QThGmBytdysH5bR_XKI7NS8j6TvL_JHfKMATUuelO9kNCxil"
+    },
+    {
+      "name": "whole degrees, in the next epoch",
+      "conv": "c00000000000000000000001",
+      "share": "aa0000000000000000000001",
+      "epoch": 8,
+      "base": "QOBGqI7y5eQhOgFNHZ1t3XCXnbDYiIfXjlLv0bsI-PM",
+      "fix": {
+        "lat": 51,
+        "lon": -0.000001,
+        "acc": 5,
+        "age": 0
+      },
+      "n": 1799658000002,
+      "bound": "enigmals-location.v1|acme|c00000000000000000000001|emp_Ana-01|rR6d8ao-uu7kn88203HHUQ|aa0000000000000000000001|8",
+      "place": "{\"v\":1,\"n\":1799658000002,\"lat\":51,\"lon\":0,\"acc\":5,\"age\":0}",
+      "nonce": "lCQZTBmKLXKqVgZI",
+      "sig": "QyeFTJSmG1BzGYqaxhnUSdmZNofJaZxL0dBC168Z04gALr8idhcS9k1MW7Dht8nC5z8Y1FDPVYojPlmwN14YaA",
+      "sealed": "lCQZTBmKLXKqVgZI91JeQIS6pyNnR42w95qfMORHgMfAUKcTRa0PU6DvhKGzbbQ5N0J6LvRMJrnNepEy8jAGJwmC0PPU-JSYyWDlhlBYVMNebUMy443vkPiiNBhxBRhmB8mmTi3hTmOZnSulFZpnJZF7cwDBhUNlSniOugVSx1wXEXWxQ1Y4OBpu306f496yJHAAEzmt2pg1BvlTNZG_c92DZ-jP2Lw80h7q85k0p6H6HmWAgGWZe_reXmWzVmwVFTFFqfNWdXu5uzB2Z6kMOkiSXvcxcwIAHlePD5C77ho5bCp9HKZSUSVWeOh_js23_Aq7jhdVsy0nImqOwLvicAFjcY0FvAczDIaH1uBs3CDRCo--V6g6AeMRrhDWwTcqFJILbAj36mPP68EjK-XvjqYCbJoUf09WP23rmW4b5BgLoZwsXRjkyeBm6Sk6IifAFm6vkAPNzjWa4EEklI8dcYdI0i8UBja_I0mliFwO0ytM4wB0RbMd4QvlWEoIDS2sk8Xp4sbD2keil0MPqSMyL_fRl2F2OavKSORjQBVFuygflKRy_IkCz5taF43NPnFuTiXJEGWxgMDNNiORuegU5yM8UgLUN7k9tYvN66kVTevpetQ_i1wUnlmU5RMfh8MUb41IxcVM-hYJqQedlLFTWU1imXo7pZu6ieIzj00ET5OwmNdFa1bLU2aXypG0"
+    }
+  ],
+  "wrap": {
+    "epoch": 8,
+    "base": "QOBGqI7y5eQhOgFNHZ1t3XCXnbDYiIfXjlLv0bsI-PM",
+    "nonce": "q6U6biHR6w2edvC4",
+    "info": "enigmals-place-base.v1|acme|c00000000000000000000001|8|rR6d8ao-uu7kn88203HHUQ|7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b|1uqJtmE4nznzwK_o-gwrLw",
+    "by": {
+      "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+      "device": "1uqJtmE4nznzwK_o-gwrLw"
+    },
+    "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+    "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL-",
+    "sig": "vG4k786s40TEjYYAXI34DGMErzgObo0ZQUOhb_76yN8_WQ1Dy05aMdCNEb27VUFVs4QTg5exOoBY2h6q57rs3g"
+  },
+  "refused": [
+    {
+      "epoch": 8,
+      "why": "its device is not one the page handed over",
+      "wrap": {
+        "by": {
+          "user": "1042",
+          "device": "qEUacHJXUIWJo0R22kXHyg"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4erj8oBHLrPqHVVRWVH9zoBRTjc0voZ1hseksQWy6yKyRx9nhtrGu3tlvPTsUX4lV",
+        "sig": "qlKobyWIqm4KreFyKA00KRrzmptg6mCbXI5qdQOHFXyT4R8E3aVH0UnJ02FAsWw8eWhCAz4N7JPUVn9s8803WA"
+      }
+    },
+    {
+      "epoch": 8,
+      "why": "signed by another device than it names",
+      "wrap": {
+        "by": {
+          "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL-",
+        "sig": "iUG6WzGTqpfdoGtCYqqMOepCIFug3JU0x-YvM0EckXgRv0CoqZ1PRm0HWb--JhPdLHH5T93LM6VqT0husx1j8Q"
+      }
+    },
+    {
+      "epoch": 8,
+      "why": "its person is another than the device's",
+      "wrap": {
+        "by": {
+          "user": "1042",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL-",
+        "sig": "vG4k786s40TEjYYAXI34DGMErzgObo0ZQUOhb_76yN8_WQ1Dy05aMdCNEb27VUFVs4QTg5exOoBY2h6q57rs3g"
+      }
+    },
+    {
+      "epoch": 9,
+      "why": "wrapped for another epoch",
+      "wrap": {
+        "by": {
+          "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL-",
+        "sig": "vG4k786s40TEjYYAXI34DGMErzgObo0ZQUOhb_76yN8_WQ1Dy05aMdCNEb27VUFVs4QTg5exOoBY2h6q57rs3g"
+      }
+    },
+    {
+      "epoch": 8,
+      "why": "wrapped for another phone",
+      "wrap": {
+        "by": {
+          "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4xFiT5UcdQ7dS6taVOGa9uQ5bIWrWGRBw0wy2I1dOlorTm4FliHpgSs0OaXUQ4gp0",
+        "sig": "0IuBFEWTQSK7IT3Z7GIoBwWXLkg_J5_MDGXG1Poip3dPHJ_rZJW0-OiN9vXqvlwMWXl_noGxS4cioKyAOSGmaQ"
+      }
+    },
+    {
+      "epoch": 8,
+      "why": "changed on its way",
+      "wrap": {
+        "by": {
+          "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL_",
+        "sig": "vG4k786s40TEjYYAXI34DGMErzgObo0ZQUOhb_76yN8_WQ1Dy05aMdCNEb27VUFVs4QTg5exOoBY2h6q57rs3g"
+      }
+    },
+    {
+      "epoch": 8,
+      "why": "its box changed and signed all the same",
+      "wrap": {
+        "by": {
+          "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbLQEfa3Na5Pztr8b2b8EOvrdTTJx0q8EoSwpBoiLXDThWFe8sCXwNBu78v_EbuneTWYCMnS7qQP1YRrNyn6mbw",
+        "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL_",
+        "sig": "2wMcY1lwYI2kngh-wGxgRTMn8CAtD6MQq-t3ycFY18NHl1cz5lLR1EgtYpw80uoIgpb62YY1OuapJTrtamgrhg"
+      }
+    },
+    {
+      "epoch": 8,
+      "why": "no key at all",
+      "wrap": {
+        "by": {
+          "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+          "device": "1uqJtmE4nznzwK_o-gwrLw"
+        },
+        "eph": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "box": "q6U6biHR6w2edvC4gvlKs_TxPYFFnKv8wNFfhfp2qEr-8jG8K8Cd06CDL6_ZGOPAkrXCe1nq9JxblOL-",
+        "sig": "vG4k786s40TEjYYAXI34DGMErzgObo0ZQUOhb_76yN8_WQ1Dy05aMdCNEb27VUFVs4QTg5exOoBY2h6q57rs3g"
+      }
+    }
+  ],
+  "posts": [
+    {
+      "body": "{\"v\":1,\"tenant\":\"acme\",\"user\":\"emp_Ana-01\",\"device\":\"rR6d8ao-uu7kn88203HHUQ\",\"n\":1799658000003,\"why\":\"ask\",\"gives\":[{\"conv\":\"c00000000000000000000001\",\"event\":\"put\",\"share\":\"aa0000000000000000000001\",\"epoch\":7,\"sealed\":\"B59OELSY4W-gdjsQTeI3PrC1KpTTmBQ5uK-aks2ZWi1AV3JgS27p7itGRcp28xgsV8oZTJ9bDMaGYMvzuY_lVvFjB_B1yOqG3JnMr5dD4_zT2Ji3Oag3XUOjfc-KDdKTz44agqslLfC4eF6NIMc-LfcEUM1UBzIp4-asrPZgBc0cQTWa7ibEV46nG8gqM8T3IRm-BrrwAQuiUexR7FI5R7eixDPoL09QrvTa4tt4InxbAxoT62SZIIDzqoOTRdDceRtyQ0g3cfzowT6MeZoJz8kb1tGrN8hyGv3xaZSjIOiW07JLUKEAzQGd5RzMrkzIH6iBXGLavVt4IvjhRLXuc7MRjXlUsUNgftIyW8Y6UjEXvZoLHiCzQOUoS459x7j-ud1Y63351xCZOkG-J8EwLYz2nc9V4gp_-zVF2ii-kB0QLSH1JVd5w0X2jLtHvl8vNoOnC-LJq9gaf0JU8oUND9TuglL1jkG0KgpfBRj2XIrlMLVGcS8BUCBtRgcMZNzKahHTd_OjkmMFtIJ4haBskHlJqO6nvBRo73UTkO9sO19wepy9E7DA42ti4ChWCqD6-7zcICLdg07I8Y-TFtzGNZpH3p-tNc5SLRusN-82svzxwySMiHXtYwkWwE-22-qScmcgS-rd7OYPJ9Uet7GaWxipwBjpvJ5dmgYgqystpKVdGcsffs6JV5O022F9\"}]}",
+      "text": "enigmals-place-put.v1|1799658000003|MVWjjnzXkTit_LzqmF1849K5dPBiRN92KvJzXg8kFwc",
+      "sig": "-MVM2VCKaV4RLZEF7ttp48Wyq1L8k6FjxheXO0GaeIRg9x0f5kUsMg6W25zD8sXtiYK7nR2wNzqvibIpeZkPvA"
+    },
+    {
+      "body": "{\"v\":1,\"tenant\":\"acme\",\"user\":\"emp_Ana-01\",\"device\":\"rR6d8ao-uu7kn88203HHUQ\",\"n\":1799658000004,\"why\":\"beat\",\"cannot\":\"denied\"}",
+      "text": "enigmals-place-put.v1|1799658000004|ulxEeUvklMIhs4YC9WP0VttJR-JIYK7wElZknqt4ND4",
+      "sig": "EHi0_P9FJMEPdEv0JHjowj2SzwOnuP2JX7RHdL3GHAh-2F9VJK6GmQfSpSaSnH9gmrnSETfQ9s4_jKtWz_1bpA"
+    }
+  ]
+}

@@ -47,15 +47,41 @@ public final class SecureKeyStore: DeviceKeyStore {
         return signature
     }
 
-    private func deviceKey() throws -> SecKey {
+    /// The secret the device key shares with another P-256 key (X9.63, 65 bytes): ECDH's x, 32 bytes, as
+    /// it comes. For a key of a purpose of its own (EnigmaLSPlace's `agree`), never one that signs too.
+    public func agree(_ point: Data) throws -> Data {
+        let attributes: [String: Any] = [
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeyClass as String: kSecAttrKeyClassPublic
+        ]
+        var error: Unmanaged<CFError>?
+        guard let other = SecKeyCreateWithData(point as CFData, attributes as CFDictionary, &error),
+              let secret = SecKeyCopyKeyExchangeResult(try deviceKey(), .ecdhKeyExchangeStandard, other, [:] as CFDictionary, &error) as Data? else {
+            throw (error?.takeRetainedValue() as Error?) ?? Failure.notMade
+        }
+        return secret
+    }
+
+    /// The device key gone (none there is no error): the next use makes another.
+    public func deleteDeviceKey() throws {
+        let status = SecItemDelete(deviceKeyQuery() as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw Failure.keychain(status) }
+    }
+
+    private func deviceKeyQuery() -> [String: Any] {
         var query: [String: Any] = [
             kSecClass as String: kSecClassKey,
             kSecAttrApplicationTag as String: configuration.deviceKeyTagData,
             kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
-            kSecAttrKeyClass as String: kSecAttrKeyClassPrivate,
-            kSecReturnRef as String: true
+            kSecAttrKeyClass as String: kSecAttrKeyClassPrivate
         ]
         if let group = configuration.accessGroup { query[kSecAttrAccessGroup as String] = group }
+        return query
+    }
+
+    private func deviceKey() throws -> SecKey {
+        var query = deviceKeyQuery()
+        query[kSecReturnRef as String] = true
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
         if status == errSecSuccess, let item, CFGetTypeID(item) == SecKeyGetTypeID() {

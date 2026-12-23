@@ -70,8 +70,11 @@ The fields are the top level of each payload (`?`: optional).
 | `loc:share` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `share` id (1 to 64 of `A-Z a-z 0-9 _ -`), `how` `"standing"`, `"live"`, `"once"`, `forS?` integer (60 to 28800), `epoch` integer (0 or more), `sealed` string (700 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `now` integer (0 or more), `until?` integer (0 or more) |
 | `loc:put` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `share` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `sealed` string (700 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `now` integer (0 or more), `until?` integer (0 or more) |
 | `loc:stop` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true` |
-| `loc:get` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `ask?` boolean | `ok` `true`, `now` integer (0 or more), `places` list of object (at most 256 items) |
-| `loc:mine` | none | `ok` `true`, `now` integer (0 or more), `shares` list of object (at most 100 items) |
+| `loc:get` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `ask?` boolean | `ok` `true`, `now` integer (0 or more), `places` list of object (at most 256 items), `away?` list of object (at most 256 items) |
+| `loc:mine` | none | `ok` `true`, `now` integer (0 or more), `shares` list of object (at most 100 items), `away?` list of object (at most 3 items) |
+| `loc:away:set` | `key` string (122 characters, matching `^[A-Za-z0-9_-]+$`), `agree` string (122 characters, matching `^[A-Za-z0-9_-]+$`), `cert` object, `push` object, `platform` `"ios"`, `"android"`, `app` string (1 to 40 characters) | `ok` `true`, `now` integer (0 or more), `n` integer (0 or more), `everyS` integer (0 or more) |
+| `loc:away:off` | none | `ok` `true` |
+| `loc:base` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `to` object, `wrap` object | `ok` `true` |
 
 ### What the service sends
 
@@ -91,6 +94,7 @@ The fields are the top level of each payload (`?`: optional).
 | `loc:at` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `now` integer (0 or more), `place` object |
 | `loc:gone` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `share` id (1 to 64 of `A-Z a-z 0-9 _ -`) |
 | `loc:wanted` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) |
+| `loc:base-wanted` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `to` list of object (1 to 256 items) |
 
 ### The key directory
 
@@ -119,7 +123,7 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (72)
+### Scenarios (81)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
@@ -155,6 +159,15 @@ What the directory sends:
 - `v2/messaging-protocol/large-group-host-told.json`: In a class of 60 the host is told each message with its readers counted, not named, and a read without the class being told
 - `v2/messaging-protocol/large-group-send.json`: A class of 60: Ana starts its group, her message reaches all 59 others, and every pupil writes to the class
 - `v2/messaging-protocol/lease-ran-out-asks-again.json`: A day without asking: the next send asks the host once more before it is taken
+- `v2/messaging-protocol/location-away-ask.json`: Ana looks where Ben is while his app is closed: his phone is woken, once a minute at most, and gives his place by itself
+- `v2/messaging-protocol/location-away-beat.json`: With nobody asking, Ben's closed phone is woken an hour after his last place, not before
+- `v2/messaging-protocol/location-away-budget.json`: Asked again and again, Ben's closed phone is woken twenty times, and once more every six minutes
+- `v2/messaging-protocol/location-away-cert-over.json`: Ben has not opened the app for a month: his phone gives nothing more, and Ana and the host are told so
+- `v2/messaging-protocol/location-away-denied.json`: Ben took the permission away: his phone says so, the host is told, and Ana sees why there is no new place
+- `v2/messaging-protocol/location-away-ends.json`: Ben's phone is forgotten as he switches it off, and as the host no longer says he may: its door is shut at once
+- `v2/messaging-protocol/location-away-lapsed-share.json`: Ben's share with no end ran out after a week without a place: his closed phone begins it again; one he stops is not begun for him in his name
+- `v2/messaging-protocol/location-away-refused.json`: A post nobody certified, one seen before, one signed by another key: one answer for all, and nothing of who is there
+- `v2/messaging-protocol/location-away-stale-epoch.json`: The group changed while Ben's app was closed: his phone is refused a place for the epoch before, and is given the new base a member's device wrapped for it
 - `v2/messaging-protocol/location-live-ends.json`: Ben shares live for 15 minutes: it is over by the service's clock, whatever his device goes on sending
 - `v2/messaging-protocol/location-once.json`: A place sent once is seen for its time and takes no newer one; a new share takes its place
 - `v2/messaging-protocol/location-right-lost.json`: The host takes the right back: Ana's share ends and she can start none; Cara, who never had it, sees and shares nothing of her own

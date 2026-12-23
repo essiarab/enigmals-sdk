@@ -127,6 +127,23 @@ class AcmeMessaging : FirebaseMessagingService() {
 }
 ```
 
+### A place with the app closed (optional, 0.27.0)
+
+Where your server says `away` of a person, their phone gives its place with your app closed, when somebody who
+may asks and at the pace you state. It is off until you give `EnigmalsConfig.place`:
+
+```kotlin
+EnigmalsConfig(..., place = PlaceConfig(
+    finder = AcmeFinder,                                   // PlaceFinder: trouble(context), find(context, why, limitMs)
+    given = { context -> updateMySign(context, EnigmalsPlace.last(context)) }))  // optional: a place was taken just now
+```
+
+- Tell the kit when Android held a push back: `Enigmals.onPushMessage(this, message.data, message.priority < message.originalPriority)`.
+- Your bridge gives the page `LocationPort.away`: `EnigmalsPlace.keys(context)`, `.hold(context, material)` and
+  `.drop(context)`, on a worker thread; a `PlaceException`'s `code` is the rejection's. Call `drop` as the person signs out, too.
+- Yours: `ACCESS_FINE_LOCATION` and `ACCESS_BACKGROUND_LOCATION` in your manifest, asked for where the person turns
+  it on and after you said why (Google Play asks for a declaration and a video), and a sign in your app that the place is given.
+
 ## 5. Pair the phone with the person
 
 A one-time pairing code is made for the signed-in person, on your page or screen: by the service

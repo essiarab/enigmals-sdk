@@ -1,0 +1,19 @@
+{
+  "hostInterface": "2.10",
+  "kind": "event",
+  "name": "locations.away",
+  "case": "locations-away",
+  "title": "Ben's closed phone no longer gives his place: its location permission is gone",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-0",
+    "tenant": "acme",
+    "type": "locations.away",
+    "at": 1764460860000,
+    "data": {
+      "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "state": "denied"
+    }
+  },
+  "notes": "2.10: `denied`, `off`, `gone` and `lapsed` are what somebody can put right, `ok` that it is. Told once as it changes, of the phone the person opened last; never that a place came, or none did."
+}

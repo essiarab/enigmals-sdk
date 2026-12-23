@@ -1,0 +1,961 @@
+{
+  "title": "What a phone does with the answer to its post (docs/design/away-places.md 3 and 4.3): what it holds after, where it gives again at once (`again`) or after a pause (`wait`), and whether it forgets what it holds (`drop`: `now`; `refused`: once it was refused three times in a row). A wrap opens where its `eph` is one of `bases`",
+  "bases": {
+    "w8": "b8",
+    "w9": "b9"
+  },
+  "turns": [
+    {
+      "name": "taken",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": true
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "taken as the first of a share the phone began",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": null,
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "share",
+          "share": "bb0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": true
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "bb0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "the group moved on, a base is there",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 8,
+            "wraps": [
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "w8",
+                "box": "-",
+                "sig": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 8,
+            "base": "b8"
+          }
+        ],
+        "again": [
+          "c00000000000000000000001"
+        ],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "the first wrap does not open, the second does",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 9,
+            "wraps": [
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "x",
+                "box": "-",
+                "sig": "-"
+              },
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "w9",
+                "box": "-",
+                "sig": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 9,
+            "base": "b9"
+          }
+        ],
+        "again": [
+          "c00000000000000000000001"
+        ],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "no wrap opens",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 8,
+            "wraps": [
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "x",
+                "box": "-",
+                "sig": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [
+          "c00000000000000000000001"
+        ],
+        "drop": null
+      }
+    },
+    {
+      "name": "no wrap yet",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 8
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [
+          "c00000000000000000000001"
+        ],
+        "drop": null
+      }
+    },
+    {
+      "name": "never back to an epoch of before, whatever is offered",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 9,
+          "base": "b9"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 9
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 8,
+            "wraps": [
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "w8",
+                "box": "-",
+                "sig": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 9,
+            "base": "b9"
+          }
+        ],
+        "again": [],
+        "wait": [
+          "c00000000000000000000001"
+        ],
+        "drop": null
+      }
+    },
+    {
+      "name": "nor to the same one",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 8,
+          "base": "mine"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 8
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 8,
+            "wraps": [
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "w8",
+                "box": "-",
+                "sig": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 8,
+            "base": "mine"
+          }
+        ],
+        "again": [],
+        "wait": [
+          "c00000000000000000000001"
+        ],
+        "drop": null
+      }
+    },
+    {
+      "name": "a removal waits for its commit",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "commit_needed",
+            "epoch": 7
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [
+          "c00000000000000000000001"
+        ],
+        "drop": null
+      }
+    },
+    {
+      "name": "the share ended: another is begun",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "not_found"
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": null,
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [
+          "c00000000000000000000001"
+        ],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "another share stands: its places are given",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "not_found",
+            "share": "bb0000000000000000000001"
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "bb0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [
+          "c00000000000000000000001"
+        ],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "one place on purpose stands, or the host lets it no more, or too many: left as it is",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        },
+        {
+          "conv": "c00000000000000000000002",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        },
+        {
+          "conv": "c00000000000000000000002",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000001",
+            "ok": false,
+            "code": "busy"
+          },
+          {
+            "conv": "c00000000000000000000002",
+            "ok": false,
+            "code": "refused"
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          },
+          {
+            "conv": "c00000000000000000000002",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "each conversation by itself; one that is not known is nothing",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        },
+        {
+          "conv": "c00000000000000000000002",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        },
+        {
+          "conv": "c00000000000000000000002",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": {
+        "v": 1,
+        "now": 1799658000000,
+        "everyS": 3600,
+        "results": [
+          {
+            "conv": "c00000000000000000000009",
+            "ok": false,
+            "code": "not_found"
+          },
+          {
+            "conv": "c00000000000000000000002",
+            "ok": false,
+            "code": "stale_epoch",
+            "epoch": 8,
+            "wraps": [
+              {
+                "by": {
+                  "user": "7f9c2ba4-e88f-4a5c-9e5b-0c1d2e3f4a5b",
+                  "device": "1uqJtmE4nznzwK_o-gwrLw"
+                },
+                "eph": "w8",
+                "box": "-",
+                "sig": "-"
+              }
+            ]
+          },
+          {
+            "conv": "c00000000000000000000001",
+            "ok": true
+          }
+        ]
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          },
+          {
+            "conv": "c00000000000000000000002",
+            "share": "aa0000000000000000000001",
+            "epoch": 8,
+            "base": "b8"
+          }
+        ],
+        "again": [
+          "c00000000000000000000002"
+        ],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "refused: another key, or none of these",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 401,
+      "answer": {
+        "v": 1,
+        "code": "refused"
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": "refused"
+      }
+    },
+    {
+      "name": "the certificate's month is over",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 403,
+      "answer": {
+        "v": 1,
+        "code": "lapsed"
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": "now"
+      }
+    },
+    {
+      "name": "too many posts",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 429,
+      "answer": {
+        "v": 1,
+        "code": "rate_limited"
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "the service cannot",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 503,
+      "answer": {
+        "v": 1,
+        "code": "unavailable"
+      },
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "a page of a proxy, no answer of the service",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 200,
+      "answer": "hello",
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    },
+    {
+      "name": "no connection",
+      "convs": [
+        {
+          "conv": "c00000000000000000000001",
+          "share": "aa0000000000000000000001",
+          "epoch": 7,
+          "base": "b7"
+        }
+      ],
+      "gives": [
+        {
+          "conv": "c00000000000000000000001",
+          "event": "put",
+          "share": "aa0000000000000000000001",
+          "epoch": 7
+        }
+      ],
+      "status": 0,
+      "expect": {
+        "convs": [
+          {
+            "conv": "c00000000000000000000001",
+            "share": "aa0000000000000000000001",
+            "epoch": 7,
+            "base": "b7"
+          }
+        ],
+        "again": [],
+        "wait": [],
+        "drop": null
+      }
+    }
+  ]
+}

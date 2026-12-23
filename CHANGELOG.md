@@ -1,31 +1,33 @@
 # Changelog
 
-## 0.26.0 - 2026-12-23
+## 0.27.0 - 2026-12-23
 
-The service and the web kits (the client, the engine). The Android and iPhone kits have no change of their own.
-Nothing changes for a tenant that does not turn it on. The service first, then the kits: a page of 0.26 against an
-older service shares nothing (`refused`).
+The service, the web kits (the client, the engine) and both phone kits. Nothing changes for a tenant that does not turn
+it on, and nothing new is asked of a phone. The service first, then the host's word, then the apps: older kits and hosts go
+on as before, and a new kit against an older service says that it cannot (`getState().away.error`) and does the rest.
 
-- Added: where people are (`docs/design/location.md`). A person shares their place with the people of a conversation
-  once, live for a time they chose, or with no end; the others see the latest one, its age and its end. A place is
-  sealed on the sharer's device and signed by it: the service cannot read it, and neither the service nor somebody
-  else in the conversation can make one up. The latest alone is kept until the share ends, in memory only.
-- The host decides who may and how, a member at a time: `locate` in a roster's row (messaging host interface 2.9), a
-  list of `standing`, `live` and `once`; for every member of the groups the service keeps, `locate` in the tenant's
-  `_MSG_GROUPS`. A share of any other way is refused. A share ends by the
-  service's clock, and at once as its person stops it, loses the right, leaves or is removed, or the conversation
-  closes. The host reads who shares and until when, never where, and can end it (`locations`, `locations/stop`).
-- **The deployment gains a container**, `redis-places` (`deploy/compose.yaml`, 64 MB): the places' own Redis, with no
-  append-only file, no snapshot, no volume and no swap. Nothing to set in `deploy/settings.env`; send the whole
-  `deploy/` folder, then `up` or `swap` start it before the copies. A copy without it serves everything else and
-  answers `unavailable` to a place; one that hangs holds up a roster's statement, a removal or a deletion for two
-  seconds at most. A tenant has 10,000 shares at most, half of what the store holds. An embedded library gives `platform.redis.places` itself, or has no locations.
-- The web client: `ClientConfig.location`, `client.location`, `useLocation`, `usePlaces`. It keeps a share's place new
-  while the page is open: every 5 minutes, after 100 metres, and when somebody asks; never while it is hidden.
-- Fixed, the engine: a device that joined a chat's group again by itself, or was let in again, kept what had been taken
-  down meanwhile (a moderator's removal above all; an author's own delete arrived another way) and would still have
-  given its key. It reads what changed since the last it knew, and erases it, before it says that it is up to date.
-- The stand-in of the service for a host's tests answers `locations` and `locations/stop`, and `locate(key, user,
-  { how, until })` begins a share.
-- Messaging protocol 2 gains `loc:share`, `loc:put`, `loc:stop`, `loc:get`, `loc:mine`, `loc:at`, `loc:gone` and
-  `loc:wanted`, all optional.
+- Added: a person's place given while the app is closed (`docs/design/away-places.md`). A phone answers when somebody who may
+  asks, and at a pace the host states, never of itself. The place is sealed on the phone for the conversation's people
+  as before, by a key made in its hardware for places alone, which its page certifies for a month at each opening. After
+  a month without one it gives none.
+- The host decides who: a roster's `away: { everyS }` (0: only when asked; else 30 minutes to 4 hours), beside a `locate` with
+  `standing`, and `rouse`, whose closed phones a member's ask wakes (messaging host interface 2.10). `locations` and
+  `users/export` say what is known of a phone, and the event `locations.away` when it stops being able to answer, or
+  can again. Never where anybody is, and **who asked is kept nowhere and told to nobody**.
+- A phone is woken once a minute at most, whoever asks, and out of 20 asks that come back one every six minutes; the
+  phone keeps the same limits itself.
+- A new door on the service's public address, `POST /api/msg/v1/places` (4 KB, no session: the phone's key signs each post). The
+  gateway of `deploy/` lets it through already; a host that passes the service's paths on itself adds this one.
+- A group that moved on while a phone was closed: a member's page wraps the new key for that phone alone, asked by the
+  service. A phone that is behind gives nothing sealed for who was removed.
+- The web client: `LocationPort.away`, the app's bridge (`keys`, `hold`, `drop`); `useLocation().away`; `usePlaces(conv).away` says of each
+  phone this person may wake whether it answers, and why not.
+- Android: `EnigmalsConfig.place` (`PlaceConfig`, `PlaceFinder`), `EnigmalsPlace` (`keys`, `hold`, `drop`, `holds`, `last`), `PlaceConfig.given` after
+  each place taken, a third parameter `late` of `Enigmals.onPushMessage`. No new permission and no new library: an app that turns
+  it on adds the location permissions itself.
+- iPhone: the new product `EnigmaLSPlace`: `EnigmaLSPlace` for the app's bridge and `EnigmaLSLocationPushService`, the location push
+  service extension's body. An app that turns it on needs the capability Location Push Service Extension and "Always".
+  `EnigmaLSKeys`: `SecureKeyStore.agree` and `deleteDeviceKey`.
+- The service's APNs sender sends location pushes (`<bundle id>.location-query`) with the key the rings use, its FCM sender the
+  data message. Nothing to set.
+- The stand-in of the service for a host's tests: `away(user, { state, platform })`, and `away` in `locations`.

@@ -32,6 +32,11 @@ data class EnigmalsConfig(
      * (`EnigmalsAi.calls(...)`). Null: none (captions are not offered; there is no server path).
      */
     val ai: com.essiarab.enigmals.core.CallAiFactory? = null,
+    /**
+     * A person's place given while the app is closed (docs/design/away-places.md), where the host says so of them. Null:
+     * never. The app's manifest declares the location permissions itself, the one for the background too.
+     */
+    val place: com.essiarab.enigmals.place.PlaceConfig? = null,
 )
 
 /** The call service, as this app's tenant reaches it. */

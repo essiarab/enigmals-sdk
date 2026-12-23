@@ -195,6 +195,12 @@ The service must route and count, so this stays visible to it:
   new place came. **Never the place**: it is sealed on their device for the conversation's people, always of one
   size, and signed by it, so that nobody else can make one up. The latest alone is kept, until the share ends, in a
   store that lives in memory and writes nothing to a disk (`redis-places`). Your server can read who shares and end a share (`locations`, `locations/stop`).
+- **A phone that gives its person's place with the app closed**, only for a tenant whose server says `away` of people
+  (messaging host interface 2.10): the public halves of a key made in the phone's hardware for places alone, the
+  device's certificate of it (30 days at most), the push address, the app's version, when it answered last and why it
+  could not. Never the place, and **not who asked for it**: neither you nor the person can learn that from the service.
+  The phone posts by that key, with no session; the row goes with the device, the session, the account, the
+  certificate's end and your server's word.
 - **The unread reminder**, only for a tenant whose record sets its delay (`messaging.unreadAfterS`,
   off until then): which member has not read which conversation since when, from read positions and
   the times of messages only, until they read it or it is told to your server

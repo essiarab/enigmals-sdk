@@ -47,6 +47,13 @@
             android:exported="false"
             android:foregroundServiceType="phoneCall|microphone|camera|mediaProjection" />
 
+        <!-- A place given while the app is closed (EnigmalsConfig.place): one short job a wake, started by the kit
+             alone. The location permissions are the app's to declare: an app without it has none of them -->
+        <service
+            android:name="com.essiarab.enigmals.place.PlaceWork"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- A plain ring's Decline (the notification's, the incoming-call screen's): this app's own PendingIntent only -->
         <receiver
             android:name="com.essiarab.enigmals.ring.DeclineReceiver"
