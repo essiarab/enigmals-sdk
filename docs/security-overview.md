@@ -190,6 +190,11 @@ The service must route and count, so this stays visible to it:
   about your server lets them see (never why). A person a viewer may not see reads `offline` to
   them, as one who hides does. Where your tenant's record has the service keep the person's choice
   (`presence.choice: service`, calls host interface 2.4), that choice: a mode and an instant.
+- **Where people are**, only for a tenant whose server says `locate` of people (messaging host interface 2.9):
+  that a person shares their place in a conversation, how (`once`, `live`, `standing`) and until when, and when a
+  new place came. **Never the place**: it is sealed on their device for the conversation's people, always of one
+  size, and signed by it, so that nobody else can make one up. The latest alone is kept, until the share ends, in a
+  store that lives in memory and writes nothing to a disk (`redis-places`). Your server can read who shares and end a share (`locations`, `locations/stop`).
 - **The unread reminder**, only for a tenant whose record sets its delay (`messaging.unreadAfterS`,
   off until then): which member has not read which conversation since when, from read positions and
   the times of messages only, until they read it or it is told to your server

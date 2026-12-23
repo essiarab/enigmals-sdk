@@ -67,6 +67,11 @@ The fields are the top level of each payload (`?`: optional).
 | `grp:role` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `role` `"admin"`, `"member"` | `ok` `true`, `group` object |
 | `grp:set` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `name?` string (at most 60 characters), `invite?` `"admins"`, `"members"`, `send?` `"admins"`, `"members"` | `ok` `true`, `group` object |
 | `grp:quiet` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `on` boolean | `ok` `true`, `group` object |
+| `loc:share` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `share` id (1 to 64 of `A-Z a-z 0-9 _ -`), `how` `"standing"`, `"live"`, `"once"`, `forS?` integer (60 to 28800), `epoch` integer (0 or more), `sealed` string (700 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `now` integer (0 or more), `until?` integer (0 or more) |
+| `loc:put` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `share` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `sealed` string (700 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `now` integer (0 or more), `until?` integer (0 or more) |
+| `loc:stop` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true` |
+| `loc:get` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `ask?` boolean | `ok` `true`, `now` integer (0 or more), `places` list of object (at most 256 items) |
+| `loc:mine` | none | `ok` `true`, `now` integer (0 or more), `shares` list of object (at most 100 items) |
 
 ### What the service sends
 
@@ -83,6 +88,9 @@ The fields are the top level of each payload (`?`: optional).
 | `mls:info:wanted` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more) |
 | `mls:low` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `left` integer (0 or more) |
 | `grp:changed` | `id` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `action` `"created"`, `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"`, `"deleted"`, `"ended"`, `"role"`, `"set"`, `"quiet"`, `user?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `rev?` integer (0 or more) |
+| `loc:at` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `now` integer (0 or more), `place` object |
+| `loc:gone` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `share` id (1 to 64 of `A-Z a-z 0-9 _ -`) |
+| `loc:wanted` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) |
 
 ### The key directory
 
@@ -111,7 +119,7 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (68)
+### Scenarios (72)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
@@ -147,6 +155,10 @@ What the directory sends:
 - `v2/messaging-protocol/large-group-host-told.json`: In a class of 60 the host is told each message with its readers counted, not named, and a read without the class being told
 - `v2/messaging-protocol/large-group-send.json`: A class of 60: Ana starts its group, her message reaches all 59 others, and every pupil writes to the class
 - `v2/messaging-protocol/lease-ran-out-asks-again.json`: A day without asking: the next send asks the host once more before it is taken
+- `v2/messaging-protocol/location-live-ends.json`: Ben shares live for 15 minutes: it is over by the service's clock, whatever his device goes on sending
+- `v2/messaging-protocol/location-once.json`: A place sent once is seen for its time and takes no newer one; a new share takes its place
+- `v2/messaging-protocol/location-right-lost.json`: The host takes the right back: Ana's share ends and she can start none; Cara, who never had it, sees and shares nothing of her own
+- `v2/messaging-protocol/location-standing.json`: Ana shares where she is with no end: Ben has each new place, asks for one, and it is over once she stops
 - `v2/messaging-protocol/mention-hint-notifies.json`: In a class of 22, Ana writes twice within five minutes: the second names Cara (a mention, said by Ana's device), so she alone is asked about again
 - `v2/messaging-protocol/moderator-redacts.json`: Ana moderates the group: she erases Ben's message, which Cara, who does not moderate, cannot
 - `v2/messaging-protocol/named-committer.json`: Ben signs in on a new laptop: the group's devices are asked to add it, and the service names who commits: Ben's phone, a device of the person whose new device it is

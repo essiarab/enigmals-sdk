@@ -1,0 +1,37 @@
+{
+  "hostInterface": "2.9",
+  "kind": "api",
+  "name": "locations",
+  "method": "POST",
+  "case": "locations",
+  "title": "Who of three people shares where they are: Ana with no end, Ben live for an hour, Cara not at all",
+  "notes": "`until` is absent for a share with no end. Never a place: those are sealed for the members' devices. A host shows a person, or whoever looks after them, who can see them and until when; `now` is the service's clock, which ends a share.",
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "now": 1764460800000,
+    "shares": [
+      {
+        "user": "emp_Ana-01",
+        "key": "trip:7",
+        "how": "standing",
+        "since": 1764460800000
+      },
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "how": "live",
+        "since": 1764460800000,
+        "until": 1764464400000
+      }
+    ]
+  }
+}

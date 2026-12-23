@@ -49,7 +49,9 @@ adds messaging's host interface 2.7: a roster's member may be `quiet`, one who r
 read position nobody else is told. **Release 0.24.3** adds the calls' host interface 2.8 (`unsaid` in the
 `presence` answer) and `id:past` to the key directory's protocol 2. **Release 0.25.0** adds
 messaging's host interface 2.8 (`messaging.filesDoor` in the `status` answer) and, to messaging
-protocol 2, the event `conv:gone` and `total` in the answer of `msg:sync`. All of it is additive: a host of an earlier 2.x is served as before.
+protocol 2, the event `conv:gone` and `total` in the answer of `msg:sync`. **Release 0.26.0** adds messaging's host interface 2.9 (a roster's
+`locate`, `locations`, `locations/stop`, `users/export`'s `locations`) and, to messaging protocol 2, `loc:share`,
+`loc:put`, `loc:stop`, `loc:get`, `loc:mine`, `loc:at`, `loc:gone`, `loc:wanted` and `mine.locate`. All of it is additive: a host of an earlier 2.x is served as before.
 
 ## Inside a version: only additions
 

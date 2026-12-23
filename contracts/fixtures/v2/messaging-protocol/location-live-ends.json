@@ -1,0 +1,271 @@
+{
+  "messaging": 2,
+  "name": "location-live-ends",
+  "title": "Ben shares live for 15 minutes: it is over by the service's clock, whatever his device goes on sending",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    }
+  },
+  "conversations": {
+    "trip": {
+      "key": "trip:7"
+    }
+  },
+  "host": [
+    "converse-locate.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone"
+  ],
+  "notes": "The device says for how long, never until when. After the end the place is gone and no other is taken for that share; nobody is told, each device having the end.",
+  "steps": [
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "trip:7",
+        "context": {
+          "trip": "7"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:trip",
+          "key": "trip:7",
+          "kind": "group",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ],
+            "locate": ["standing", "live", "once"]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:trip",
+        "users": [
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:trip",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:trip",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:trip",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:share",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-2",
+        "how": "live",
+        "forS": 900,
+        "epoch": 1,
+        "sealed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ack": {
+        "ok": true,
+        "now": "*",
+        "until": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "loc:at",
+      "data": {
+        "conv": "$conv:trip",
+        "place": {
+          "user": "$ben",
+          "device": "ben-phone-001",
+          "share": "share-2",
+          "how": "live",
+          "since": "*",
+          "at": "*",
+          "epoch": 1,
+          "sealed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "until": "*"
+        }
+      }
+    },
+    {
+      "wait": 899000
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:put",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-2",
+        "epoch": 1,
+        "sealed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "ack": {
+        "ok": true,
+        "now": "*",
+        "until": "*"
+      }
+    },
+    {
+      "wait": 1000
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip"
+      },
+      "ack": {
+        "ok": true,
+        "now": "*",
+        "places": []
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:put",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-2",
+        "epoch": 1,
+        "sealed": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "ack": {
+        "ok": false,
+        "code": "not_found"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:mine",
+      "data": {},
+      "ack": {
+        "ok": true,
+        "now": "*",
+        "shares": []
+      }
+    }
+  ]
+}

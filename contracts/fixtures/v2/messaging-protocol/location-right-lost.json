@@ -1,0 +1,412 @@
+{
+  "messaging": 2,
+  "name": "location-right-lost",
+  "title": "The host takes the right back: Ana's share ends and she can start none; Cara, who never had it, sees and shares nothing of her own",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    },
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    }
+  },
+  "conversations": {
+    "trip": {
+      "key": "trip:7"
+    }
+  },
+  "host": [
+    "converse-locate.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone"
+  ],
+  "notes": "`locate` is the host's to state (host interface 2.9). A person who is removed ends their share the same way.",
+  "steps": [
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "trip:7",
+        "context": {
+          "trip": "7"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:trip",
+          "key": "trip:7",
+          "kind": "group",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ],
+            "locate": ["standing", "live", "once"]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:trip",
+        "users": [
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:trip",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:trip",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:trip",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:share",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-6",
+        "how": "standing",
+        "epoch": 1,
+        "sealed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "loc:share",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-7",
+        "how": "once",
+        "forS": 900,
+        "epoch": 1,
+        "sealed": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip"
+      },
+      "ack": {
+        "ok": true,
+        "places": [
+          {
+            "user": "$ben"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:share",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-5",
+        "how": "standing",
+        "epoch": 1,
+        "sealed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "host": "conversations",
+      "data": {
+        "key": "trip:7",
+        "kind": "group",
+        "members": [
+          {
+            "id": "emp_Ana-01",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          },
+          {
+            "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start",
+            "locate": ["standing", "live", "once"]
+          },
+          {
+            "id": "1042",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          }
+        ],
+        "context": {
+          "trip": "7"
+        },
+        "policy": {
+          "maxMembers": 3,
+          "leaseS": 86400
+        },
+        "rosterRev": 1764460801000
+      },
+      "answer": {
+        "id": "$conv:trip"
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "loc:gone",
+      "data": {
+        "conv": "$conv:trip",
+        "user": "$ana",
+        "share": "share-5"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "loc:gone",
+      "data": {
+        "conv": "$conv:trip",
+        "user": "$ana",
+        "share": "share-5"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "conv:changed",
+      "data": {
+        "conversation": {
+          "id": "$conv:trip",
+          "mine": {
+            "locate": "$absent"
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:share",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-8",
+        "how": "standing",
+        "epoch": 1,
+        "sealed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "host": "conversations",
+      "data": {
+        "key": "trip:7",
+        "kind": "group",
+        "members": [
+          {
+            "id": "emp_Ana-01",
+            "state": "removed",
+            "can": [],
+            "from": "start",
+            "until": "now"
+          },
+          {
+            "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start",
+            "locate": ["standing", "live", "once"]
+          },
+          {
+            "id": "1042",
+            "state": "in",
+            "can": [
+              "send",
+              "attach"
+            ],
+            "from": "start"
+          }
+        ],
+        "context": {
+          "trip": "7"
+        },
+        "policy": {
+          "maxMembers": 3,
+          "leaseS": 86400
+        },
+        "rosterRev": 1764460802000
+      },
+      "answer": {
+        "id": "$conv:trip"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "loc:get",
+      "data": {
+        "conv": "$conv:trip"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "loc:put",
+      "data": {
+        "conv": "$conv:trip",
+        "share": "share-6",
+        "epoch": 1,
+        "sealed": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "ack": {
+        "ok": false,
+        "code": "commit_needed",
+        "needed": true,
+        "epoch": 1
+      }
+    }
+  ]
+}

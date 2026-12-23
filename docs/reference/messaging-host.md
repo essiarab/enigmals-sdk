@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.8 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.9 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -144,6 +144,7 @@ Answer:
 | `members[].until` | `"now"` | no | `v` is `2`, `allow` is `true` |
 | `members[].share` | integer (0 or more) | no | `v` is `2`, `allow` is `true` |
 | `members[].quiet` | boolean | no | `v` is `2`, `allow` is `true` |
+| `members[].locate` | list of `"standing"`, `"live"`, `"once"` (1 to 3 items) | no | `v` is `2`, `allow` is `true` |
 | `context` | object or null | yes | `v` is `2`, `allow` is `true` |
 | `policy` | object | yes | `v` is `2`, `allow` is `true` |
 | `policy.maxMembers` | integer (2 to 256) | yes | `v` is `2`, `allow` is `true` |
@@ -152,7 +153,7 @@ Answer:
 | `v` | `2` | yes | `v` is `2`, `allow` is `false` |
 | `allow` | `false` | yes | `v` is `2`, `allow` is `false` |
 
-Cases (17):
+Cases (18):
 
 - `messaging-host/converse-admin.json`: Eve, an administrator, opens a support conversation with Ben
 - `messaging-host/converse-blocked.json`: Dan opens a conversation with Ben, who blocked him: refused, nothing else said
@@ -164,6 +165,7 @@ Cases (17):
 - `messaging-host/converse-group.json`: Ana opens her group: Ana, Ben and Cara joined, Dan invited (he reads nothing until he accepts)
 - `messaging-host/converse-handover.json`: Cara took Ben's conversation over from Ana: Cara and Ben in, Ana left at the hand-over
 - `messaging-host/converse-large.json`: Ana opens her year group: 256 people in, four who left and still read up to then; Ana and Ben moderate
+- `messaging-host/converse-locate.json`: A trip of three: Ana and Ben may share where they are, Cara may not
 - `messaging-host/converse-not-member.json`: Dan opens Ana and Ben's order's chat: refused
 - `messaging-host/converse-order-and-direct.json`: Dan opens his order's chat with Ana, whom he may also reach directly
 - `messaging-host/converse-order-other-side.json`: Ben opens the same chat first: the same roster
@@ -380,6 +382,8 @@ Cases (4):
 | [`conversations`](#call-conversations) | PUT /internal/msg/v2/conversations | 2.0 |
 | [`pairs/revoke`](#call-pairsrevoke) | POST /internal/msg/v2/pairs/revoke | 2.0 |
 | [`messages`](#call-messages) | POST /internal/msg/v2/messages | 2.0 |
+| [`locations`](#call-locations) | POST /internal/msg/v2/locations | 2.9 |
+| [`locations/stop`](#call-locationsstop) | POST /internal/msg/v2/locations/stop | 2.9 |
 | [`typing`](#call-typing) | POST /internal/msg/v2/typing | 2.0 |
 | [`messages/remove`](#call-messagesremove) | POST /internal/msg/v2/messages/remove | 2.0 |
 | [`conversations/remove`](#call-conversationsremove) | POST /internal/msg/v2/conversations/remove | 2.0 |
@@ -419,6 +423,7 @@ Request:
 | `members[].until` | `"now"` | no |
 | `members[].share` | integer (0 or more) | no |
 | `members[].quiet` | boolean | no |
+| `members[].locate` | list of `"standing"`, `"live"`, `"once"` (1 to 3 items) | no |
 | `context` | object or null | yes |
 | `policy` | object | yes |
 | `policy.maxMembers` | integer (2 to 256) | yes |
@@ -588,6 +593,111 @@ Cases (3):
     "id": "665000000000000000000d91",
     "seq": 3,
     "dup": true
+  }
+}
+```
+
+</details>
+
+#### Call `locations`
+
+`POST /internal/msg/v2/locations`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `users` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 50 items) | yes |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `now` | integer (0 or more) | yes |
+| `shares` | list of object (at most 5000 items) | yes |
+| `shares[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `shares[].key` | string (1 to 200 characters) | yes |
+| `shares[].how` | `"standing"`, `"live"`, `"once"` | yes |
+| `shares[].since` | integer (0 or more) | yes |
+| `shares[].until` | integer (0 or more) | no |
+
+Cases (1):
+
+- `messaging-host/api-locations.json`: Who of three people shares where they are: Ana with no end, Ben live for an hour, Cara not at all
+
+<details><summary>Example: `messaging-host/api-locations.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "1042"
+    ]
+  },
+  "answer": {
+    "v": 2,
+    "now": 1764460800000,
+    "shares": [
+      {
+        "user": "emp_Ana-01",
+        "key": "trip:7",
+        "how": "standing",
+        "since": 1764460800000
+      },
+      {
+        "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "how": "live",
+        "since": 1764460800000,
+        "until": 1764464400000
+      }
+    ]
+  }
+}
+```
+
+</details>
+
+#### Call `locations/stop`
+
+`POST /internal/msg/v2/locations/stop`
+
+Request:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `key` | string (1 to 200 characters) | no |
+
+Answer:
+
+| Field | Type | Required |
+| :--- | :--- | :--- |
+| `v` | `2` | yes |
+| `stopped` | integer (0 or more) | yes |
+
+Cases (1):
+
+- `messaging-host/api-locations-stop.json`: Ben's live share about the order ends before its time
+
+<details><summary>Example: `messaging-host/api-locations-stop.json`</summary>
+
+```json
+{
+  "request": {
+    "v": 2,
+    "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+  },
+  "answer": {
+    "v": 2,
+    "stopped": 1
   }
 }
 ```
@@ -1104,11 +1214,18 @@ Answer:
 | `groups[].others[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
 | `groups[].others[].role` | `"admin"` | no |
 | `groups[].others[].quiet` | boolean | no |
+| `locations` | list of object | no |
+| `locations[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `locations[].key` | string (1 to 200 characters) | yes |
+| `locations[].how` | `"standing"`, `"live"`, `"once"` | yes |
+| `locations[].since` | integer (0 or more) | yes |
+| `locations[].until` | integer (0 or more) | no |
 
-Cases (3):
+Cases (4):
 
 - `messaging-host/api-users-export-devices.json`: Ben's data with the devices he registered for message notifications: a browser and an iPhone app, never their push credentials
 - `messaging-host/api-users-export-groups.json`: Ben's data with the groups the service keeps: one he is in, one he declined
+- `messaging-host/api-users-export-locations.json`: Ana's data while she shares where she is
 - `messaging-host/api-users-export.json`: Ben's data: his conversations and entries as the service holds them (sealed: the readable copy is made on his device)
 
 <details><summary>Example: `messaging-host/api-users-export-devices.json`</summary>
@@ -1718,7 +1835,7 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (9):
+Cases (10):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
@@ -1727,6 +1844,7 @@ Cases (9):
 - `messaging-host/api-status-interfaces-2-6.json`: The service tells its host API's version, 2.6, and every call it knows
 - `messaging-host/api-status-interfaces-2-7.json`: The service tells its host API's version, 2.7, and every call it knows
 - `messaging-host/api-status-interfaces-2-8.json`: The service tells its host API's version, 2.8, and the address the tenant's pages send and read files at
+- `messaging-host/api-status-interfaces-2-9.json`: The service tells its host API's version, 2.9, with the two calls about locations
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 

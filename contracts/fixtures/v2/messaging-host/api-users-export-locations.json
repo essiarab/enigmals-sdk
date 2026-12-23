@@ -1,0 +1,37 @@
+{
+  "hostInterface": "2.9",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "export-locations",
+  "title": "Ana's data while she shares where she is",
+  "notes": "`locations` (2.9): where the person shares now, how and until when; absent where they share nowhere. The place itself is sealed on their device and is not the service's to give.",
+  "request": {
+    "v": 2,
+    "user": "emp_Ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "emp_Ana-01",
+    "conversations": [
+      {
+        "key": "trip:7",
+        "kind": "group",
+        "context": {
+          "trip": "7"
+        }
+      }
+    ],
+    "messages": [],
+    "devices": [],
+    "locations": [
+      {
+        "user": "emp_Ana-01",
+        "key": "trip:7",
+        "how": "standing",
+        "since": 1764460800000
+      }
+    ]
+  }
+}

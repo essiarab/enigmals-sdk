@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.9",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-9",
+  "title": "The service tells its host API's version, 2.9, with the two calls about locations",
+  "notes": "2.9 adds `locations` and `locations/stop` (docs/design/location.md). A host asks for them only of a service that names them.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "messaging": {
+      "filesDoor": "https://chat.acme.example/api/msg/v1"
+    },
+    "interfaces": {
+      "msg": {
+        "version": "2.9",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "locations",
+          "locations/stop",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}
