@@ -33,6 +33,7 @@
 "button.hangUp" = "Lopeta puhelu";
 "button.more" = "Lisää";
 "button.minimise" = "Pienennä puhelu";
+"button.openChats" = "Avaa keskustelut";
 "button.speaker" = "Kaiutin";
 "on" = "Päällä";
 "off" = "Pois";

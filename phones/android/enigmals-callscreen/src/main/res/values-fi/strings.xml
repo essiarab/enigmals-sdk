@@ -23,6 +23,7 @@
     <string name="enigmals_callOn">Päällä</string>
     <string name="enigmals_callOff">Pois</string>
     <string name="enigmals_callMinimise">Pienennä puhelu</string>
+    <string name="enigmals_callOpenChats">Avaa keskustelut</string>
     <string name="enigmals_callPeerMuted">%1$s on mykistetty</string>
     <string name="enigmals_callPeerAway">%1$s vaihtoi toiseen sovellukseen – puhelu jatkuu, kun hän palaa</string>
     <string name="enigmals_callCaptionsOn">Tässä puhelussa on live-tekstitys päällä: puheesi näytetään tekstinä.</string>

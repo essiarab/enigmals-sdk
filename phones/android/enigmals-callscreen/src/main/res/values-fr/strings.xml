@@ -23,6 +23,7 @@
     <string name="enigmals_callOn">Activé</string>
     <string name="enigmals_callOff">Désactivé</string>
     <string name="enigmals_callMinimise">Réduire l’appel</string>
+    <string name="enigmals_callOpenChats">Ouvrir les discussions</string>
     <string name="enigmals_callPeerMuted">%1$s a coupé son micro</string>
     <string name="enigmals_callPeerAway">%1$s a changé d’application — l’appel reprendra à son retour</string>
     <string name="enigmals_callCaptionsOn">Les sous-titres en direct sont activés dans cet appel : ce que vous dites s’affiche en texte.</string>

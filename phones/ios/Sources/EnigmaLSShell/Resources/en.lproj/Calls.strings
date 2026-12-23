@@ -33,6 +33,7 @@
 "button.hangUp" = "Hang up";
 "button.more" = "More";
 "button.minimise" = "Minimise the call";
+"button.openChats" = "Open chats";
 "button.speaker" = "Speaker";
 "on" = "On";
 "off" = "Off";

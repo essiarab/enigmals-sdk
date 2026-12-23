@@ -191,6 +191,9 @@ public final class CallCore: CallEngine {
     private var promptLeft: Int?
     private var lastActivity: Double = 0
     private var lastTold: Double = -.infinity
+    /// The voices of the connection's stats, and when they were last read (`listenForVoices`)
+    private var voices = Voices()
+    private var voicesAt: Double = 0
     private var lastPointerMove: Double = -.infinity
     private var captionStopped = false
     private var relaySpent: Double = 0
@@ -544,9 +547,9 @@ public final class CallCore: CallEngine {
         if placed { offerRestart() } else { signalling.emit("call-network", ["to": .string(peerId)], ack: nil) }
     }
 
-    /// Someone is there: a voice heard (the microphone's level or the other side's, from the
-    /// connection), or a tap on the call screen.
-    public func heard() {
+    /// Someone is there: a voice heard (`listenForVoices`), a touch (`activity`), or the other side
+    /// says so (`call-alive`).
+    private func heard() {
         lastActivity = scheduler.now()
         if promptLeft != nil {
             promptLeft = nil
@@ -554,10 +557,12 @@ public final class CallCore: CallEngine {
         }
     }
 
-    /// A tap or a move on the call screen: kept here, and told to the other side at most once a minute.
+    /// A touch on the call screen: kept here, and told to the other side at most once a minute, at
+    /// once when it answers the prompt.
     public func activity() {
+        let every = promptLeft == nil ? CallCore.tellEveryMs : 1_000
         heard()
-        guard let peerId, live, scheduler.now() - lastTold >= CallCore.tellEveryMs else { return }
+        guard let peerId, live, scheduler.now() - lastTold >= every else { return }
         lastTold = scheduler.now()
         signalling.emit("call-alive", ["to": .string(peerId)], ack: nil)
     }
@@ -874,6 +879,7 @@ public final class CallCore: CallEngine {
         let made = host.makeLink(iceServers: setup.iceServers, relayOnly: relayOnly)
         made.delegate = self
         link = made
+        voices = Voices()
         // A new connection's data channel opens anew; its hello goes then
         dataOpen = false
         helloSent = nil
@@ -1114,6 +1120,7 @@ public final class CallCore: CallEngine {
                                            "mediaMs": .null, "relayed": .null, "predicted": .string(predicted)], ack: nil)
         }
         lastActivity = scheduler.now()
+        voicesAt = lastActivity
         rulesTimer = scheduler.every(1_000) { [weak self] in self?.checkRules() }
         updateListening()
     }
@@ -1826,6 +1833,7 @@ public final class CallCore: CallEngine {
     private func checkRules() {
         guard live, let peerId else { return }
         let now = scheduler.now()
+        if now - voicesAt >= Voices.everyMs { listenForVoices() }
         if state.screen || state.peerMedia.screen { lastActivity = now }
         let quiet = now - lastActivity
         guard quiet >= CallCore.inactiveMs else {
@@ -1843,6 +1851,17 @@ public final class CallCore: CallEngine {
         if promptLeft != left {
             promptLeft = left
             refreshNotices()
+        }
+    }
+
+    /// The connection's own measure of both voices, read every few seconds while the call runs: a voice
+    /// keeps the call, and so does a microphone that is on and cannot be measured (`Voices`).
+    private func listenForVoices() {
+        voicesAt = scheduler.now()
+        link?.readStats { [weak self, weak link] stats in
+            guard let self, let link, link === self.link, self.live else { return }
+            let mic = self.state.mic && !self.state.onHold
+            if self.voices.read(stats.voices, micOn: mic).keeps(micOn: mic, theirMicOn: self.state.peerMedia.mic) { self.heard() }
         }
     }
 

@@ -257,6 +257,7 @@ final class WebRTCLink: NSObject, PeerLink {
                    let local = stats[localId] {
                     out.relayed = (local.values["candidateType"] as? String) == "relay"
                 }
+                if let voice = VoiceStat(id: stat.id, type: stat.type, values: stat.values) { out.voices.append(voice) }
             }
             DispatchQueue.main.async { done(out) }
         }

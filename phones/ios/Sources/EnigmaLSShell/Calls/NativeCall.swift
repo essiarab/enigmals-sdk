@@ -85,11 +85,13 @@ final class NativeCall: NSObject {
 
     // MARK: - The token
 
+    /// `hears`: this kit listens for the call's voices itself (CallCore `listenForVoices`). To an iPhone
+    /// that does not say so the service says now and then that someone is there (call-protocol.md 3.2).
     private func credential(_ done: @escaping (JSON?) -> Void) {
-        if Date() < expires.addingTimeInterval(-30) { return done(["nativeCall": .string(token)]) }
+        if Date() < expires.addingTimeInterval(-30) { return done(["nativeCall": .string(token), "hears": true]) }
         renew { [weak self] ok in
             guard let self else { return done(nil) }
-            done(ok ? ["nativeCall": .string(self.token)] : nil)
+            done(ok ? ["nativeCall": .string(self.token), "hears": true] : nil)
         }
     }
 

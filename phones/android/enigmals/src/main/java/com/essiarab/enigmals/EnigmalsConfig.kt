@@ -83,6 +83,13 @@ interface HostBridge {
     fun openIntent(context: Context, target: OpenTarget): Intent
 
     /**
+     * The app as the person left it, for "Open chats" on the call screen: the running call is small
+     * over it. The launcher's own intent by default, which brings the app's task to the front without
+     * loading a page anew. null: the app has no page to show, and the call screen only goes back.
+     */
+    fun appIntent(context: Context): Intent? = context.packageManager.getLaunchIntentForPackage(context.packageName)
+
+    /**
      * A ring the kit cannot take as a call of its own (Android 7, not paired with a key, something
      * required missing, the service refused this build): its Answer opens the host's own web call for
      * the ring's call id and locator (the push's `url`, or null). null: the host has none, and such a

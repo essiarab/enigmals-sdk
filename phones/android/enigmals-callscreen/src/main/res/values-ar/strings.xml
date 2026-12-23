@@ -23,6 +23,7 @@
     <string name="enigmals_callOn">تشغيل</string>
     <string name="enigmals_callOff">إيقاف</string>
     <string name="enigmals_callMinimise">تصغير المكالمة</string>
+    <string name="enigmals_callOpenChats">فتح المحادثات</string>
     <string name="enigmals_callPeerMuted">صوت %1$s مكتوم</string>
     <string name="enigmals_callPeerAway">%1$s في تطبيق آخر الآن — تستمر المكالمة عند العودة</string>
     <string name="enigmals_callCaptionsOn">الترجمة النصية المباشرة مفعلة في هذه المكالمة: ما يُقال يظهر نصًا.</string>

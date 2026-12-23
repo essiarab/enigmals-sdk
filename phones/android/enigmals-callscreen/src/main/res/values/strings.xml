@@ -24,6 +24,7 @@
     <string name="enigmals_callOn">On</string>
     <string name="enigmals_callOff">Off</string>
     <string name="enigmals_callMinimise">Minimise the call</string>
+    <string name="enigmals_callOpenChats">Open chats</string>
     <string name="enigmals_callPeerMuted">%1$s is muted</string>
     <string name="enigmals_callPeerAway">%1$s switched apps — the call continues when they come back</string>
     <string name="enigmals_callCaptionsOn">Live captions are on in this call: what you say is shown as text.</string>

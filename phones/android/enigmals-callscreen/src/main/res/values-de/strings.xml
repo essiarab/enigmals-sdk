@@ -23,6 +23,7 @@
     <string name="enigmals_callOn">An</string>
     <string name="enigmals_callOff">Aus</string>
     <string name="enigmals_callMinimise">Anruf verkleinern</string>
+    <string name="enigmals_callOpenChats">Chats öffnen</string>
     <string name="enigmals_callPeerMuted">%1$s ist stummgeschaltet</string>
     <string name="enigmals_callPeerAway">%1$s hat die App gewechselt – der Anruf geht weiter, sobald die Person zurück ist</string>
     <string name="enigmals_callCaptionsOn">Live-Untertitel sind in diesem Anruf eingeschaltet: Was Sie sagen, wird als Text angezeigt.</string>

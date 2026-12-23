@@ -33,6 +33,7 @@
 "button.hangUp" = "Raccrocher";
 "button.more" = "Plus";
 "button.minimise" = "Réduire l’appel";
+"button.openChats" = "Ouvrir les discussions";
 "button.speaker" = "Haut-parleur";
 "on" = "Activé";
 "off" = "Désactivé";

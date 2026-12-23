@@ -87,6 +87,8 @@ class AcmeCalls : EnigmalsConfigProvider {
                         .putExtra("continue", target.media.wire)                                // your page continues the call, Add someone open
                 }
             }
+            // Your app beside a running call ("Open chats"): the launcher's intent by default; name another screen here
+            // override fun appIntent(context: Context) = Intent(context, ChatsActivity::class.java)
             // The service refused this build's protocol: say an update is needed (its calls open in your page meanwhile)
             override fun updateRequired(context: Context, min: Int) = UpdateCard.show(context)
         },

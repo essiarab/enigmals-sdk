@@ -272,6 +272,8 @@ public protocol CallEngine: AnyObject {
     func refuseCaptions(_ on: Bool)
     func setAudioOnly(_ on: Bool)
     func keepCall()
+    /// The person touched the call screen: someone is there (the rule of five silent minutes).
+    func activity()
     func askPointer()
     func answerPointer(allow: Bool)
     /// Stops this side's pointing (`{ t: "stop" }`).
@@ -287,6 +289,8 @@ public protocol CallEngine: AnyObject {
 extension CallEngine {
     /// An engine built before `stopPointer` joined the interface stops as `answerPointer(allow: false)`.
     public func stopPointer() { answerPointer(allow: false) }
+    /// An engine built before `activity` joined the interface knows of no touch.
+    public func activity() {}
     /// An engine without the device's AI keeps no transcript and refuses nothing.
     public func keepTranscript(_ on: Bool) {}
     public func answerTranscript(allow: Bool) {}

@@ -19,5 +19,7 @@
     <string name="enigmals_ongoingVideoCall">Lopend videogesprek</string>
     <string name="enigmals_meetingGrewTitle">%1$s heeft iemand toegevoegd</string>
     <string name="enigmals_meetingGrewText">Het gesprek gaat verder als groepsgesprek. Open %1$s om bij iedereen aan te sluiten.</string>
+    <string name="enigmals_stillThereTitle">Bent u er nog?</string>
+    <string name="enigmals_stillThereText">Het gesprek met %1$s eindigt over een minuut. Tik hier om door te gaan.</string>
     <string name="enigmals_callStartFailed">Het gesprek kon niet starten in de app. Belt u alstublieft vanuit de chat.</string>
 </resources>

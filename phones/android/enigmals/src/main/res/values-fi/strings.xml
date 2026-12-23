@@ -19,5 +19,7 @@
     <string name="enigmals_ongoingVideoCall">Käynnissä oleva videopuhelu</string>
     <string name="enigmals_meetingGrewTitle">%1$s lisäsi puheluun uuden henkilön</string>
     <string name="enigmals_meetingGrewText">Puhelu jatkuu ryhmäpuheluna. Avaa %1$s liittyäksesi kaikkien seuraan.</string>
+    <string name="enigmals_stillThereTitle">Oletko vielä paikalla?</string>
+    <string name="enigmals_stillThereText">Puhelu päättyy minuutin kuluttua (%1$s). Jatka napauttamalla.</string>
     <string name="enigmals_callStartFailed">Puhelu ei käynnistynyt sovelluksessa. Soita keskustelusta.</string>
 </resources>

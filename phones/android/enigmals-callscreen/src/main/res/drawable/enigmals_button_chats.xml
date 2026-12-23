@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Open chats" over the call's buttons: dark in both themes, so that it reads over any picture -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33ffffff">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp" />
+            <solid android:color="#CC1a1a1f" />
+        </shape>
+    </item>
+</ripple>

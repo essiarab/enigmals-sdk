@@ -6,7 +6,8 @@ import EnigmaLSShell
 /// EnigmaLS's default call screen (EnigmaLSCallScreen; an app may leave it out and give its own
 /// `EnigmaLSScreens`). Shows the native call screen while the engine has a call (app-shell-calls.md 5):
 /// a window of its own over the app, full screen by default and again whenever the app comes to the
-/// front (unless the person minimised it), a tile over the app after Minimise. It also runs what belongs to the screen
+/// front (unless the person made it small), and then a tile over the app, in a window of the tile's own
+/// size (CallWindow), so that the app is used beside it. It also runs what belongs to the screen
 /// around the call: the screen share's socket (ScreenShareReceiver) for the call's length, the blur the
 /// phone remembers, the proximity sensor at the ear, the phone kept awake while a picture shows, and
 /// the call-back from the phone's Recents (an `INStartCallIntent`, handed on by the scene delegate).
@@ -20,7 +21,7 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
     public static let shared = DefaultCallScreen()
 
     private weak var engine: CallScreenEngine?
-    private var window: UIWindow?
+    private var window: CallWindow?
     private var controller: CallViewController?
     private var lastState = CallState()
     private var minimisedByPerson = false
@@ -111,6 +112,8 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
             }
             ensureWindow()
             controller?.render(state)
+            // Asked in the tile, nobody would see it before the call ends
+            if CallScreenModel.asksNow(previous, state) { setMode(.full) }
         } else if state.phase == .ended, controller != nil {
             receiver.end()
             controller?.render(state)
@@ -143,10 +146,11 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
             let main = scene?.windows.first { $0 !== self?.window && $0.isKeyWindow }
             return main?.rootViewController?.preferredStatusBarStyle ?? .default
         }
-        let window = UIWindow(windowScene: scene)
+        let window = CallWindow(windowScene: scene)
         window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue + 1)
         window.backgroundColor = .clear
         window.rootViewController = controller
+        window.touched = { [weak self] in self?.engine?.activity() }
         window.isHidden = false
         self.window = window
         self.controller = controller
@@ -155,7 +159,7 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
 
     private func setMode(_ mode: CallViewController.Mode, byPerson: Bool = false) {
         if byPerson { minimisedByPerson = mode == .tile }
-        controller?.apply(mode: mode)
+        controller?.apply(mode: mode, animated: byPerson)
         updateDevice()
     }
 
@@ -167,12 +171,12 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
         updateDevice()
     }
 
-    /// The proximity sensor for a voice call at the ear, and the phone kept awake while a picture
-    /// shows, both only with the full screen up.
+    /// The proximity sensor for a voice call at the ear, only with the full screen up, and the phone
+    /// kept awake while a picture shows, in the tile too: asleep, the phone would stop the camera.
     private func updateDevice() {
         let full = window != nil && controller?.mode == .full
         UIDevice.current.isProximityMonitoringEnabled = CallScreenModel.proximity(lastState, fullScreen: full)
-        let awake = full && CallScreenModel.showsPicture(lastState)
+        let awake = window != nil && CallScreenModel.showsPicture(lastState)
         if awake != keptAwake {
             keptAwake = awake
             UIApplication.shared.isIdleTimerDisabled = awake

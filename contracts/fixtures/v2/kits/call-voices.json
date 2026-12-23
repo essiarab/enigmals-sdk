@@ -1,0 +1,611 @@
+{
+ "title": "Whether anyone speaks in a call, for the rule of five silent minutes (call-protocol.md 4): what every kit's engine makes of its connection's stats. Read in order, one connection: `local` whether the own microphone was measured, `remote` whether a received voice was, `voice` whether someone spoke",
+ "rule": {
+  "least": 0.01,
+  "loud": 0.1,
+  "overFloor": 2,
+  "floorLeast": 0.001,
+  "floorRise": 1.02,
+  "everyMs": 5000
+ },
+ "cases": [
+  {
+   "name": "a quiet room is no voice, a word of half a second between two readings is one, on either side",
+   "readings": [
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 0
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 0
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": false,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 7.999999999999999e-05,
+       "totalSamplesDuration": 5
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 7.999999999999999e-05,
+       "totalSamplesDuration": 5
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0.05016,
+       "totalSamplesDuration": 10
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.00015999999999999999,
+       "totalSamplesDuration": 10
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": true
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0.05024,
+       "totalSamplesDuration": 15
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.00023999999999999998,
+       "totalSamplesDuration": 15
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0.050320000000000004,
+       "totalSamplesDuration": 20
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.050320000000000004,
+       "totalSamplesDuration": 20
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "a steady fan is a voice once and its floor from then on: speech over it is still heard",
+   "readings": [
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 0
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 0
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": false,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 5
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.0045,
+       "totalSamplesDuration": 5
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": true
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 10
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.009,
+       "totalSamplesDuration": 10
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 15
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.013499999999999998,
+       "totalSamplesDuration": 15
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 20
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.018,
+       "totalSamplesDuration": 20
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 25
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.0225,
+       "totalSamplesDuration": 25
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 30
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.0945,
+       "totalSamplesDuration": 30
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": true
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 35
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.09899999999999999,
+       "totalSamplesDuration": 35
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "one's own microphone counts only while it is on, the received voice always",
+   "readings": [
+    {
+     "mic": false,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 0
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 0
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": false,
+      "voice": false
+     }
+    },
+    {
+     "mic": false,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 1,
+       "totalSamplesDuration": 5
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 7.999999999999999e-05,
+       "totalSamplesDuration": 5
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": false,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 1.00008,
+       "totalSamplesDuration": 10
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 1.00008,
+       "totalSamplesDuration": 10
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": true,
+      "voice": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "where no energy is said the level now is read, and the measurer's own flag",
+   "readings": [
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "audioLevel": 0.4
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": true,
+      "voice": true
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "audioLevel": 0
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "audioLevel": 0,
+       "voiceActivityFlag": true
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": true,
+      "voice": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "a duration that stood still says nothing: the level now where there is one",
+   "readings": [
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 7.999999999999999e-05,
+       "totalSamplesDuration": 5
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": false,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 7.999999999999999e-05,
+       "totalSamplesDuration": 5
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": false,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "M",
+       "type": "media-source",
+       "kind": "audio",
+       "totalAudioEnergy": 7.999999999999999e-05,
+       "totalSamplesDuration": 5,
+       "audioLevel": 0.2
+      }
+     ],
+     "is": {
+      "local": true,
+      "remote": false,
+      "voice": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "a picture, what is sent, and a stat with no level are not measured",
+   "readings": [
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "V",
+       "type": "inbound-rtp",
+       "kind": "video",
+       "audioLevel": 1
+      },
+      {
+       "id": "O",
+       "type": "outbound-rtp",
+       "kind": "audio",
+       "audioLevel": 1
+      },
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio"
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": false,
+      "voice": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "a stretch of digital silence leaves a floor that rises again, and quieter than the least is never a voice",
+   "readings": [
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0,
+       "totalSamplesDuration": 5
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.0004900500000000001,
+       "totalSamplesDuration": 10
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": true,
+      "voice": false
+     }
+    },
+    {
+     "mic": true,
+     "stats": [
+      {
+       "id": "I",
+       "type": "inbound-rtp",
+       "kind": "audio",
+       "totalAudioEnergy": 0.0010950500000000002,
+       "totalSamplesDuration": 15
+      }
+     ],
+     "is": {
+      "local": false,
+      "remote": true,
+      "voice": true
+     }
+    }
+   ]
+  }
+ ]
+}

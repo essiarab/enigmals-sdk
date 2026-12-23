@@ -56,8 +56,8 @@ enum class VideoSource { NONE, CAMERA, SCREEN }
 data class Stats(
     /** The selected path goes through a TURN relay. */
     val relayed: Boolean,
-    /** Total audio energy sent and received so far (WebRTC's `totalAudioEnergy`): a voice raises it. */
-    val audioEnergy: Double,
+    /** The microphone sent and the voices received, as measured ([Voices]). */
+    val voices: List<VoiceStat> = emptyList(),
 )
 
 /** The connection's ICE state, as the fixtures' `link` says it. */

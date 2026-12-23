@@ -12,8 +12,10 @@ import EnigmaLSShell
 /// captions, their translation, audio only, pointing and Add someone. This side's small picture is
 /// dragged to any corner and tapped to swap the two pictures. Over the other side's picture the name,
 /// the clock and the buttons go after a few seconds without a touch, as WhatsApp's, and a tap on the
-/// picture brings them back (ControlsAutoHide). Full screen by default; Minimise makes it a small tile
-/// over the site (`mode`), which a tap brings back. Next to the name, the path's mark (a tortoise
+/// picture brings them back (ControlsAutoHide). Full screen by default; "Open chats" (over the buttons,
+/// and first in More), the chevron, a pull down on the picture and VoiceOver's escape make it a small
+/// tile over the app (`mode`), whose window is no larger than the tile, so that the app is used beside
+/// it; it is dragged anywhere, and a tap on it brings the call back. Next to the name, the path's mark (a tortoise
 /// relayed, a bolt direct) opens a short explanation in the screen. It only reads the engine's state
 /// (CallScreenModel) and calls its commands.
 final class CallViewController: UIViewController {
@@ -79,6 +81,8 @@ final class CallViewController: UIViewController {
     private let moreButton = CallViewController.makeRound(MenuButton(type: .system))
     private let hangUpButton = CallViewController.roundButton()
     private let minimiseButton = UIButton(type: .system)
+    /// Over the row, with its name: the app's chats, the call a tile over them
+    private let chatsButton = UIButton(type: .system)
     private let endedLabel = UILabel()
     private let hintLabel = PaddedLabel()
     private let pointerDot = UIView()
@@ -91,12 +95,15 @@ final class CallViewController: UIViewController {
     private let tileVideo = UIView()
     private let tileName = UILabel()
     private let tileClock = UILabel()
-    private var tileCorner = CGPoint(x: 1, y: 0)
+    /// Where the tile is, for the rest of the call; the finger's place in it while it is dragged
+    private var tilePlace = TilePlace()
     private var dragging = false
-    private var tileWidth: NSLayoutConstraint?
-    private var tileHeight: NSLayoutConstraint?
-    private var tileX: NSLayoutConstraint?
-    private var tileY: NSLayoutConstraint?
+    private var grabbed = CGPoint.zero
+    /// The keyboard's frame on the screen while it shows: the tile stays above it
+    private var keyboard: CGRect?
+    /// The full screen's edges: the window's, or its last size while the window is a tile
+    private var fullEdges: [NSLayoutConstraint] = []
+    private var fullKept: [NSLayoutConstraint] = []
     /// This side's small picture: its corner for the rest of the call (0 or 1 across and down, a
     /// place on the screen), its centre's constraints, and whether it shows the other side (swapped)
     private var localCorner = CGPoint(x: 1, y: 0)
@@ -116,6 +123,8 @@ final class CallViewController: UIViewController {
     private var menuOpen = false
 
     private static let background = UIColor(red: 0x0e / 255, green: 0x0e / 255, blue: 0x13 / 255, alpha: 1)
+    /// Two bubbles: the app's chats
+    private static let chatsSymbol = "bubble.left.and.bubble.right.fill"
     private static let red = UIColor(red: 0.89, green: 0.22, blue: 0.21, alpha: 1)
 
     init(engine: CallScreenEngine) {
@@ -137,7 +146,7 @@ final class CallViewController: UIViewController {
     // MARK: Layout
 
     override func loadView() {
-        view = PassThroughView()
+        view = CallRootView()
         view.backgroundColor = .clear
     }
 
@@ -146,7 +155,7 @@ final class CallViewController: UIViewController {
         buildFull()
         buildTile()
         // Any touch while the controls show starts their wait again; VoiceOver and Switch Control keep them
-        (view as? PassThroughView)?.onTouch = { [weak self] in self?.touched() }
+        (view as? CallRootView)?.onTouch = { [weak self] in self?.touched() }
         moreButton.onMenu = { [weak self] open in
             self?.menuOpen = open
             self?.holdControls()
@@ -154,6 +163,9 @@ final class CallViewController: UIViewController {
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(accessibilityChanged), name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
         center.addObserver(self, selector: #selector(accessibilityChanged), name: UIAccessibility.switchControlStatusDidChangeNotification, object: nil)
+        center.addObserver(self, selector: #selector(keyboardMoved(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        center.addObserver(self, selector: #selector(keyboardGone), name: UIResponder.keyboardWillHideNotification, object: nil)
+        center.addObserver(self, selector: #selector(turned), name: UIDevice.orientationDidChangeNotification, object: nil)
         apply(mode: .full)
     }
 
@@ -169,13 +181,16 @@ final class CallViewController: UIViewController {
         full.backgroundColor = CallViewController.background
         full.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(full)
-        pin(full, to: view)
+        fullEdges = [full.trailingAnchor.constraint(equalTo: view.trailingAnchor), full.bottomAnchor.constraint(equalTo: view.bottomAnchor)]
+        fullKept = [full.widthAnchor.constraint(equalToConstant: 0), full.heightAnchor.constraint(equalToConstant: 0)]
+        NSLayoutConstraint.activate([full.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                                     full.topAnchor.constraint(equalTo: view.topAnchor)] + fullEdges)
 
         remoteBox.translatesAutoresizingMaskIntoConstraints = false
         remoteBox.clipsToBounds = true
         full.addSubview(remoteBox)
         pin(remoteBox, to: full)
-        let pan = UIPanGestureRecognizer(target: self, action: #selector(pointerMoved(_:)))
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(pictureDragged(_:)))
         let tap = UITapGestureRecognizer(target: self, action: #selector(pointerTapped(_:)))
         remoteBox.addGestureRecognizer(pan)
         remoteBox.addGestureRecognizer(tap)
@@ -183,6 +198,8 @@ final class CallViewController: UIViewController {
         initialsCircle.translatesAutoresizingMaskIntoConstraints = false
         initialsCircle.backgroundColor = UIColor(white: 1, alpha: 0.12)
         initialsCircle.layer.cornerRadius = 56
+        // A pull down starts on it as well (pictureDragged)
+        initialsCircle.isUserInteractionEnabled = false
         initials.translatesAutoresizingMaskIntoConstraints = false
         initials.font = .systemFont(ofSize: 44, weight: .semibold)
         initials.textColor = .white
@@ -234,6 +251,24 @@ final class CallViewController: UIViewController {
         minimiseButton.accessibilityLabel = CallStrings.text("button.minimise")
         minimiseButton.addTarget(self, action: #selector(minimise), for: .touchUpInside)
         full.addSubview(minimiseButton)
+
+        chatsButton.translatesAutoresizingMaskIntoConstraints = false
+        chatsButton.setImage(UIImage(systemName: CallViewController.chatsSymbol), for: .normal)
+        chatsButton.setTitle(CallStrings.text("button.openChats"), for: .normal)
+        chatsButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        chatsButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        chatsButton.titleLabel?.lineBreakMode = .byTruncatingTail
+        chatsButton.tintColor = .white
+        // Dark, so that it reads over any picture
+        chatsButton.backgroundColor = UIColor(white: 0.1, alpha: 0.7)
+        chatsButton.layer.cornerRadius = 22
+        // Room between the sign and the name, on the side the language reads them
+        chatsButton.semanticContentAttribute = .unspecified
+        let arabic = UIView.userInterfaceLayoutDirection(for: full.semanticContentAttribute) == .rightToLeft
+        chatsButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: arabic ? -8 : 8, bottom: 0, right: arabic ? 8 : -8)
+        chatsButton.contentEdgeInsets = UIEdgeInsets(top: 10, left: arabic ? 26 : 18, bottom: 10, right: arabic ? 18 : 26)
+        chatsButton.addTarget(self, action: #selector(minimise), for: .touchUpInside)
+        full.addSubview(chatsButton)
 
         marks.translatesAutoresizingMaskIntoConstraints = false
         marks.axis = .horizontal
@@ -486,7 +521,13 @@ final class CallViewController: UIViewController {
 
             captionsStack.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 16),
             captionsStack.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -16),
-            captionsStack.bottomAnchor.constraint(equalTo: controls.topAnchor, constant: -14),
+            captionsStack.bottomAnchor.constraint(equalTo: chatsButton.topAnchor, constant: -12),
+
+            chatsButton.bottomAnchor.constraint(equalTo: controls.topAnchor, constant: -14),
+            chatsButton.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
+            chatsButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+            chatsButton.leadingAnchor.constraint(greaterThanOrEqualTo: safe.leadingAnchor, constant: 20),
+            chatsButton.trailingAnchor.constraint(lessThanOrEqualTo: safe.trailingAnchor, constant: -20),
 
             prompt.centerXAnchor.constraint(equalTo: full.centerXAnchor),
             prompt.centerYAnchor.constraint(equalTo: full.centerYAnchor),
@@ -516,9 +557,21 @@ final class CallViewController: UIViewController {
         tile.layer.shadowOpacity = 0.35
         tile.layer.shadowRadius = 10
         tile.layer.shadowOffset = CGSize(width: 0, height: 4)
+        // An edge that shows on a dark page too
+        tile.layer.borderWidth = 1
+        tile.layer.borderColor = UIColor(white: 1, alpha: 0.25).cgColor
         tile.isAccessibilityElement = true
         tile.accessibilityTraits = .button
+        tile.accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: CallStrings.text("button.moveCorner")) { [weak self] _ in
+                self?.tilePlace.nextCorner()
+                self?.placeWindow(animated: true)
+                return true
+            }
+        ]
+        // The tile is its whole window (placeWindow)
         view.addSubview(tile)
+        pin(tile, to: view)
 
         tileVideo.translatesAutoresizingMaskIntoConstraints = false
         tileVideo.layer.cornerRadius = 16
@@ -541,20 +594,34 @@ final class CallViewController: UIViewController {
             column.bottomAnchor.constraint(equalTo: tile.bottomAnchor, constant: -8)
         ])
 
-        tileWidth = tile.widthAnchor.constraint(equalToConstant: 168)
-        tileHeight = tile.heightAnchor.constraint(equalToConstant: 64)
-        // Placed from the left whatever the language's direction: the corner is a place on the screen
-        tileX = tile.centerXAnchor.constraint(equalTo: view.leftAnchor)
-        tileY = tile.centerYAnchor.constraint(equalTo: view.topAnchor)
-        NSLayoutConstraint.activate([tileWidth, tileHeight, tileX, tileY].compactMap { $0 })
         tile.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(expand)))
         tile.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(dragTile(_:))))
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        placeTile(animated: false)
         placeLocal(animated: false)
+    }
+
+    /// The phone turned: a small window is not laid out for it, so its place is worked out again.
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        turned()
+    }
+
+    @objc private func turned() {
+        // Once the scene has its new size
+        DispatchQueue.main.async { [weak self] in self?.placeWindow(animated: false) }
+    }
+
+    @objc private func keyboardMoved(_ notification: Notification) {
+        keyboard = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        placeWindow(animated: true)
+    }
+
+    @objc private func keyboardGone() {
+        keyboard = nil
+        placeWindow(animated: true)
     }
 
     // MARK: Showing a state
@@ -597,6 +664,7 @@ final class CallViewController: UIViewController {
 
         if next.phase == .ended {
             controls.isHidden = true
+            chatsButton.isHidden = true
             prompt.isHidden = true
             captionsStack.isHidden = true
             if let text = CallScreenModel.endText(next.endReason, peerName: next.peer?.name) {
@@ -606,11 +674,12 @@ final class CallViewController: UIViewController {
             }
         } else {
             controls.isHidden = false
+            chatsButton.isHidden = false
             endedLabel.isHidden = true
         }
         if previous.phase != next.phase || previous.camera != next.camera || previous.peerMedia != next.peerMedia {
             setNeedsUpdateOfHomeIndicatorAutoHidden()
-            if mode == .tile { placeTile(animated: true) }
+            if mode == .tile { placeWindow(animated: true) }
         }
         mutedMark.isHidden = !CallScreenModel.peerMuted(next)
         cameraMark.isHidden = next.camera
@@ -627,6 +696,8 @@ final class CallViewController: UIViewController {
         statusLabel.text = text
         statusLabel.accessibilityLabel = CallScreenModel.status(state) == nil ? "\(CallStrings.text("clock")) \(text)" : text
         tileClock.text = state.phase == .inCall ? CallStrings.clock(since: CallScreenModel.answered(state)) : text
+        // Every second of a call: a small window put right whatever moved the scene around it
+        if mode == .tile { placeWindow(animated: false) }
     }
 
     private func renderButtons(_ state: CallState) {
@@ -654,7 +725,12 @@ final class CallViewController: UIViewController {
 
     /// More: what the row leaves out, in the web sheet's order, each switch with its on or off.
     private func moreMenu(_ state: CallState, live: Bool, routeInMenu: Bool, pickRoute: Bool) -> UIMenu {
-        var items: [UIMenuElement] = []
+        // First, the way to the app's chats: people look for it here (the button over the row does the same)
+        var items: [UIMenuElement] = [
+            UIAction(title: CallStrings.text("button.openChats"), image: UIImage(systemName: CallViewController.chatsSymbol)) { [weak self] _ in
+                self?.minimise()
+            }
+        ]
         if routeInMenu {
             if pickRoute {
                 items.append(UIAction(title: CallStrings.text("button.route"), image: UIImage(systemName: "airplayaudio")) { [weak self] _ in
@@ -932,14 +1008,24 @@ final class CallViewController: UIViewController {
 
     // MARK: Full screen and tile
 
-    func apply(mode next: Mode) {
+    func apply(mode next: Mode, animated: Bool = false) {
         loadViewIfNeeded()
+        let window = view.window as? CallWindow
+        if next == .tile, let size = window?.bounds.size, mode == .full {
+            // Hidden, the full screen keeps its size: it is not squeezed into the tile's
+            zip(fullKept, [size.width, size.height]).forEach { $0.constant = $1 }
+        }
         mode = next
+        // Made large under the finger that drags it: the drag's end is not told any more
+        dragging = false
+        NSLayoutConstraint.deactivate(next == .tile ? fullEdges : fullKept)
+        NSLayoutConstraint.activate(next == .tile ? fullKept : fullEdges)
         full.isHidden = next != .full
+        full.transform = .identity
         tile.isHidden = next != .tile
-        (view as? PassThroughView)?.passThrough = next == .tile
+        window?.turn(small: next == .tile)
         placePictures(state)
-        placeTile(animated: false)
+        placeWindow(animated: animated)
         setNeedsStatusBarAppearanceUpdate()
         setNeedsUpdateOfHomeIndicatorAutoHidden()
         let focus: UIView = next == .full ? nameLabel : tile
@@ -952,7 +1038,7 @@ final class CallViewController: UIViewController {
     /// The views that go while the controls are away; the notices, the captions, the prompt and the
     /// small picture stay.
     private var bars: [UIView] {
-        [minimiseButton, nameRow, statusLabel, controls, hintLabel]
+        [minimiseButton, nameRow, statusLabel, chatsButton, controls, hintLabel]
     }
 
     /// Whether the controls may go now: the call lets them (a running call over the other side's
@@ -1016,39 +1102,42 @@ final class CallViewController: UIViewController {
         placeLocal(animated: motion)
     }
 
-    /// The tile in its corner: a picture (portrait) while the other side's picture shows, else a pill.
-    private func placeTile(animated: Bool) {
-        guard mode == .tile, !dragging else { return }
-        let picture = (state.peerMedia.camera || state.peerMedia.screen) && !state.audioOnly
-        let size = picture ? CGSize(width: 112, height: 160) : CGSize(width: 168, height: 64)
-        tileWidth?.constant = size.width
-        tileHeight?.constant = size.height
-        let insets = view.safeAreaInsets
-        let margin: CGFloat = 12
-        let minX = insets.left + margin + size.width / 2
-        let maxX = view.bounds.width - insets.right - margin - size.width / 2
-        let minY = insets.top + margin + size.height / 2
-        let maxY = view.bounds.height - insets.bottom - margin - size.height / 2
-        tileX?.constant = tileCorner.x < 0.5 ? minX : maxX
-        tileY?.constant = tileCorner.y < 0.5 ? minY : maxY
-        if animated {
-            UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
+    /// The window in its place: the whole scene, or the tile's own frame, so that every touch beside
+    /// the tile is the app's.
+    private func placeWindow(animated: Bool) {
+        guard !dragging, let window = view.window as? CallWindow, let area = window.area(keyboard: keyboard) else { return }
+        let frame = mode == .full ? area.bounds : tilePlace.frame(size: TilePlace.size(picture: showsTheirPicture), in: area)
+        guard window.frame != frame else { return }
+        let move = {
+            window.frame = frame
+            window.layoutIfNeeded()
+        }
+        if animated && !UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction], animations: move)
+        } else {
+            move()
         }
     }
 
+    /// The other side's camera or shared screen is on and not paused.
+    private var showsTheirPicture: Bool {
+        (state.peerMedia.camera || state.peerMedia.screen) && !state.audioOnly
+    }
+
+    /// The window follows the finger: it moves by what keeps the grabbed place under it.
     @objc private func dragTile(_ pan: UIPanGestureRecognizer) {
+        guard mode == .tile, let window = view.window as? CallWindow, let area = window.area(keyboard: keyboard) else { return }
+        let finger = pan.location(in: window)
         switch pan.state {
         case .began:
             dragging = true
+            grabbed = finger
         case .changed:
-            let move = pan.translation(in: view)
-            tileX?.constant += move.x
-            tileY?.constant += move.y
-            pan.setTranslation(.zero, in: view)
-        case .ended, .cancelled:
+            window.frame = TilePlace.dragged(window.frame, x: finger.x - grabbed.x, y: finger.y - grabbed.y, in: area)
+        case .ended, .cancelled, .failed:
             dragging = false
-            tileCorner = CGPoint(x: tile.center.x / max(1, view.bounds.width), y: tile.center.y / max(1, view.bounds.height))
-            placeTile(animated: true)
+            tilePlace.drop(window.frame, in: area)
+            placeWindow(animated: true)
         default:
             break
         }
@@ -1106,7 +1195,7 @@ final class CallViewController: UIViewController {
         let maxX = max(minX, full.bounds.width - insets.right - margin - size.width / 2)
         let minY = max(insets.top + 8, statusLabel.frame.maxY + margin) + size.height / 2
         // While the controls are away it may go down to the edge
-        var bottom = autoHide.shown ? controls.frame.minY : full.bounds.height - insets.bottom
+        var bottom = autoHide.shown ? chatsButton.frame.minY : full.bounds.height - insets.bottom
         if !captionsStack.isHidden { bottom = min(bottom, captionsStack.frame.minY) }
         let maxY = max(minY, bottom - margin - size.height / 2)
         return (minX, maxX, minY, maxY)
@@ -1159,6 +1248,13 @@ final class CallViewController: UIViewController {
 
     @objc private func minimise() {
         onMode?(.tile)
+    }
+
+    /// VoiceOver's escape (a two-finger scrub), as the button.
+    override func accessibilityPerformEscape() -> Bool {
+        guard mode == .full, state.phase != .ended else { return false }
+        minimise()
+        return true
     }
 
     @objc private func expand() {
@@ -1215,8 +1311,41 @@ final class CallViewController: UIViewController {
         engine?.stopPointer()
     }
 
-    @objc private func pointerMoved(_ pan: UIPanGestureRecognizer) {
-        guard state.pointer.allowed, state.peerMedia.screen else { return }
+    /// A finger on the other side's picture (or where it would be): pointing on their shared screen
+    /// while this side may, else pulling the call down to make it small.
+    @objc private func pictureDragged(_ pan: UIPanGestureRecognizer) {
+        if state.pointer.allowed, state.peerMedia.screen {
+            pointerMoved(pan)
+        } else {
+            pulled(pan)
+        }
+    }
+
+    /// The screen follows the finger down, over the app; let go, the call goes small or the screen comes back.
+    private func pulled(_ pan: UIPanGestureRecognizer) {
+        let moved = pan.translation(in: view)
+        switch pan.state {
+        case .changed:
+            guard state.phase != .ended, !UIAccessibility.isReduceMotionEnabled else { return }
+            full.transform = CGAffineTransform(translationX: 0, y: SwipeDown.offset(y: moved.y))
+        case .ended:
+            if state.phase != .ended, SwipeDown.minimises(x: moved.x, y: moved.y, speed: pan.velocity(in: view).y, height: view.bounds.height) {
+                minimise()
+            } else {
+                pullBack()
+            }
+        case .cancelled, .failed:
+            pullBack()
+        default:
+            break
+        }
+    }
+
+    private func pullBack() {
+        UIView.animate(withDuration: 0.2) { self.full.transform = .identity }
+    }
+
+    private func pointerMoved(_ pan: UIPanGestureRecognizer) {
         let now = CACurrentMediaTime()
         // At most 20 moves a second (call-protocol.md 5), the last one always
         guard pan.state == .ended || now - lastPointAt >= 0.05 else { return }
@@ -1304,16 +1433,13 @@ final class CallViewController: UIViewController {
     }
 }
 
-/// The call's root view: in the tile's mode it lets every touch outside the tile through to the site.
-/// It tells the screen of every touch (the controls' wait starts again).
-final class PassThroughView: UIView {
-    var passThrough = false
+/// The call's root view: it tells the screen of every touch (the controls' wait starts again).
+final class CallRootView: UIView {
     var onTouch: (() -> Void)?
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         if event?.type == .touches { onTouch?() }
-        let hit = super.hitTest(point, with: event)
-        return passThrough && hit === self ? nil : hit
+        return super.hitTest(point, with: event)
     }
 }
 

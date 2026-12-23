@@ -229,6 +229,11 @@ public enum CallScreenModel {
         return nil
     }
 
+    /// "Are you still there?" just came: the call shows large, also when it was made small.
+    public static func asksNow(_ before: CallState, _ state: CallState) -> Bool {
+        inactivitySeconds(state) != nil && inactivitySeconds(before) == nil
+    }
+
     /// The captions over the call: the last two lines of each side, in the order they were said;
     /// the other side's in translation where this person reads them translated. Nothing while the
     /// captions are not shown on this side.

@@ -19,5 +19,7 @@
     <string name="enigmals_ongoingVideoCall">Laufender Videoanruf</string>
     <string name="enigmals_meetingGrewTitle">%1$s hat jemanden hinzugefügt</string>
     <string name="enigmals_meetingGrewText">Der Anruf geht als Gruppenanruf weiter. Öffnen Sie %1$s, um allen beizutreten.</string>
+    <string name="enigmals_stillThereTitle">Sind Sie noch da?</string>
+    <string name="enigmals_stillThereText">Der Anruf mit %1$s endet in einer Minute. Tippen Sie hier, um ihn fortzusetzen.</string>
     <string name="enigmals_callStartFailed">Der Anruf konnte in der App nicht starten. Bitte rufen Sie aus der Unterhaltung an.</string>
 </resources>

@@ -150,7 +150,10 @@ class CallEngine(
 
     // ---- rules state (call-protocol.md 4) ----
     private var lastHeard = 0L
-    private var lastEnergy = -1.0
+    private var voices = Voices()
+
+    /** When this side last told the other that someone is there ([activity]). */
+    private var lastTold: Long? = null
 
     /** Relayed time before [relaySince], whatever the limit (a limit that comes back counts it). */
     private var relaySpent = 0L
@@ -396,8 +399,18 @@ class CallEngine(
 
     override fun keepCall() {
         if (s.notices.none { it is Notice.Inactivity }) return
+        activity()
+    }
+
+    override fun activity() {
+        val peer = s.peer ?: return
+        if (s.phase !in inCallPhases) return
+        val every = if (s.notices.any { it is Notice.Inactivity }) TELL_ANSWER_MS else TELL_EVERY_MS
         heard()
-        s.peer?.let { signal.emit("call-alive", JSONObject().put("to", it.id)) }
+        val told = lastTold
+        if (told != null && clock.now() - told < every) return
+        lastTold = clock.now()
+        signal.emit("call-alive", JSONObject().put("to", peer.id))
     }
 
     override fun askPointer() {
@@ -958,6 +971,7 @@ class CallEngine(
             }
         })
         pc = port
+        voices = Voices()
         localCandidates.clear()
         relayOnly = policy == StartPolicy.RELAY_FIRST
         if (relayOnly) port.setRelayOnly(true)
@@ -1171,8 +1185,8 @@ class CallEngine(
         val port = pc ?: return
         port.stats { stats ->
             if (pc !== port || s.phase !in inCallPhases) return@stats
-            if (lastEnergy >= 0 && stats.audioEnergy - lastEnergy > VOICE_ENERGY) heard()
-            lastEnergy = stats.audioEnergy
+            val mic = s.mic && !s.held
+            if (voices.read(stats.voices, mic).keeps(mic, s.peerMedia.mic)) heard()
             if (s.screen || s.peerMedia.screen) heard()
             if (stats.relayed != s.relayed) {
                 stateFlow.update { it.copy(relayed = stats.relayed) }
@@ -1505,7 +1519,7 @@ class CallEngine(
         captionsStopped = false
         pieces.clear()
         lastHeard = 0L
-        lastEnergy = -1.0
+        lastTold = null
         relaySpent = 0L
         relaySince = 0L
         lostSince = 0L
@@ -1544,8 +1558,9 @@ class CallEngine(
         /** How often the stats are read for the rules (the web's voice stats: every 5 s). */
         const val RULES_EVERY_MS = 5_000L
 
-        /** Audio energy gained over one reading that counts as a voice. */
-        const val VOICE_ENERGY = 0.0001
+        /** The other side is told of a touch at most this often; of one that answers the prompt, a second after the last. */
+        const val TELL_EVERY_MS = 60_000L
+        const val TELL_ANSWER_MS = 1_000L
         const val POINTER_ASK_MS = 30_000L
 
         /** This person in the call's consent record (the other side is its peer id). */

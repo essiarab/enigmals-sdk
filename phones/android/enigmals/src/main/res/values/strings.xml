@@ -21,5 +21,7 @@
     <string name="enigmals_ongoingVideoCall">Ongoing video call</string>
     <string name="enigmals_meetingGrewTitle">%1$s added someone</string>
     <string name="enigmals_meetingGrewText">The call continues as a group call. Open %1$s to join everyone.</string>
+    <string name="enigmals_stillThereTitle">Are you still there?</string>
+    <string name="enigmals_stillThereText">The call with %1$s ends in a minute. Tap to stay in it.</string>
     <string name="enigmals_callStartFailed">The call could not start in the app. Please call from the conversation.</string>
 </resources>

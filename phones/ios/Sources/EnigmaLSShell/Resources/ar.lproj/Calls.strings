@@ -33,6 +33,7 @@
 "button.hangUp" = "إنهاء المكالمة";
 "button.more" = "المزيد";
 "button.minimise" = "تصغير المكالمة";
+"button.openChats" = "فتح المحادثات";
 "button.speaker" = "السماعة";
 "on" = "تشغيل";
 "off" = "إيقاف";

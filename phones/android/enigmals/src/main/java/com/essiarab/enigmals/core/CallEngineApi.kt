@@ -221,6 +221,9 @@ interface CallEngineApi {
     fun refuseCaptions(refuse: Boolean) = Unit
     fun setAudioOnly(on: Boolean)
     fun keepCall()
+
+    /** The person touched the call screen: someone is there (the rule of five silent minutes). */
+    fun activity() = Unit
     fun askPointer()
     fun answerPointer(allow: Boolean)
     fun point(x: Double, y: Double, tap: Boolean)

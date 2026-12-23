@@ -30,6 +30,7 @@ import com.essiarab.enigmals.core.EngineEvent
 import com.essiarab.enigmals.core.Locators
 import com.essiarab.enigmals.core.Media
 import com.essiarab.enigmals.core.NativeSession
+import com.essiarab.enigmals.core.Notice
 import com.essiarab.enigmals.core.OpenTarget
 import com.essiarab.enigmals.core.Peer
 import com.essiarab.enigmals.core.Phase
@@ -208,6 +209,7 @@ class CallService : Service() {
         private var renewNext = false
         private var lastPhase: Phase? = null
         private var lastScreen = false
+        private var asked = false
         private val clock = HandlerClock(handler)
         private val post = Executor { handler.post(it) }
 
@@ -389,6 +391,12 @@ class CallService : Service() {
                 promote(notification(), ForegroundTypes.next(types, screenLive = false, mic = false, camera = false, sharing = false))
             }
             lastScreen = state.screen
+            val asks = state.notices.any { it is Notice.Inactivity }
+            if (asks != asked) {
+                asked = asks
+                // Behind the app or another one nobody sees the question on the call screen
+                if (asks && !shown) CallNotices.stillThere(this@CallService, state.peer?.name.orEmpty()) else CallNotices.answered(this@CallService)
+            }
         }
 
         /** A screen share runs: its type stays while the foreground is taken again. */
@@ -469,6 +477,7 @@ class CallService : Service() {
         }
 
         fun finish(reason: EndReason?) {
+            CallNotices.answered(this@CallService)
             if (ended) return
             ended = true
             ReachKit.inCall(this@CallService, false)

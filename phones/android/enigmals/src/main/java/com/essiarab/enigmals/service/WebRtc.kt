@@ -18,6 +18,7 @@ import com.essiarab.enigmals.core.SendPriority
 import com.essiarab.enigmals.core.Stats
 import com.essiarab.enigmals.core.VideoCap
 import com.essiarab.enigmals.core.VideoSource
+import com.essiarab.enigmals.core.VoiceStat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -528,9 +529,8 @@ class WebRtcPeer(
             val local = pair?.members?.get("localCandidateId")?.let { id -> report.statsMap[id] }
             val remote = pair?.members?.get("remoteCandidateId")?.let { id -> report.statsMap[id] }
             val relayed = local?.members?.get("candidateType") == "relay" || remote?.members?.get("candidateType") == "relay"
-            val energy = all.filter { (it.type == "media-source" || it.type == "inbound-rtp") && it.members["kind"] == "audio" }
-                .sumOf { (it.members["totalAudioEnergy"] as? Number)?.toDouble() ?: 0.0 }
-            post(Runnable { done(Stats(relayed, energy)) })
+            val voices = all.mapNotNull { VoiceStat.of(it.id, it.type, it.members) }
+            post(Runnable { done(Stats(relayed, voices)) })
         }
     }
 

@@ -74,7 +74,7 @@ func application(_ application: UIApplication, didFinishLaunchingWithOptions opt
 `ids` are the names the phone keeps between versions (keychain entries, user defaults, the App
 Group, the broadcast extension's id); `StableIds(bundleId:)` gives a new app's. The default
 screen's words are the kit's six languages; your app's own `Calls.strings` overrides them key by
-key.
+key (`button.openChats`, say, where your app has something else than chats beside its calls).
 
 Once your first screen exists, attach your app: the kit asks it to open targets, and makes no path
 itself (call protocol 2: ids, a call's `context` and a locator are your own, handed back as they are).

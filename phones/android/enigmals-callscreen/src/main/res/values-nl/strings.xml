@@ -23,6 +23,7 @@
     <string name="enigmals_callOn">Aan</string>
     <string name="enigmals_callOff">Uit</string>
     <string name="enigmals_callMinimise">Gesprek verkleinen</string>
+    <string name="enigmals_callOpenChats">Chats openen</string>
     <string name="enigmals_callPeerMuted">%1$s heeft de microfoon uit</string>
     <string name="enigmals_callPeerAway">%1$s is naar een andere app gegaan – het gesprek gaat verder bij terugkomst</string>
     <string name="enigmals_callCaptionsOn">Live ondertiteling staat aan in dit gesprek: wat u zegt, wordt als tekst getoond.</string>

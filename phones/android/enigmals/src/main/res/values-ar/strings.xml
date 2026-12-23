@@ -19,5 +19,7 @@
     <string name="enigmals_ongoingVideoCall">مكالمة فيديو جارية</string>
     <string name="enigmals_meetingGrewTitle">%1$s: تمت إضافة شخص إلى المكالمة</string>
     <string name="enigmals_meetingGrewText">تستمر المكالمة مكالمةً جماعية. يُرجى فتح %1$s للانضمام إلى الجميع.</string>
+    <string name="enigmals_stillThereTitle">هل ما زلت هنا؟</string>
+    <string name="enigmals_stillThereText">تنتهي المكالمة مع %1$s خلال دقيقة. يُرجى الضغط هنا للمتابعة.</string>
     <string name="enigmals_callStartFailed">تعذّر بدء المكالمة في التطبيق. يُرجى الاتصال من المحادثة.</string>
 </resources>

@@ -19,5 +19,7 @@
     <string name="enigmals_ongoingVideoCall">Appel vidéo en cours</string>
     <string name="enigmals_meetingGrewTitle">%1$s a ajouté quelqu’un</string>
     <string name="enigmals_meetingGrewText">L’appel continue en appel de groupe. Ouvrez %1$s pour rejoindre tout le monde.</string>
+    <string name="enigmals_stillThereTitle">Êtes-vous toujours là ?</string>
+    <string name="enigmals_stillThereText">L’appel avec %1$s se termine dans une minute. Touchez ici pour le poursuivre.</string>
     <string name="enigmals_callStartFailed">L’appel n’a pas pu démarrer dans l’application. Veuillez appeler depuis la conversation.</string>
 </resources>

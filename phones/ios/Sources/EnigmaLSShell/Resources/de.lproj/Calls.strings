@@ -33,6 +33,7 @@
 "button.hangUp" = "Auflegen";
 "button.more" = "Mehr";
 "button.minimise" = "Anruf verkleinern";
+"button.openChats" = "Chats öffnen";
 "button.speaker" = "Lautsprecher";
 "on" = "An";
 "off" = "Aus";

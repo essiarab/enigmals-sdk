@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
 import com.essiarab.enigmals.Enigmals
+import com.essiarab.enigmals.core.CallEngine
 import com.essiarab.enigmals.core.Media
 import com.essiarab.enigmals.core.OpenTarget
 import com.essiarab.enigmals.ring.CallNotifications
@@ -33,6 +34,7 @@ object CallNotices {
     const val ID = 7003
     const val MISSED_ID = 7004
     const val MEETING_ID = 7005
+    const val STILL_THERE_ID = 7006
     private const val IMMUTABLE = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
     fun ensureChannels(context: Context) {
@@ -172,6 +174,29 @@ object CallNotices {
             // Notifications refused meanwhile
         }
     }
+
+    /** "Are you still there?" while the call screen is not in sight: a tap brings it back, with its button. */
+    fun stillThere(context: Context, name: String) {
+        if (!CallNotifications.allowed(context)) return
+        ensureChannels(context)
+        val config = Enigmals.config(context)
+        val notification = NotificationCompat.Builder(context, config.ids.missedChannel)
+            .setSmallIcon(config.brand.smallIcon)
+            .setContentTitle(context.getString(R.string.enigmals_stillThereTitle))
+            .setContentText(context.getString(R.string.enigmals_stillThereText, name))
+            .setAutoCancel(true)
+            .setTimeoutAfter(CallEngine.PROMPT_MS)
+            .setContentIntent(screen(context, answer = false))
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(STILL_THERE_ID, notification)
+        } catch (e: SecurityException) {
+            // Notifications refused meanwhile
+        }
+    }
+
+    /** The question was answered, here or by the other side, or the call is over. */
+    fun answered(context: Context) = NotificationManagerCompat.from(context).cancel(STILL_THERE_ID)
 
     /** A target in the host's own pages or screens: HostBridge.openIntent (the app decides where). */
     fun openIntent(context: Context, target: OpenTarget): Intent = Enigmals.config(context).host.openIntent(context, target)

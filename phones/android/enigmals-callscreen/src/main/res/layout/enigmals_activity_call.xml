@@ -279,6 +279,28 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- The way to the app's chats, with its name: the call goes on small over them -->
+        <Button
+            android:id="@+id/callChats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/enigmals_button_chats"
+            android:drawableStart="@drawable/enigmals_ic_call_chats"
+            android:drawablePadding="10dp"
+            android:drawableTint="#ffffff"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:paddingHorizontal="20dp"
+            android:stateListAnimator="@null"
+            android:text="@string/enigmals_callOpenChats"
+            android:textAllCaps="false"
+            android:textColor="#ffffff"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/mainRow"
             android:layout_width="match_parent"

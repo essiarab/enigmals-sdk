@@ -124,8 +124,12 @@ class EngineHandle(ringing: Peer?, media: Media) : CallEngineApi, CallVideo {
     override fun stopScreenShare() = run { it.stopScreenShare() }
     override fun setCaptions(on: Boolean) = run { it.setCaptions(on) }
     override fun setTranslation(on: Boolean) = run { it.setTranslation(on) }
+    override fun setTranscript(on: Boolean) = run { it.setTranscript(on) }
+    override fun answerTranscript(allow: Boolean) = run { it.answerTranscript(allow) }
+    override fun refuseCaptions(refuse: Boolean) = run { it.refuseCaptions(refuse) }
     override fun setAudioOnly(on: Boolean) = run { it.setAudioOnly(on) }
     override fun keepCall() = run { it.keepCall() }
+    override fun activity() = run { it.activity() }
     override fun askPointer() = run { it.askPointer() }
     override fun answerPointer(allow: Boolean) = run { it.answerPointer(allow) }
     override fun point(x: Double, y: Double, tap: Boolean) = run { it.point(x, y, tap) }

@@ -4,11 +4,13 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.KeyguardManager
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -67,8 +69,9 @@ import kotlinx.coroutines.launch
  * audio only, Add someone, the conversation and the pointer. It shows the notices
  * a call screen MUST show (captions on, the assistant on, a relay's limit, "Are you still there?",
  * the other side away or on another call) and the last caption lines of each side. A video call
- * floats as picture in picture when the person leaves it; Minimise does the same (a voice call goes
- * on behind the call's notification). Over the other side's picture the name, the clock and the
+ * floats as picture in picture when the person leaves it. "Open chats" (over the buttons, and first
+ * in More), the arrow and a pull down bring the app to the front with the call small over it: a video
+ * call floats, a voice call goes on behind its notification. Over the other side's picture the name, the clock and the
  * buttons go after a few seconds without a touch, as WhatsApp's, and a tap on the picture brings
  * them back (ControlsAutoHide); the notices, the captions and this side's small picture stay.
  *
@@ -136,6 +139,9 @@ class CallActivity : Activity() {
     private lateinit var pathTitle: TextView
     private lateinit var pathBody: TextView
     private lateinit var minimise: View
+    private lateinit var chats: View
+    private lateinit var chatsButton: Control
+    private lateinit var swipe: SwipeDown
     private lateinit var marks: View
     private lateinit var markMuted: View
     private lateinit var markCamera: View
@@ -274,6 +280,9 @@ class CallActivity : Activity() {
         mainRow = findViewById(R.id.mainRow)
         ringRow = findViewById(R.id.ringRow)
         minimise.setOnClickListener { minimiseCall() }
+        chats = findViewById(R.id.callChats)
+        chats.setOnClickListener { minimiseCall() }
+        swipe = SwipeDown(resources.displayMetrics.density)
         (minimise as ImageButton).imageTintList = getColorStateList(R.color.enigmals_callControlIcon)
         findViewById<View>(R.id.keepCall).setOnClickListener { engine.keepCall() }
         // A tap outside the sheet closes it; one on the sheet stays there
@@ -392,6 +401,11 @@ class CallActivity : Activity() {
         camera = Control(mainRow, R.drawable.enigmals_ic_call_video, R.string.enigmals_callCamera) { engine.setCamera(spec?.cameraSends != true) }
         flip = Control(mainRow, R.drawable.enigmals_ic_call_flip, R.string.enigmals_callFlip) { engine.flipCamera() }
         more = Control(mainRow, R.drawable.enigmals_ic_call_more, R.string.enigmals_callMore) { openMore() }
+        // First, the way to the app's chats: people look for it here (the button over the row does the same)
+        chatsButton = Control(null, R.drawable.enigmals_ic_call_chats, R.string.enigmals_callOpenChats, inSheet = true) {
+            closeMore()
+            minimiseCall()
+        }
         // The sheet, in the web's order; the sound output moves to the row while no camera sends (placeRoute)
         route = Control(null, R.drawable.enigmals_ic_call_speaker, R.string.enigmals_callSpeaker, inSheet = true) { chooseRoute() }
         share = Control(null, R.drawable.enigmals_ic_call_screen, R.string.enigmals_callShareScreen, inSheet = true) { toggleShare() }
@@ -474,6 +488,7 @@ class CallActivity : Activity() {
         if (sheetOpen && (!s.controls || inPip)) closeMore()
         if (pathOpen && (s.path == null || inPip)) closePath()
         setBar(minimise, if (s.controls) View.VISIBLE else View.INVISIBLE)
+        setBar(chats, if (s.controls) View.VISIBLE else View.GONE)
 
         mic.set(if (state.mic) R.drawable.enigmals_ic_call_mic else R.drawable.enigmals_ic_call_mic_off, R.string.enigmals_callMicrophone)
         mic.on(!state.mic)
@@ -500,6 +515,7 @@ class CallActivity : Activity() {
         audioOnly.on(state.audioOnly)
         showSheet(
             listOfNotNull(
+                chatsButton,
                 route.takeIf { !s.routeInMainRow },
                 share,
                 blur.takeIf { s.canBlur },
@@ -632,13 +648,35 @@ class CallActivity : Activity() {
 
     /** Any touch while the controls show starts their wait again (a button, a drag of the small picture). */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Someone is there: the rule of five silent minutes
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && this::engine.isInitialized) engine.activity()
         if (ev.actionMasked == MotionEvent.ACTION_DOWN && this::autoHide.isInitialized) {
             // Away, the controls take no touch, so a finger is on a picture (theirs or the small
             // one) or a notice: they come back as it lands, not when it lifts (the owner: "laggy")
             if (autoHide.show(now())) showBars()
             scheduleHide()
         }
+        pull(ev)
         return super.dispatchTouchEvent(ev)
+    }
+
+    /** A pull down on the call makes it small (SwipeDown): not from the small picture, over a sheet, while pointing or ringing. */
+    private fun pull(ev: MotionEvent) {
+        if (!this::swipe.isInitialized) return
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val s = spec
+                val free = s != null && s.controls && s.pointer != PointerUi.POINTING && !closing && !sheetOpen && !pathOpen
+                swipe.down(ev.rawX, ev.rawY, ev.eventTime, free && !on(localVideo, ev) && ev.y > bars.top)
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> swipe.cancel()
+            MotionEvent.ACTION_UP -> if (swipe.up(ev.rawX, ev.rawY, ev.eventTime, window.decorView.height)) minimiseCall()
+        }
+    }
+
+    private fun on(view: View, ev: MotionEvent): Boolean {
+        val place = Rect()
+        return view.visibility == View.VISIBLE && view.getGlobalVisibleRect(place) && place.contains(ev.x.toInt(), ev.y.toInt())
     }
 
     /** A key brings the controls back (a keyboard or a switch has nothing to reach while they are away). */
@@ -884,7 +922,7 @@ class CallActivity : Activity() {
         val root = findViewById<View>(R.id.callRoot)
         if (root.width == 0) return null
         var bottom = (root.height - bars.bottom).toFloat()
-        for (view in listOf(captions, banner, mainRow, ringRow)) {
+        for (view in listOf(captions, banner, chats, mainRow, ringRow)) {
             if (view.visibility == View.VISIBLE && view.height > 0) bottom = minOf(bottom, (content.top + view.top).toFloat())
         }
         if (sheetOpen && moreSheet.height > 0) bottom = minOf(bottom, (moreScrim.top + moreSheet.top).toFloat())
@@ -1007,6 +1045,8 @@ class CallActivity : Activity() {
 
     private fun showInactivity(s: CallScreenSpec) {
         val seconds = s.inactivitySeconds
+        // Too small to read or to answer in the floating picture: the call shows large, as on the iPhone
+        if (seconds != null && inPip && inactivity.visibility != View.VISIBLE) CallService.showCall(this)
         inactivity.visibility = if (seconds == null) View.GONE else View.VISIBLE
         if (seconds != null) inactivityText.text = text(ScreenText.Plural(R.plurals.enigmals_callEndsIn, seconds))
     }
@@ -1089,6 +1129,7 @@ class CallActivity : Activity() {
         closePath()
         ringRow.visibility = View.GONE
         setBar(mainRow, View.GONE)
+        setBar(chats, View.GONE)
         inactivity.visibility = View.GONE
         notices.removeAllViews()
         captions.visibility = View.GONE
@@ -1102,11 +1143,30 @@ class CallActivity : Activity() {
     }
 
     /**
-     * Leaving a video call floats it as picture in picture; a voice call goes on behind the call's
-     * notification, from which the screen comes back.
+     * The app comes to the front with the call small over it: a video call floats as picture in
+     * picture, a voice call goes on behind the call's notification, from which the screen comes back.
+     * The call screen is a task of its own and may lie over the home screen (a call answered from the
+     * lock screen or a notification): leaving it alone would end there, not in the app. A locked phone
+     * is unlocked first; not unlocked, the call screen stays.
      */
     private fun minimiseCall() {
-        if (!enterPip()) moveTaskToBack(true)
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || keyguard?.isKeyguardLocked != true) {
+            toApp()
+            return
+        }
+        keyguard.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+            override fun onDismissSucceeded() {
+                if (!closing && !isFinishing) toApp()
+            }
+        })
+    }
+
+    private fun toApp() {
+        // Before the app starts: a call screen that is already behind may not float any more
+        val floats = enterPip()
+        Enigmals.config(this).host.appIntent(this)?.let { app -> runCatching { startActivity(app) } }
+        if (!floats) moveTaskToBack(true)
     }
 
     /** The service takes the microphone and camera types, and runs the camera, only while this shows. */
@@ -1134,6 +1194,7 @@ class CallActivity : Activity() {
 
     private fun enterPip(): Boolean {
         val s = spec ?: return false
+        if (inPip) return true
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !s.remoteVideo || last.phase != Phase.IN_CALL) return false
         if (!packageManager.hasSystemFeature("android.software.picture_in_picture")) return false
         return try {

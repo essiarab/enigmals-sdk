@@ -93,10 +93,13 @@ public struct LinkStats: Equatable, Sendable {
     /// The kinds of candidates gathered here and given by the other side (`call-failed`).
     public var localKinds: [String] = []
     public var remoteKinds: [String] = []
-    public init(relayed: Bool? = nil, localKinds: [String] = [], remoteKinds: [String] = []) {
+    /// The microphone sent and the voices received, as measured (`Voices`).
+    public var voices: [VoiceStat] = []
+    public init(relayed: Bool? = nil, localKinds: [String] = [], remoteKinds: [String] = [], voices: [VoiceStat] = []) {
         self.relayed = relayed
         self.localKinds = localKinds
         self.remoteKinds = remoteKinds
+        self.voices = voices
     }
 }
 
