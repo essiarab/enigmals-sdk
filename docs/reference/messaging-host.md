@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.7 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.8 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -1705,6 +1705,8 @@ Answer:
 | `ok` | boolean | yes |
 | `mode` | `"embedded"`, `"standalone"` | yes |
 | `storage` | `"up"`, `"down"`, `"unknown"` | yes |
+| `messaging` | object | no |
+| `messaging.filesDoor` | string (at most 300 characters) or null | yes |
 | `interfaces` | object | no |
 | `interfaces.msg` | object | no |
 | `interfaces.msg.version` | string (1 to 20 characters) | yes |
@@ -1716,7 +1718,7 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (8):
+Cases (9):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
@@ -1724,6 +1726,7 @@ Cases (8):
 - `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows
 - `messaging-host/api-status-interfaces-2-6.json`: The service tells its host API's version, 2.6, and every call it knows
 - `messaging-host/api-status-interfaces-2-7.json`: The service tells its host API's version, 2.7, and every call it knows
+- `messaging-host/api-status-interfaces-2-8.json`: The service tells its host API's version, 2.8, and the address the tenant's pages send and read files at
 - `messaging-host/api-status-interfaces.json`: The service tells its host API's version and every call it knows
 - `messaging-host/api-status.json`: The service's light: the service answers, its files' bucket too
 

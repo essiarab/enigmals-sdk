@@ -47,7 +47,9 @@ reported file's checked type, `notify`'s `hold`, a host's read of its groups), a
 `phone:people-token`, `phone:checks`, `quiet:get` and `quiet:set` to call protocol 2. **Release 0.24.0**
 adds messaging's host interface 2.7: a roster's member may be `quiet`, one who reads along and whose
 read position nobody else is told. **Release 0.24.3** adds the calls' host interface 2.8 (`unsaid` in the
-`presence` answer) and `id:past` to the key directory's protocol 2. All of it is additive: a host of an earlier 2.x is served as before.
+`presence` answer) and `id:past` to the key directory's protocol 2. **Release 0.25.0** adds
+messaging's host interface 2.8 (`messaging.filesDoor` in the `status` answer) and, to messaging
+protocol 2, the event `conv:gone` and `total` in the answer of `msg:sync`. All of it is additive: a host of an earlier 2.x is served as before.
 
 ## Inside a version: only additions
 

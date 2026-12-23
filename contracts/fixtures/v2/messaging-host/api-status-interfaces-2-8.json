@@ -1,0 +1,50 @@
+{
+  "hostInterface": "2.8",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-8",
+  "title": "The service tells its host API's version, 2.8, and the address the tenant's pages send and read files at",
+  "notes": "2.8 adds no call: `messaging.filesDoor` is the files' door of the tenant's record, null where it has none, and then no page of it can send or open a file. A host's check after a release reads it here. One that says nothing of it (an older one, or one in its host's process) has not said that there is none.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "messaging": {
+      "filesDoor": "https://chat.acme.example/api/msg/v1"
+    },
+    "interfaces": {
+      "msg": {
+        "version": "2.8",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}

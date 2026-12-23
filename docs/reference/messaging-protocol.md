@@ -33,7 +33,7 @@ The fields are the top level of each payload (`?`: optional).
 
 | Event | Request | Acknowledgement |
 | :--- | :--- | :--- |
-| `msg:sync` | `since?` integer (0 or more) | `ok` `true`, `now` integer (0 or more), `conversations` list of object (at most 200 items), `more` boolean |
+| `msg:sync` | `since?` integer (0 or more) | `ok` `true`, `now` integer (0 or more), `conversations` list of object (at most 200 items), `more` boolean, `total?` integer (0 or more) |
 | `conv:open` | `key` string (1 to 200 characters), `context?` object or null | `ok` `true`, `conversation` object |
 | `msg:send` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `clientId` string (1 to 200 characters), `kind` `"application"`, `"proposal"`, `"commit"`, `epoch` integer (0 or more), `body` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `sealed?` string (1 to 96000 characters, matching `^[A-Za-z0-9_-]+$`), `quiet?` boolean, `shared?` `true`, `files?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`) (1 to 10 items), `commit?` object, `external?` boolean, `info?` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `welcome?` object, `to?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items), `for?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | `ok` `true`, `message` object, `dup?` boolean |
 | `msg:redact` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `id` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `message` object |
@@ -77,6 +77,7 @@ The fields are the top level of each payload (`?`: optional).
 | `msg:read` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `seq` integer (0 or more) |
 | `msg:typing` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `user` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`), `on` boolean |
 | `conv:changed` | `conversation` object |
+| `conv:gone` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) |
 | `mls:welcome` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `body` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`) |
 | `mls:needed` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `add` list of object (at most 100 items), `remove` list of object (at most 100 items), `must` boolean, `by?` object |
 | `mls:info:wanted` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more) |
@@ -110,7 +111,7 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (67)
+### Scenarios (68)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
@@ -118,6 +119,7 @@ What the directory sends:
 - `v2/messaging-protocol/closed-then-reopened.json`: After a block is lifted, opening the conversation asks the host again, and it can be written to
 - `v2/messaging-protocol/commit-names-devices.json`: A commit names the people and the devices it changes; one that adds a device of someone the roster does not hold is refused, one that names no devices is not a commit
 - `v2/messaging-protocol/commit-race-stale-epoch.json`: Two devices commit at the same epoch: the first is taken, the second is refused with the epoch it missed, and its sender commits again on top
+- `v2/messaging-protocol/conversation-removed.json`: The host has a conversation removed whole (0.25.0): Ana's open laptop is told that it is gone; Ben's phone, away meanwhile, learns it from the count of its next sync and reads the list again
 - `v2/messaging-protocol/external-commit-own-device.json`: Ben's new laptop joins the conversation by itself: it reads the group information and commits its own add
 - `v2/messaging-protocol/external-commit-stranger-refused.json`: Dan, no member, can neither read the group information nor join by an external commit
 - `v2/messaging-protocol/file-ticket-and-ref.json`: Ben sends a file he encrypted: a ticket, the bytes over HTTP to the service's own door, a ref, the message naming the file, a fresh address for Ana

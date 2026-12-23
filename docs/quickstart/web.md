@@ -92,6 +92,11 @@ const sent = await thread.send({ v: 1, t: 'text', text });   // sealed on this d
 if (!sent.ok) say(sent.code);                          // a code ('refused', 'rate_limited', ...): your words
 ```
 
+What was written without a connection stands in `pending`, also after a restart. A `failed` one there says why by its
+`code` and waits for `thread.retry(clientId)` or `thread.discard(clientId)`. Three codes mean that it was not sent by
+itself on purpose: `new_people` (somebody new is in the chat), `new_chat` (the chat was started again) and
+`written_before` (it is more than a day old: say when, `at`).
+
 A conversation asked for before the connection is up answers `refused` (`unavailable`): ask again
 (`thread.reopen()`) when `client.on('connection')` says it is connected, as the samples do.
 
