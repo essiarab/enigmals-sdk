@@ -82,6 +82,10 @@ keeps history.
 - **Who is in a conversation** is your app's answer (the `converse` callback). A removal stops the
   service from accepting further messages until a member's device has committed the removal to the
   MLS group.
+- **A limit of that**: the service cannot read such a commit. A member's page that somebody modified
+  can drop another member's device from the MLS group, a parent's who comes with a child among them,
+  and tell the service otherwise. The other members' devices notice it and add the device back; what
+  was written in between may stay closed to it.
 - **Edits, reactions, pins and deletions** are entries too, sealed the same way.
 - **Deletion** erases the sealed body and the key frame in the service; a tombstone keeps its place.
 - **Files** are sealed on the device under a content key of their own before upload; the service
@@ -220,7 +224,8 @@ The service must route and count, so this stays visible to it:
   its sign-ups are: a person who is asked must see the group's name and its people before they
   join, before they hold any of its keys. With them: who made the group, who asked whom, each
   person's state (`invited`, `joined`, `declined`, `left`, `removed`) and when. The name (at most 60 characters) is
-  the only free text. **The group's messages stay end to end encrypted**: the service orders and
+  the only free text. From 2.11, where your server says that people come with a member (a child's
+  parents), who comes with whom, since when and until when. **The group's messages stay end to end encrypted**: the service orders and
   delivers them and never reads them.
   Your server reads a group back (`groups/get`, `groups/of`, 2.5) with its admin token, as it reads
   its conversations: the same metadata, never a message.
@@ -310,7 +315,7 @@ key nothing is held: the notification is sent. Without the switch, nothing is he
 
 What the groups the service keeps hold, where your tenant turned them on: one document a group in
 `msggroups` (its id, its name, its creator, a row a person ever asked with their state, who asked
-them and the times, its roster's revision), kept until your server removes the group
+them and the times, who came with whom where your server said so, its roster's revision), kept until your server removes the group
 (`groups/remove`) or the last person in it is deleted; and, a day each, two counters a person a day
 (groups made, people asked) for the budgets. Never a message.
 
@@ -352,7 +357,7 @@ for an account's deletion, messaging's and the key directory's `users/delete` an
   browser's push service, a fingerprint (the first 16 hex digits of the SHA-256 of the endpoint or
   token, the same at every export), the language, when it was first and last registered; and, from
   2.4 where the service keeps your tenant's groups, every group they have a row in (its id, key and
-  name, whether they made it, their state, who asked them and when, and the others' ids and states).
+  name, whether they made it, their state, who asked them and when, and the others' ids and states; from 2.11 with whom they came, and the others with theirs).
   A deletion takes them out of each group (`deleted.groups`).
 - **The key directory**: the public part (account key, device list, its log).
 

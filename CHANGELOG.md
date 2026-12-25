@@ -1,24 +1,17 @@
 # Changelog
 
-## 0.29.0 - 2026-12-25
+## 0.29.1 - 2026-12-25
 
-The service, the host kit and the web kits (the client, the screens). Messaging's host interface 2.11; the calls' and both phone kits
-as they were. Nothing to set, no new collection; one new index on `msggroups`, made at the start. The service first: every older kit and
-host goes on as before with it. **Before going back past this version, a host takes the children out of its groups**: an older service
-does not know who comes with them (`docs/design/groups-with-companions.md` 8).
+The web kit alone (the client, the engine, the screens). It works with every service it worked with before.
 
-- Added: people who come with a member of a group the service keeps, as a child's parents do. The host says who in its answer to
-  `group` and in `groups` (`companions`), and the service brings exactly those: in as the member comes in, out as the last member
-  they came with goes, reading from when they came. They count in the tenant's `max`, read and write, and change nothing of the group. A page
-  can name nobody. `group`'s request says `companions` from now on; a host that brings any refuses a request without it.
-- Added: `groups` says why it ignored a group (`why`: `same`, `older`, `busy`, `too_large`, `admins`), so a host's outbox knows a repeat
-  that was done from a group it has to read again. The pages of a group handed back are told.
-- Added: a group's page shows whom somebody came with, under the app's own sections, and says who goes with a member before
-  they leave or are removed. The web client: `with`, `companionIn`, `powersOf(...).leave`, `calls`.
-- A group that holds a companion has no calls: the service rings nobody from it, and its chat has no call buttons.
-- Fixed: a group whose conversation was not stated after a change (the store away at that moment) kept somebody taken out of it
-  in its conversation until the group's next change. It is stated again as the host repeats its call, and as a member's page reads the group.
-- Fixed: a tenant's ceiling set below a group's size kept the group from being made smaller in its conversation, and `groups`
-  from taking somebody out of it.
-- Fixed: a group past a tenant's ceiling set lower since could write nothing any more a week after its last change (`too_large`).
-- Fixed: the host kit's stand-in service counted only those in as holding a place in a group; those asked hold one too.
+- Fixed: an app opened again after minutes in a phone's background said "You are offline" with the line up, and what was
+  written meanwhile came up to a minute later. A phone stops a page's timers, and the next try to connect was one of them.
+  Shown again without its connection, a page now connects at once.
+- Fixed: a connection that died while the page was away, and still counts as open, is found out within 4 seconds of the page
+  being shown, and made anew. It took up to 45. Looking away for a moment costs nothing, as before.
+- Fixed: a chat's next steps waited up to 15 seconds for answers to what was asked on a connection that had fallen.
+- Changed: the list and a chat say "Connecting…" while a try is under way for longer than a second, and "You are offline" once one
+  failed, or where the browser says that there is no network. In every language. For pages of your own:
+  `client.connection.connecting()`, the event `connecting`, and `connecting` in the connection's state, which was true at the first start alone.
+- Fixed: a device says again how far it is and which version it runs where that was not taken the first time, and
+  after it joined a chat by itself. It could look as if it were behind, or as if it had never said anything.
