@@ -70,6 +70,11 @@ public struct IceServer: Equatable, Sendable {
         self.credential = credential
     }
 
+    /// A relay (TURN) with its credentials.
+    public var isRelay: Bool {
+        credential != nil && urls.contains { $0.hasPrefix("turn:") || $0.hasPrefix("turns:") }
+    }
+
     public static func list(_ json: JSON?) -> [IceServer] {
         (json?.array ?? []).compactMap { one in
             let urls = one["urls"]?.array?.compactMap(\.string) ?? one["urls"]?.string.map { [$0] } ?? []
@@ -128,6 +133,8 @@ public protocol PeerLink: AnyObject {
     func sendVideo(_ what: VideoSending)
     /// Relay only (a "Call me" guest's ring: the host's addresses stay private until answered), or every path.
     func setRelayOnly(_ relayOnly: Bool)
+    /// Other STUN and relay servers, from the connection's next gathering on (an ICE restart).
+    func setServers(_ servers: [IceServer])
     func restartIce()
     /// A message on the pointer's channel.
     func sendPointer(_ text: String)
@@ -146,6 +153,7 @@ public protocol PeerLink: AnyObject {
 
 extension PeerLink {
     public var countsDataBudget: Bool { false }
+    public func setServers(_ servers: [IceServer]) {}
 }
 
 public protocol PeerLinkDelegate: AnyObject {

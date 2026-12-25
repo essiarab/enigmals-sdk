@@ -36,7 +36,7 @@ final class WebRTCLink: NSObject, PeerLink {
     init?(media: WebRTCMedia, iceServers: [IceServer], relayOnly: Bool) {
         self.media = media
         let configuration = RTCConfiguration()
-        configuration.iceServers = iceServers.map { RTCIceServer(urlStrings: $0.urls, username: $0.username, credential: $0.credential) }
+        configuration.iceServers = WebRTCLink.servers(iceServers)
         configuration.sdpSemantics = .unifiedPlan
         configuration.bundlePolicy = .maxBundle
         configuration.rtcpMuxPolicy = .require
@@ -188,6 +188,16 @@ final class WebRTCLink: NSObject, PeerLink {
         let configuration = connection.configuration
         configuration.iceTransportPolicy = relayOnly ? .relay : .all
         _ = connection.setConfiguration(configuration)
+    }
+
+    func setServers(_ servers: [IceServer]) {
+        let configuration = connection.configuration
+        configuration.iceServers = WebRTCLink.servers(servers)
+        _ = connection.setConfiguration(configuration)
+    }
+
+    private static func servers(_ list: [IceServer]) -> [RTCIceServer] {
+        list.map { RTCIceServer(urlStrings: $0.urls, username: $0.username, credential: $0.credential) }
     }
 
     func restartIce() {

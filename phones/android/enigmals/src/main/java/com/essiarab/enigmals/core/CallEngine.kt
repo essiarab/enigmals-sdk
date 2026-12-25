@@ -60,6 +60,8 @@ class CallEngine(
     private val s get() = stateFlow.value
 
     private var pc: PeerPort? = null
+    // The servers of the session's last renewal ([renewServers]); null: those the factory was made with
+    private var servers: List<IceServer>? = null
     private var placed = false
     private var answered = false
     private var joined = false
@@ -496,6 +498,18 @@ class CallEngine(
             signal.emit("call-heartbeat", JSONObject().put("to", peer.id).put("callId", callId))
         }
         if (s.phase in inCallPhases) signal.emit("call-resync", JSONObject().put("to", peer.id))
+    }
+
+    /**
+     * The call's servers as its session was renewed: their relay credentials run out, and Cloudflare
+     * cuts a relay whose credentials did. The next ICE restart gathers with them (a relayed call has
+     * one every [RELAY_RETRY_MS]). Without a relay (a budget reached) nothing changes: what the
+     * connection holds carries the call for as long as it lasts.
+     */
+    fun renewServers(fresh: List<IceServer>) {
+        if (fresh.none { it.isRelay }) return
+        servers = fresh
+        pc?.setServers(fresh)
     }
 
     /** The phone's network changed during a call: the side that did not place it asks for a restart. */
@@ -970,6 +984,7 @@ class CallEngine(
                 if (pc === port) aiPart()?.dataOpen()
             }
         })
+        servers?.let { port.setServers(it) }
         pc = port
         voices = Voices()
         localCandidates.clear()

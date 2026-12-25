@@ -63,7 +63,8 @@ const token = signCallToken({ id: 'sample', secret: process.env.SAMPLE_SECRET },
 ```
 
 A token lives an hour at most; give a new one when you refresh your own session. The service takes
-it only from a page served from an origin your tenant lists.
+it only from a page served from an origin your tenant lists. For a session you have not confirmed yet, add
+`calls: false`: it has messages and no calls (`docs/design/call-host-interface.md`, section 2).
 
 **What your server says is yours, in protocol 2** (the service speaks it alone from 0.10.0:
 [versions.md](reference/versions.md)):

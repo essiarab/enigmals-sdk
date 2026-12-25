@@ -310,14 +310,7 @@ class WebRtcPeer(
     private var lowered = false
 
     init {
-        config = PeerConnection.RTCConfiguration(
-            ice.map { server ->
-                PeerConnection.IceServer.builder(server.urls).apply {
-                    server.username?.let { setUsername(it) }
-                    server.credential?.let { setPassword(it) }
-                }.createIceServer()
-            },
-        ).apply {
+        config = PeerConnection.RTCConfiguration(serversOf(ice)).apply {
             sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
             continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_CONTINUALLY
         }
@@ -478,6 +471,19 @@ class WebRtcPeer(
         if (closed) return
         config.iceTransportsType = if (on) PeerConnection.IceTransportsType.RELAY else PeerConnection.IceTransportsType.ALL
         pc.setConfiguration(config)
+    }
+
+    override fun setServers(servers: List<IceServer>) {
+        if (closed) return
+        config.iceServers = serversOf(servers)
+        pc.setConfiguration(config)
+    }
+
+    private fun serversOf(ice: List<IceServer>): List<PeerConnection.IceServer> = ice.map { server ->
+        PeerConnection.IceServer.builder(server.urls).apply {
+            server.username?.let { setUsername(it) }
+            server.credential?.let { setPassword(it) }
+        }.createIceServer()
     }
 
     /**

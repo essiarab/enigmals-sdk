@@ -113,6 +113,9 @@ interface PeerPort {
      * connection's next gathering (its first, or an ICE restart).
      */
     fun setRelayOnly(on: Boolean)
+
+    /** Other STUN and relay servers, from the connection's next gathering on (an ICE restart). */
+    fun setServers(servers: List<IceServer>) = Unit
     fun sendPointer(message: String)
 
     /** A message on the call's data channel (`<tenant>-data`, id 8), dropped while it is not open. */

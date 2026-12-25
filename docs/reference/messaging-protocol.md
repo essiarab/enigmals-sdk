@@ -39,6 +39,7 @@ The fields are the top level of each payload (`?`: optional).
 | `msg:redact` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `id` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `message` object |
 | `msg:read` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seq` integer (0 or more) | `ok` `true`, `read` integer (0 or more), `unread` integer (0 or more) |
 | `msg:got` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seq` integer (0 or more) | `ok` `true`, `got` integer (0 or more) |
+| `msg:device` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `kit` string (matching `^[0-9A-Za-z.+-]{1,40}$`), `counts` object, `stood?` object | `ok` `true` |
 | `msg:typing` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `on` boolean | none |
 | `msg:history` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `before?` integer (1 or more), `after?` integer (0 or more), `sinceRev?` integer (0 or more), `limit?` integer (1 to 100) | `ok` `true`, `messages` list of object (at most 100 items), `more` boolean, `rev` integer (0 or more) |
 | `msg:upload` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `size` integer (1 or more) | `ok` `true`, `upload` object |
@@ -51,7 +52,7 @@ The fields are the top level of each payload (`?`: optional).
 | `msg:preview` | `url` string (1 to 2000 characters) | `ok` `true`, `preview` object or null |
 | `mls:publish` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `packages` list of string (1 to 16384 characters, matching `^[A-Za-z0-9_-]+$`) (1 to 100 items), `cred?` `1` or `2` | `ok` `true`, `stored` integer (0 or more), `total` integer (0 or more) |
 | `mls:claim` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `users` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items), `cred?` `2` | `ok` `true`, `packages` list of object, `cred?` `1` or `2` |
-| `mls:welcomes` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`) | `ok` `true`, `welcomes` list of object (at most 100 items) |
+| `mls:welcomes` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `done?` list of object (at most 100 items) | `ok` `true`, `welcomes` list of object (at most 100 items) |
 | `mls:info` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `epoch` integer (0 or more), `info?` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `wait?` `true` |
 | `mls:info:give` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `epoch` integer (0 or more), `info` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `kept` boolean |
 | `conv:watch` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `on` boolean | `ok` `true` |

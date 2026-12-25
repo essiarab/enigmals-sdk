@@ -140,13 +140,13 @@ Acknowledged:
 | :--- | :--- |
 | `presence:of` | `on` boolean, `statuses` object |
 | `presence:choose` | `ok` `true`, `own` object; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
-| `phone:pair` | `ok` `true`, `code` string (matching `^[A-Za-z0-9_-]{43}$`), `expiresInS` integer (1 or more); or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"unavailable"` |
+| `phone:pair` | `ok` `true`, `code` string (matching `^[A-Za-z0-9_-]{43}$`), `expiresInS` integer (1 or more); or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"unavailable"`, `"calls_held"` |
 | `quiet:get` | `ok` `true`, `quiet` object, `until` integer (0 or more) or null; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
 | `quiet:set` | `ok` `true`, `quiet` object, `until` integer (0 or more) or null; or `ok` `false`, `code` `"not_enabled"`, `"rate_limited"`, `"invalid"`, `"unavailable"` |
-| `phone:people-token` | `ok` `true`, `token` string (matching `^[A-Za-z0-9_-]{43}$`); or `ok` `false`, `code` `"not_enabled"`, `"not_found"` |
+| `phone:people-token` | `ok` `true`, `token` string (matching `^[A-Za-z0-9_-]{43}$`); or `ok` `false`, `code` `"not_enabled"`, `"not_found"`, `"calls_held"` |
 | `meeting-start` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items); or `ok` `false` |
 | `meeting-join` | `ok` `true`, `callId` string (1 to 100 characters), `groupId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `relayLimit` object or null, `people` list of object (at most 4 items), `rejoined?` boolean; or `ok` `false` |
-| `meeting-ask` | `ok` `true`; or `ok` `false`, `code?` `"full"`, `"asked"`, `"not_found"` |
+| `meeting-ask` | `ok` `true`; or `ok` `false`, `code?` `"full"`, `"asked"`, `"not_found"`, `"calls_held"` |
 | `group-call:state` | `ok` `true`, `call` object or null; or `ok` `false` |
 
 ### A phone's session (`POST /api/calls/native/session`)

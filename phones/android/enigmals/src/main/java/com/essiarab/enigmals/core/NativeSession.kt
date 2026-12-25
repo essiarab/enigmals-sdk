@@ -19,7 +19,10 @@ fun interface DeviceSigner {
 }
 
 /** One ICE server of the call (`RTCIceServer`). */
-data class IceServer(val urls: List<String>, val username: String?, val credential: String?)
+data class IceServer(val urls: List<String>, val username: String?, val credential: String?) {
+    /** A relay (TURN) with its credentials. */
+    val isRelay: Boolean get() = credential != null && urls.any { it.startsWith("turn:") || it.startsWith("turns:") }
+}
 
 /** The call a session names (`call` of the answer, call-protocol.md 1.1). */
 data class SessionCall(

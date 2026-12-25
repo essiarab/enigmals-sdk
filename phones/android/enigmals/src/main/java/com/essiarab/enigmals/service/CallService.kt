@@ -38,6 +38,7 @@ import com.essiarab.enigmals.core.RecentsEntry
 import com.essiarab.enigmals.core.Route
 import com.essiarab.enigmals.core.SessionAnswer
 import com.essiarab.enigmals.core.SessionOutcome
+import com.essiarab.enigmals.core.SessionRenewal
 import com.essiarab.enigmals.core.SocketIoClient
 import com.essiarab.enigmals.core.SpeechApi
 import com.essiarab.enigmals.service.CallMedia
@@ -202,7 +203,6 @@ class CallService : Service() {
         private var telecom: TelecomCall? = null
         private var uuid: String? = null
         private var answeredHere = false
-        private var renewal: com.essiarab.enigmals.core.Cancellable? = null
         private var ended = false
         private var delivered = false
         private var meetingOpened = false
@@ -211,6 +211,7 @@ class CallService : Service() {
         private var lastScreen = false
         private var asked = false
         private val clock = HandlerClock(handler)
+        private val renewal = SessionRenewal(clock) { renew {} }
         private val post = Executor { handler.post(it) }
 
         init {
@@ -281,19 +282,24 @@ class CallService : Service() {
         }
 
         /** The token lasts 15 minutes: renewed with the call's id before it runs out (and when the socket was refused). */
-        private fun scheduleRenewal(expiresInS: Long) {
-            renewal?.cancel()
-            renewal = clock.schedule((expiresInS * 1000 * 4 / 5).coerceAtLeast(30_000)) { renew {} }
-        }
+        private fun scheduleRenewal(expiresInS: Long) = renewal.renewed(expiresInS * 1000 * 4 / 5)
 
+        /** A new session for the call; none now, and it is asked for again within a minute. */
         private fun renew(then: () -> Unit) {
-            val id = engine?.state?.value?.callId ?: return then()
-            val fcm = PushStore.token(this@CallService) ?: return then()
+            val id = engine?.state?.value?.callId
+            val fcm = PushStore.token(this@CallService)
+            if (id == null || fcm == null) {
+                renewal.failed()
+                return then()
+            }
             session().open(NativeSession.Kind.CALL_ID, id, fcm, System.currentTimeMillis()) { outcome ->
                 handler.post {
                     if (outcome is SessionOutcome.Ok) {
                         token = outcome.answer.token
+                        engine?.renewServers(outcome.answer.iceServers)
                         scheduleRenewal(outcome.answer.expiresInS)
+                    } else {
+                        renewal.failed()
                     }
                     then()
                 }
@@ -481,7 +487,7 @@ class CallService : Service() {
             if (ended) return
             ended = true
             ReachKit.inCall(this@CallService, false)
-            renewal?.cancel()
+            renewal.stop()
             val state = handle.state.value
             val incomingUnanswered = invite != null && !answeredHere
             reason?.let { telecom?.end(it, incomingUnanswered) }

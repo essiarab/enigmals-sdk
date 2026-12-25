@@ -540,6 +540,16 @@ public final class CallCore: CallEngine {
         updateListening()
     }
 
+    /// The call's servers as its session was renewed: their relay credentials run out, and Cloudflare
+    /// cuts a relay whose credentials did. The next ICE restart gathers with them (a relayed call has
+    /// one every `relayRetryMs`), and a new connection. Without a relay (a budget reached) nothing
+    /// changes: what the connection holds carries the call for as long as it lasts.
+    public func renewServers(_ fresh: [IceServer]) {
+        guard fresh.contains(where: \.isRelay) else { return }
+        setup.iceServers = fresh
+        link?.setServers(fresh)
+    }
+
     /// The device's network changed (NWPathMonitor): the side that placed the call restarts at once,
     /// the other asks it to.
     public func networkChanged() {

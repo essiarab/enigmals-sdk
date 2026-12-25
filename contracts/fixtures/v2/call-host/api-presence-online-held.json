@@ -1,0 +1,23 @@
+{
+  "hostInterface": "2.9",
+  "kind": "api",
+  "name": "presence/online",
+  "method": "GET",
+  "case": "presence-online-held",
+  "title": "One person's page is open in a session without calls: they are not online, and the page is not counted",
+  "notes": "2.9 adds no call: the call token may say `calls: false`, a session without calls. Its page is connected for messages alone. Another page of the same person, whose token has calls, would count.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "users": [
+      "emp_Ana-01"
+    ],
+    "pages": 1,
+    "pagesOf": {
+      "emp_Ana-01": 1
+    }
+  }
+}

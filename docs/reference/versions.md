@@ -54,7 +54,8 @@ protocol 2, the event `conv:gone` and `total` in the answer of `msg:sync`. **Rel
 `loc:put`, `loc:stop`, `loc:get`, `loc:mine`, `loc:at`, `loc:gone`, `loc:wanted` and `mine.locate`. **Release 0.27.0** adds
 messaging's host interface 2.10 (a roster's `away` and `rouse`, `away` in `locations` and `users/export`, the event
 `locations.away`) and, to messaging protocol 2, `loc:away:set`, `loc:away:off`, `loc:base`, `loc:base-wanted`,
-`mine.away`, `mine.rouse`, a place's `by`, and `away` in the answers of `loc:get` and `loc:mine`. All of it is additive: a host of an earlier 2.x is served as before.
+`mine.away`, `mine.rouse`, a place's `by`, and `away` in the answers of `loc:get` and `loc:mine`. **Release 0.28.0** adds the calls' host interface 2.9 (the call token's
+`calls: false`) and, to call protocol 2, the refusal `calls_held`. All of it is additive: a host of an earlier 2.x is served as before.
 
 ## Inside a version: only additions
 

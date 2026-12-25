@@ -5,8 +5,8 @@ import AVFoundation
 import EnigmaLSCore
 
 /// One call held by the app (docs/design/app-shell-calls.md 3): the session's grant, the shell's own
-/// Socket.IO connection with its `native-call` token (renewed before it runs out), the engine's core
-/// on it, WebRTC's connection, the speech route for captions, and what the system tells about the
+/// Socket.IO connection with its `native-call` token (renewed before it runs out, and again within a
+/// minute after a failure), the engine's core on it, WebRTC's connection, the speech route for captions, and what the system tells about the
 /// app's place (in front or not), the network and the audio route.
 final class NativeCall: NSObject {
     let uuid: UUID
@@ -19,7 +19,7 @@ final class NativeCall: NSObject {
     private var socket: SocketIOClient!
     private var token: String
     private var expires: Date
-    private var renewal: Timer?
+    private var renewal: SessionRenewal!
     private let monitor = NWPathMonitor()
     private var lastPath: NWPath?
     private var closed = false
@@ -37,6 +37,7 @@ final class NativeCall: NSObject {
         token = grant.token
         expires = Date().addingTimeInterval(grant.expiresInS)
         super.init()
+        renewal = SessionRenewal(scheduler: MainScheduler()) { [weak self] in self?.renew { _ in } }
         let core = CallCore(scheduler: MainScheduler(), signalling: self, host: self, speech: self, app: "ios",
                             foreground: UIApplication.shared.applicationState == .active,
                             hop: { DispatchQueue.main.async(execute: $0) })
@@ -78,7 +79,7 @@ final class NativeCall: NSObject {
         closed = true
         NotificationCenter.default.removeObserver(self)
         monitor.cancel()
-        renewal?.invalidate()
+        renewal.stop()
         socket.close()
         media.callEnded()
     }
@@ -96,22 +97,26 @@ final class NativeCall: NSObject {
     }
 
     private func scheduleRenewal() {
-        renewal?.invalidate()
-        let wait = max(30, expires.timeIntervalSinceNow - NativeCall.renewAhead)
-        renewal = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in
-            self?.renew { _ in }
-        }
+        renewal.renewed((expires.timeIntervalSinceNow - NativeCall.renewAhead) * 1000)
     }
 
-    /// A new token for the same call (`callId`), signed by the device key.
+    /// A new token for the same call (`callId`), signed by the device key; none now, and it is asked for again
+    /// within a minute.
     private func renew(_ done: @escaping (Bool) -> Void) {
-        guard let callId = core.callId ?? grant.call.callId else { return done(false) }
+        guard let callId = core.callId ?? grant.call.callId else {
+            renewal.failed()
+            return done(false)
+        }
         backend.nativeSession(.callId, callId) { [weak self] result in
-            guard let self, !self.closed, case .success(let fresh) = result else { return done(false) }
+            guard let self, !self.closed else { return done(false) }
+            guard case .success(let fresh) = result else {
+                self.renewal.failed()
+                return done(false)
+            }
             self.token = fresh.token
             self.expires = Date().addingTimeInterval(fresh.expiresInS)
             if !fresh.iceServers.isEmpty {
-                self.core.setup.iceServers = fresh.iceServers
+                self.core.renewServers(fresh.iceServers)
                 ReachProbe.shared.sensor.remember(fresh.iceServers)
             }
             self.scheduleRenewal()

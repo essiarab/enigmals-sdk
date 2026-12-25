@@ -11,7 +11,7 @@ The code of this contract is `@essiarab/enigmals-host/calls/contract` (every mes
 [versions.md](versions.md).
 
 <!-- generated: call-host-version -->
-This is version 2.8 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.9 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 2.2's pair rooms ask your `room` callback with `kind: 'pair'` only once the service's operator has
@@ -1369,11 +1369,12 @@ Answer:
 | `pages` | integer (0 or more) | yes |
 | `pagesOf` | object | yes |
 
-Cases (1):
+Cases (2):
 
+- `call-host/api-presence-online-held.json`: One person's page is open in a session without calls: they are not online, and the page is not counted
 - `call-host/api-presence-online.json`: The host's admin counts: everyone with a page connected now, and how many pages
 
-<details><summary>Example: `call-host/api-presence-online.json`</summary>
+<details><summary>Example: `call-host/api-presence-online-held.json`</summary>
 
 ```json
 {
@@ -1383,13 +1384,11 @@ Cases (1):
   "answer": {
     "v": 2,
     "users": [
-      "emp_Ana-01",
-      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+      "emp_Ana-01"
     ],
-    "pages": 3,
+    "pages": 1,
     "pagesOf": {
-      "emp_Ana-01": 2,
-      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f": 1
+      "emp_Ana-01": 1
     }
   }
 }
