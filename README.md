@@ -1,18 +1,19 @@
 # EnigmaLS SDK
 
-EnigmaLS is an end-to-end encrypted calls, meetings and messaging service that an app adds to its
-own pages and phone apps. This repository holds its kits, their documentation and examples, at
-version 0.28.1. It is made from the service's own repository at each release: changes land
+EnigmaLS is a service for calls, meetings and messaging that an app adds to its own pages and phone
+apps. Messages are end-to-end encrypted, and a two-person call's media is encrypted between the two
+devices; the security page says what the service sees, and the limits. This repository holds its kits, their documentation and examples, at
+version 0.29.0. It is made from the service's own repository at each release: changes land
 there, and an issue here reaches the same people.
 
 Documentation: https://enigmals.essiarab.com/docs (also in [`docs/`](docs/guide.md) here).
 
 | Kit | Where | Take it |
 | :--- | :--- | :--- |
-| Host kit, for your app's server: the call token, the host interfaces' contracts and fixtures, the events' readers, the host check | npm | `npm install @essiarab/enigmals-host@0.28.1` |
-| Web kit, for your app's pages: the client, the encryption engine and its WebAssembly core, React hooks, the call engine, rooms | npm | `npm install @essiarab/enigmals-web@0.28.1` |
-| Android kit: the call engine, Telecom, the ring's notifications, the default call screens, a Trusted Web Activity's entries | Maven Central | `implementation("com.essiarab.enigmals:enigmals:0.28.0")` (and `enigmals-callscreen`, `enigmals-twa`; Central has a minor release's kit, x.y.0, so a patch release names its minor's) |
-| iPhone kit: the call engine, PushKit and CallKit, the default call screen, the notification and broadcast extensions' bodies | Swift Package Manager, this repository | `.package(url: "https://github.com/essiarab/enigmals-sdk.git", exact: "0.28.1")` |
+| Host kit, for your app's server: the call token, the host interfaces' contracts and fixtures, the events' readers, the host check | npm | `npm install @essiarab/enigmals-host@0.29.0` |
+| Web kit, for your app's pages: the client, the encryption engine and its WebAssembly core, React hooks, the call engine, rooms | npm | `npm install @essiarab/enigmals-web@0.29.0` |
+| Android kit: the call engine, Telecom, the ring's notifications, the default call screens, a Trusted Web Activity's entries | Maven Central | `implementation("com.essiarab.enigmals:enigmals:0.29.0")` (and `enigmals-callscreen`, `enigmals-twa`; Central has a minor release's kit, x.y.0, so a patch release names its minor's) |
+| iPhone kit: the call engine, PushKit and CallKit, the default call screen, the notification and broadcast extensions' bodies | Swift Package Manager, this repository | `.package(url: "https://github.com/essiarab/enigmals-sdk.git", exact: "0.29.0")` |
 
 ## What is here
 
@@ -23,8 +24,8 @@ Documentation: https://enigmals.essiarab.com/docs (also in [`docs/`](docs/guide.
   repository's release of the version, checked by its checksum.
 - `phones/android/*/src/main/`: the Android kit's sources, for reading; an app takes the kit from
   Maven Central, where each artifact has its sources jar.
-- `contracts/fixtures/`: the contract fixtures of protocol 2 and the host interfaces 2.0 to 2.5, the same
-  files the host kit ships for your tests.
+- `contracts/fixtures/`: the contract fixtures of protocol 2 and the host interfaces (2.0 and each
+  minor version since), the same files the host kit ships for your tests.
 - `samples/`: a made-up app's pages (plain JavaScript and React) and its host server. They run
   against an EnigmaLS service where the app has a tenant: `npm install` in `samples/`, then
   `SAMPLE_SECRET=<the tenant's secret> ENIGMALS_URL=<the service> node host/server.js`.

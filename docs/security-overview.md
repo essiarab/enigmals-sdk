@@ -1,8 +1,8 @@
 # Security overview
 
 How EnigmaLS protects what people say and send: which keys exist and where they live, what is
-sealed and how, what the service can still see, and the limits. It is written from the code as it
-is in release 0.20.0. The exact fields are in the [reference](reference/README.md).
+sealed and how, what the service can still see, and the limits. It is written from the code and
+speaks of the newest release. The exact fields are in the [reference](reference/README.md).
 
 Words used here. **The service**: EnigmaLS, the server side. **The host**: your app and its server.
 **Device**: one installation that holds keys (a browser profile, a phone app). **Sealed**: encrypted
@@ -43,8 +43,9 @@ implementation of the formats everywhere.
 
 **The key directory** is the service's list of public keys: each person's account key and their
 signed list of devices, with a log in which every revision carries the hash of the one before. A
-device is added only with the account key's signature, so the service cannot add a device of its
-own to a person. Removing a device needs no signature: removing can leak nothing.
+device is added only with the account key's signature, so the service cannot add one to an account key
+it did not make. At a first contact it could hand out another account key altogether: comparing the
+security codes shows that. Removing a device needs no signature: removing can leak nothing.
 
 ## Devices and backup
 
@@ -124,15 +125,18 @@ VP9.
 **Captions** are off at the start of every call. The web kit recognises speech only on the person's
 own device, with an open model the kit ships (Whisper, with a voice detector), run in a worker of
 the page from model files fetched once from the models' address and checked against the kit's
-manifest; it uses no browser's or phone's own speech recognition and no server
-(docs/design/on-device-ai.md, the owner's answers of 13 December 2026). Where a device cannot, its
+manifest; it uses no browser's or phone's own speech recognition and no server. Where a device cannot, its
 captions are off and nothing is sent elsewhere. A reader's device recognises the voices it plays;
 where it cannot, the speaker's device recognises its own speech and sends its lines on the call's
 own data channel (`<tenant>-data`, between the devices: DTLS, like the call's voice), so the
 service carries no line of the web kit's. A person may refuse captions of their own speech. In an
 encrypted room the lines are sealed and only sealed; a room in clear has no captions from the web
-kit. Phone builds released before this keep their old way (their lines through the service's relay)
-until they are updated. The service is told only that someone reads captions or keeps a transcript
+kit. The phone kits do the same where your app takes their part for it (`enigmals-ai` on Android,
+`EnigmaLSAI` on the iPhone). **An app without that part**, and any phone build from before release
+0.21, works the older way in its own calls: where `authorize` says `policy.serverCaptions`, it sends
+its microphone's audio in short pieces to the service's speech-to-text, which keeps none of it, and
+its lines pass through the service's relay in readable form (they reach your server only where the
+policy says `keepCaptions`). Say `serverCaptions: false` and no audio is taken. The service is told only that someone reads captions or keeps a transcript
 and who allowed or refused (`captions-shown`, `call-ai`, `call-ai-consent`, recorded on the call
 without content), and counts uses from fixed lists of labels (`ai-usage`).
 
@@ -167,6 +171,11 @@ The service must route and count, so this stays visible to it:
 - **When and how much**: the time, the sender, the sending device and the padded size of every
   entry; that an entry was deleted; the number and size of files.
 - **Reading**: each member's read position and each device's delivery position.
+- **Each device's own state** (0.28.0): the web kit's version it runs, when it last said so, how many
+  messages of others opened there or did not (numbers of all its conversations together, added to
+  your tenant's counters with no person and no device), and the last failure that made a conversation
+  stand still there: a name, a code and a script line, never a word. The version, the time and the failure are
+  kept for a month.
 - **Devices**: how many a person has, their kind, when each was added or removed; public keys.
 - **Calls**: when, how long, voice or video, relayed or direct, the network candidates in the
   signalling, a guest's typed name, a room's people, roles, raised hands and reactions. Where your
@@ -207,7 +216,7 @@ The service must route and count, so this stays visible to it:
   (`conversation.unread`). Never a message's words.
 - **Group conversations the service keeps**, only for a tenant whose record turns them on
   (`messaging.groups`, messaging host interface 2.4): **a group's name and its member list are
-  stored in clear, as metadata** (the owner's decision of 8 December 2026), as a room's title and
+  stored in clear, as metadata**, as a room's title and
   its sign-ups are: a person who is asked must see the group's name and its people before they
   join, before they hold any of its keys. With them: who made the group, who asked whom, each
   person's state (`invited`, `joined`, `declined`, `left`, `removed`) and when. The name (at most 60 characters) is

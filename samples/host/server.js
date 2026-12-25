@@ -34,7 +34,8 @@ const PEOPLE = Object.freeze([
 // The host interfaces' version the sample speaks, and where the service asks its callbacks
 const V = 2;
 const CALLBACK = /^\/internal\/(call-host|msg-host)\/v2\/([a-z]+)$/;
-const personOf = (/** @type {unknown} */ id) => PEOPLE.find((person) => person.id === id) || null;
+/** @typedef {ReadonlyArray<{ id: string, name: string, lang: string }>} People */
+const personOf = (/** @type {unknown} */ id, /** @type {People} */ people = PEOPLE) => people.find((person) => person.id === id) || null;
 
 /** The files the pages may load: the sample pages, and the kit's modules as the package lays them out. */
 const SERVED = [
@@ -96,17 +97,18 @@ const VENDOR = {
 /**
  * The service's callbacks: what the sample app answers. Everyone may call and write everyone; a
  * call's context is what the page sent (the sample keeps none of its own), no relay limit, no
- * standing notice; the app's pages open at its home (`/`), its locator.
+ * standing notice; the app's pages open at its home (`/`), its locator. Each is given what the
+ * service asks, and the app's people.
  */
 const CALLBACKS = {
-  /** @param {any} ask */
-  'call-host/authorize': (ask) => {
-    const from = personOf(ask.from);
+  /** @param {any} ask @param {People} [people] */
+  'call-host/authorize': (ask, people = PEOPLE) => {
+    const from = personOf(ask.from, people);
     return {
       v: V,
       from: { id: ask.from, name: from ? from.name : 'Guest', img: null, lang: from ? from.lang : 'en', device: null },
       to: ask.to.map((/** @type {string} */ id) => {
-        const person = personOf(id);
+        const person = personOf(id, people);
         if (!person || id === ask.from) return { id, allow: false };
         return { id, name: person.name, img: null, lang: person.lang, allow: true, path: '/', peerPath: '/', devices: [] };
       }),
@@ -114,25 +116,25 @@ const CALLBACKS = {
       policy: { relay: true, relayLimit: null, keepCaptions: false, serverCaptions: true, translate: false }
     };
   },
-  /** @param {any} ask */
-  'call-host/people': (ask) => ({ v: V, people: PEOPLE.filter((person) => ask.ids.includes(person.id)).map(({ id, name, lang }) => ({ id, name, img: null, lang, ringable: true })) }),
+  /** @param {any} ask @param {People} [people] */
+  'call-host/people': (ask, people = PEOPLE) => ({ v: V, people: people.filter((person) => ask.ids.includes(person.id)).map(({ id, name, lang }) => ({ id, name, img: null, lang, ringable: true })) }),
   'call-host/device': () => null,
   'call-host/translate': () => ({ v: V }),
-  /** A direct conversation between two of the sample's people: `dm:<id>:<id>`, the ids in the order of their bytes. @param {any} ask */
-  'msg-host/converse': (ask) => {
+  /** A direct conversation between two of the sample's people: `dm:<id>:<id>`, the ids in the order of their bytes. @param {any} ask @param {People} [people] */
+  'msg-host/converse': (ask, people = PEOPLE) => {
     const ids = /^dm:([A-Za-z0-9_-]{1,64}):([A-Za-z0-9_-]{1,64})$/.exec(ask.key);
-    if (!ids || ids[1] >= ids[2] || !personOf(ids[1]) || !personOf(ids[2]) || ![ids[1], ids[2]].includes(ask.from)) return { v: V, allow: false };
+    if (!ids || ids[1] >= ids[2] || !personOf(ids[1], people) || !personOf(ids[2], people) || ![ids[1], ids[2]].includes(ask.from)) return { v: V, allow: false };
     return {
       v: V, allow: true, key: ask.key, kind: 'direct', pair: [ids[1], ids[2]],
       members: [ids[1], ids[2]].map((id) => ({ id, state: 'in', can: ['send', 'attach'], from: 'start' })),
       context: null, policy: { maxMembers: 2, leaseS: 86400 }, rosterRev: 1
     };
   },
-  /** The groups the service keeps: the sample's people may be in any together, and nobody else. @param {any} ask */
-  'msg-host/group': (ask) => ({ v: V, allow: [ask.from, ...(ask.add ?? [])].every((/** @type {string} */ id) => personOf(id)) }),
-  /** A message notification, in the app's own words. @param {any} ask */
-  'msg-host/notify': (ask) => {
-    const from = personOf(ask.from);
+  /** The groups the service keeps: the sample's people may be in any together, and nobody else. @param {any} ask @param {People} [people] */
+  'msg-host/group': (ask, people = PEOPLE) => ({ v: V, allow: [ask.from, ...(ask.add ?? [])].every((/** @type {string} */ id) => personOf(id, people)) }),
+  /** A message notification, in the app's own words. @param {any} ask @param {People} [people] */
+  'msg-host/notify': (ask, people = PEOPLE) => {
+    const from = personOf(ask.from, people);
     return { v: V, people: ask.to.map((/** @type {string} */ id) => ({ id, allow: true, title: from ? from.name : 'Sample', body: 'New message', url: '/', tag: `chat-${ask.conv}` })) };
   }
 };
@@ -201,10 +203,12 @@ const bodyOf = (req) => new Promise((resolve, reject) => {
 
 /**
  * The sample host's server.
- * @param {{ tenant: string, secret: string, serviceUrl: string, kit?: string, ui?: string|null }} settings -
+ * @param {{ tenant: string, secret: string, serviceUrl: string, kit?: string, ui?: string|null, people?: People, callbacks?: Partial<Record<keyof typeof CALLBACKS, (ask: any, people?: People) => unknown>> }} settings -
  *   `kit`, `ui`: the folders the web kit's and the screens SDK's files are served from (kitRoot, uiRoot).
+ *   `people`, `callbacks`: an app with other people, or with rules of its own in place of one of the sample's.
  */
-function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot(), ui = uiRoot() }) {
+function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot(), ui = uiRoot(), people = PEOPLE, callbacks = {} }) {
+  const answers = { ...CALLBACKS, ...callbacks };
   if (!/^[a-z0-9]{2,20}$/.test(tenant)) throw new Error('sample host: the tenant is 2 to 20 lower-case letters and digits');
   if (typeof secret !== 'string' || secret.length < 32) throw new Error('sample host: SAMPLE_SECRET of 32 characters at least is needed');
   if (!serviceUrl) throw new Error('sample host: ENIGMALS_URL is needed');
@@ -218,9 +222,9 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot(), ui = ui
       const callback = CALLBACK.exec(url.pathname);
       if (callback && req.method === 'POST') {
         if (!verifyHostToken(tenants, String(req.headers.authorization || '').replace(/^Bearer /, ''))) return json(res, 401, { msg: 'Not the service' });
-        const answer = CALLBACKS[/** @type {keyof typeof CALLBACKS} */ (`${callback[1]}/${callback[2]}`)];
+        const answer = answers[/** @type {keyof typeof CALLBACKS} */ (`${callback[1]}/${callback[2]}`)];
         if (!answer) return json(res, 404, { msg: 'Not found' });
-        const said = answer(await bodyOf(req));
+        const said = answer(await bodyOf(req), people);
         return json(res, said === null ? 404 : 200, said);
       }
       // The files' door, on the app's own address: sealed bytes passed on to the service, as a load balancer does
@@ -228,7 +232,7 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot(), ui = ui
       // A person gives up their old messages (no device and no backup left): the app allows them new keys. A
       // real app asks for their password or passkey again first; the sample has none to ask for
       if (url.pathname === '/start-again' && req.method === 'POST') {
-        const person = personOf(url.searchParams.get('as'));
+        const person = personOf(url.searchParams.get('as'), people);
         if (!person) return json(res, 404, { msg: 'No such person' });
         const allowed = await fetch(new URL('/internal/keys/v2/identity/reset', serviceUrl), {
           method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${signAdminToken(/** @type {any} */ (record))}` }, body: JSON.stringify({ v: V, user: person.id })
@@ -237,12 +241,12 @@ function createSampleHost({ tenant, secret, serviceUrl, kit = kitRoot(), ui = ui
       }
       if (req.method !== 'GET') return json(res, 405, { msg: 'Not allowed' });
       // What any page of the app knows: the service's address, the tenant, the people
-      if (url.pathname === '/config') return json(res, 200, { service: { url: serviceUrl, tenant }, people: PEOPLE });
+      if (url.pathname === '/config') return json(res, 200, { service: { url: serviceUrl, tenant }, people });
       // "Signing in": the person chosen, their call token, the service's address and the tenant
       if (url.pathname === '/session') {
-        const person = personOf(url.searchParams.get('as'));
+        const person = personOf(url.searchParams.get('as'), people);
         if (!person) return json(res, 404, { msg: 'No such person' });
-        return json(res, 200, { service: { url: serviceUrl, tenant }, user: person.id, token: signCallToken(/** @type {any} */ (record), { user: person.id, sid: `sample-${person.id}` }), people: PEOPLE });
+        return json(res, 200, { service: { url: serviceUrl, tenant }, user: person.id, token: signCallToken(/** @type {any} */ (record), { user: person.id, sid: `sample-${person.id}` }), people });
       }
       if (url.pathname === '/') {
         res.writeHead(302, { location: '/samples/web/' });

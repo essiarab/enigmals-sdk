@@ -2,7 +2,8 @@
 
 The contract's test harness, packaged for your server. It asks your door every case of the host
 interfaces' fixtures, exactly as the service would ask it, and tells you which answers are outside
-the contract. It speaks the calls' host interface 2.5 and messaging's 2.5, and an older minor version for a door that says so (protocol 2): it asks your callbacks at
+the contract. It speaks the calls' host interface <!-- version: calls -->2.9<!-- /version --> and
+messaging's <!-- version: messaging -->2.11<!-- /version -->, and an older minor version for a door that says so (protocol 2): it asks your callbacks at
 `/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>`, with `v: 2` in every request. Run it in your tests, in your CI and before you go live. It ships in the host kit:
 
 - the command `enigmals-host-check` (`npx enigmals-host-check`);
@@ -34,14 +35,16 @@ ENIGMALS_TENANT_SECRET="$(cat /run/secrets/enigmals-tenant)" \
   npx enigmals-host-check --url http://localhost:3000 --tenant acme
 ```
 
+<!-- generated: host-check-output -->
 ```text
-host check: http://localhost:3000/, tenant acme, host interface up to 2.5
+host check: http://localhost:3000/, tenant acme, host interface up to 2.11
 ok    calls/authorize  authorize-blocked.json  A call to someone who blocked the caller (or whom the caller may not reach): refused, and nothing else said about them
 ...
 FAIL  calls/people  people.json  takes a field it does not know
         answered HTTP 400
 79 passed, 1 failed
 ```
+<!-- end generated -->
 
 It exits with 0 when every check passed, 1 when one failed and 2 when the command itself is wrong.
 
@@ -120,7 +123,7 @@ test('our authorize refuses as the fixtures do', async () => {
 | `cases(area, { kind, name, version })` | the fixtures of an area (version 2's: 2.0's and those each later minor version added): `kind` `callback`, `api` or `event`; up to a version |
 | `sameAnswer(area, fixture, answer)` | whether your answer is the fixture's, as `--exact` compares it |
 | `doorCases({ areas, version, skip })` | the callback cases the check asks |
-| `NEWEST`, `MAJOR` | the newest version it knows (`2.5`) and the major version it checks (`2`) |
+| `NEWEST`, `MAJOR` | the newest version it knows (<!-- version: newest -->2.11<!-- /version -->) and the major version it checks (`2`) |
 
 For events, test your handlers with `cases(area, { kind: 'event' })`: each fixture's `event` is an
 envelope your handler must take, twice without harm.

@@ -1,0 +1,341 @@
+{
+  "messaging": 2,
+  "name": "group-companions",
+  "title": "Dan's group, where his parents and Cara's mother come with them: she is in as Cara comes in and out as Cara leaves; Dan's father goes when the host says so, and never by himself",
+  "notes": "0.29.0 (docs/design/groups-with-companions.md): a group the service keeps holds companions, people who are there because of a member, whom only the host names (its callback `group`, and `groups`). One who waits for a member asked is told nothing. `members` rows and `mine` say whom somebody came with (`with`); a page of before shows them as members.",
+  "tenant": {
+    "groups": {
+      "max": 20,
+      "invite": "members"
+    }
+  },
+  "people": {
+    "dan": {
+      "id": "a",
+      "name": "Dan Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    },
+    "cara": {
+      "id": "1042",
+      "name": "Cara Fixture"
+    },
+    "finn": {
+      "id": "emp_ana-01",
+      "name": "Finn Fixture"
+    },
+    "gus": {
+      "id": "-gus_",
+      "name": "Gus Fixture"
+    },
+    "cleo": {
+      "id": "_cleo-",
+      "name": "Cleo Fixture"
+    }
+  },
+  "windows": {
+    "caraLaptop": {
+      "person": "cara",
+      "device": "cara-laptop-01"
+    },
+    "gusPhone": {
+      "person": "gus",
+      "device": "gus-phone-001"
+    },
+    "cleoPhone": {
+      "person": "cleo",
+      "device": "cleo-phone-01"
+    }
+  },
+  "conversations": {
+    "group": {
+      "key": "group:team-8"
+    }
+  },
+  "host": [
+    "group-accept-companions.json"
+  ],
+  "web": [
+    "caraLaptop"
+  ],
+  "steps": [
+    {
+      "host": "groups",
+      "data": {
+        "groups": [
+          {
+            "id": "team-8",
+            "name": "Swimming",
+            "creator": "a",
+            "members": [
+              {
+                "user": "a",
+                "state": "joined",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "state": "joined",
+                "by": "a",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "1042",
+                "state": "invited",
+                "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "invitedAt": 1764460800000
+              }
+            ],
+            "createdAt": 1764460800000,
+            "rosterRev": 1764460800000,
+            "companions": [
+              {
+                "user": "emp_ana-01",
+                "with": [
+                  "a"
+                ],
+                "along": true
+              },
+              {
+                "user": "-gus_",
+                "with": [
+                  "a"
+                ],
+                "along": true
+              },
+              {
+                "user": "_cleo-",
+                "with": [
+                  "1042"
+                ],
+                "along": true
+              }
+            ]
+          }
+        ]
+      },
+      "answer": {
+        "kept": 1,
+        "ignored": 0
+      }
+    },
+    {
+      "at": "cleoPhone",
+      "send": "grp:get",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": false,
+        "code": "not_found"
+      }
+    },
+    {
+      "at": "gusPhone",
+      "send": "grp:get",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "count": 6,
+          "mine": {
+            "state": "joined",
+            "role": "member",
+            "with": [
+              "$dan"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "gusPhone",
+      "send": "grp:leave",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "gusPhone",
+      "send": "grp:invite",
+      "data": {
+        "id": "team-8",
+        "people": [
+          "$cleo"
+        ]
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "asked": "group",
+      "count": 0
+    },
+    {
+      "at": "caraLaptop",
+      "send": "grp:answer",
+      "data": {
+        "id": "team-8",
+        "yes": true
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "count": 6,
+          "mine": {
+            "state": "joined"
+          }
+        }
+      }
+    },
+    {
+      "asked": "group",
+      "count": 1
+    },
+    {
+      "at": "cleoPhone",
+      "get": "grp:changed",
+      "data": {
+        "id": "team-8",
+        "action": "joined",
+        "user": "$cara"
+      }
+    },
+    {
+      "at": "cleoPhone",
+      "send": "grp:get",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": true,
+        "group": {
+          "count": 6,
+          "mine": {
+            "state": "joined",
+            "with": [
+              "$cara"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "host": "groups",
+      "data": {
+        "groups": [
+          {
+            "id": "team-8",
+            "name": "Swimming",
+            "creator": "a",
+            "members": [
+              {
+                "user": "a",
+                "state": "joined",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "state": "joined",
+                "by": "a",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              },
+              {
+                "user": "1042",
+                "state": "joined",
+                "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+                "invitedAt": 1764460800000,
+                "joinedAt": 1764460800000
+              }
+            ],
+            "createdAt": 1764460800000,
+            "rosterRev": 1764464400000,
+            "companions": [
+              {
+                "user": "emp_ana-01",
+                "with": [
+                  "a"
+                ],
+                "along": true
+              },
+              {
+                "user": "_cleo-",
+                "with": [
+                  "1042"
+                ],
+                "along": true
+              }
+            ]
+          }
+        ]
+      },
+      "answer": {
+        "kept": 1,
+        "ignored": 0
+      }
+    },
+    {
+      "at": "gusPhone",
+      "get": "grp:changed",
+      "data": {
+        "id": "team-8",
+        "action": "set"
+      }
+    },
+    {
+      "at": "gusPhone",
+      "send": "grp:get",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": false,
+        "code": "not_found"
+      }
+    },
+    {
+      "at": "caraLaptop",
+      "send": "grp:leave",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": true
+      }
+    },
+    {
+      "at": "cleoPhone",
+      "get": "grp:changed",
+      "data": {
+        "id": "team-8",
+        "action": "left",
+        "user": "$cara"
+      }
+    },
+    {
+      "at": "cleoPhone",
+      "send": "grp:get",
+      "data": {
+        "id": "team-8"
+      },
+      "ack": {
+        "ok": false,
+        "code": "not_found"
+      }
+    }
+  ]
+}

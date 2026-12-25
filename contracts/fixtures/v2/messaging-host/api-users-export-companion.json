@@ -1,0 +1,71 @@
+{
+  "hostInterface": "2.11",
+  "kind": "api",
+  "name": "users/export",
+  "method": "GET",
+  "case": "export-companion",
+  "title": "A mother's data: the group she is in with her child Dan",
+  "notes": "2.11: a group the person is, or was, a companion in: `with` says whom they came with (`[]` once out), `by` is null. `others` lists companions with whom they came with, beside the members.",
+  "request": {
+    "v": 2,
+    "user": "emp_ana-01"
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "user": "emp_ana-01",
+    "conversations": [
+      {
+        "key": "group:team-8",
+        "kind": "group",
+        "context": {
+          "groupId": "team-8"
+        }
+      }
+    ],
+    "messages": [],
+    "devices": [],
+    "groups": [
+      {
+        "id": "team-8",
+        "key": "group:team-8",
+        "name": "Swimming",
+        "creator": false,
+        "state": "joined",
+        "by": null,
+        "invitedAt": 1764460800000,
+        "joinedAt": 1764460800000,
+        "leftAt": null,
+        "with": [
+          "a"
+        ],
+        "others": [
+          {
+            "user": "a",
+            "state": "joined"
+          },
+          {
+            "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+            "state": "joined"
+          },
+          {
+            "user": "1042",
+            "state": "invited"
+          },
+          {
+            "user": "-gus_",
+            "state": "removed",
+            "with": []
+          },
+          {
+            "user": "_cleo-",
+            "state": "invited",
+            "with": [
+              "1042"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

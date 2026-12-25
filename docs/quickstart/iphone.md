@@ -41,7 +41,7 @@ and the products each target needs (table above). The kit is open source under t
 licence; no token is needed. None of these products needs the Rust core (`E2eeCore`, the encryption's
 formats): the package offers it only at a release that carries its binary, an xcframework attached
 to that repository's release, which Swift Package Manager downloads and checks against its checksum.
-No release up to 0.20.0 carries one.
+No release so far carries one.
 
 ## 3. Start the kit at launch
 

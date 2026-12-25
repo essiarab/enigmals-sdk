@@ -42,7 +42,8 @@ dependencyResolutionManagement {
 }
 ```
 
-In `app/build.gradle.kts`, every module at the same version as the service:
+In `app/build.gradle.kts`, every module at one version. Maven Central has the minor releases (x.y.0)
+alone: beside a web kit and a host kit of 1.4.2, for example, take 1.4.0 here:
 
 ```kotlin
 dependencies {

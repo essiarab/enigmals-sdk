@@ -124,7 +124,7 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (81)
+### Scenarios (82)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
@@ -141,6 +141,7 @@ What the directory sends:
 - `v2/messaging-protocol/got-moves-forward.json`: A device tells how far it fetched and stored: forward only, kept per device, shown to nobody
 - `v2/messaging-protocol/group-admins.json`: Ana names Ben an admin: he takes Dan's invitation back and cannot remove Ana; Cara, a member, names nobody; unnamed, Ben removes nobody
 - `v2/messaging-protocol/group-announcement.json`: Ana makes her group an announcement group: Cara reads and no longer sends, Ana still does; Cara cannot change it back
+- `v2/messaging-protocol/group-companions.json`: Dan's group, where his parents and Cara's mother come with them: she is in as Cara comes in and out as Cara leaves; Dan's father goes when the host says so, and never by himself
 - `v2/messaging-protocol/group-joined-reads-from-joining.json`: Dan accepts: the host states him in, the members are asked to add him, the first commit welcomes him; he reads from his joining on
 - `v2/messaging-protocol/group-leave-keeps-until.json`: Cara leaves: she keeps what she could read up to then, gets nothing after, cannot send; the members are asked to remove her
 - `v2/messaging-protocol/group-list-trimmed.json`: A group of 25: Dan, asked, sees it in his list with 20 of its people, his own row first, and how many; Ana reads it whole, its owner and admin first; above 20 only its leaders ask

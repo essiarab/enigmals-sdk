@@ -1,16 +1,16 @@
 # Reference
 
 Every contract between your app and EnigmaLS, with the version each is at: version 2 of the
-protocols, and 2.5 of the calls' host interface and of messaging's (both from release 0.20.0). 2.0,
-served since release 0.10.0, and every minor version since are still served, as each
-minor version only adds. Version 1 ended with release 0.10.0: [versions.md](versions.md). Start with the [developer's guide](../guide.md) if you have not built
+protocols, <!-- version: calls -->2.9<!-- /version --> of the calls' host interface and
+<!-- version: messaging -->2.11<!-- /version --> of messaging's. 2.0, served since release 0.10.0, and
+every minor version since are still served, as each minor version only adds. Version 1 ended with release 0.10.0: [versions.md](versions.md). Start with the [developer's guide](../guide.md) if you have not built
 anything yet; come here for the exact fields.
 
 <!-- generated: versions -->
 | Contract | Version served | Code |
 | :--- | :--- | :--- |
 | [Calls host interface](call-host.md) | 2.9 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
-| [Messaging host interface](messaging-host.md) | 2.10 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
+| [Messaging host interface](messaging-host.md) | 2.11 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
 | [Key directory host interface](keys-host.md) | keys-2 (`v: 2`) | `@essiarab/enigmals-host/keys/contract` |
 | [Call protocol](call-protocol.md) | 2 | the web kit and the phone kits |
 | [Messaging protocol](messaging-protocol.md) | 2 | the web kit |
@@ -49,7 +49,7 @@ Version 1's contracts and fixtures left with release 0.10.0: these files are ver
 contract changes and its document was not made again (`tests/unit/reference-docs.test.js`). So a
 table here is never older than the code it describes.
 
-In the tables, "Since" is the version with a fixture of that name (2.0, or a later minor version, 2.1 to 2.5, for what each added), "Required" says whether the
+In the tables, "Since" is the version with a fixture of that name (2.0, or the later minor version that added it), "Required" says whether the
 field must be there, and "When" names the variant of a field that has several (an allowed callee
 and a refused one, for example).
 

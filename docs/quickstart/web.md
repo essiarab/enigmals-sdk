@@ -179,7 +179,7 @@ Every notice and end reason is a code; your page words it in its language.
 ### Captions on the device
 
 Captions are recognised on the person's own device, by open models the kit ships, never by the
-browser's own recognition and never by a server (docs/design/on-device-ai.md). You install the
+browser's own recognition and never by a server. You install the
 inference runtime (Transformers.js) and give the kit a worker of your own that serves it; you name
 where the model files are (EnigmaLS's models' address, from your settings: add it to your page's
 Content-Security-Policy `connect-src`, nothing else is new); you serve ONNX Runtime's WebAssembly
@@ -221,7 +221,7 @@ the next call asks again. Transcripts and summaries kept with the backup on reac
 devices through their own vault. **Inside your iPhone app** (the engine given the app's keys plugin,
 `native: iosKeys('AcmeKeys')`) the page's notes sync is off by default (`notesSync`): the app's kit
 syncs them natively, and a page never reads the transcripts the phone keeps but the one the person
-opens there (the owner's decision of 13 December 2026); the page's own notes then stay on the device.
+opens there; the page's own notes then stay on the device.
 Give `notesSync: false` yourself wherever else your page detects Capacitor or the app's shell, and
 `true` only to say otherwise. It is a policy, not an isolation: such a page still holds the person's
 backup key. Your own code may take the same state with `ai.captions(call.engine.ai, …)`:
@@ -235,7 +235,7 @@ your own words.
 ### Summaries, questions, drafts and translation on the device
 
 The same entry summarizes, answers questions about a conversation, drafts a reply and translates,
-with open models the kit ships, in your worker (docs/design/on-device-ai.md 25): a small instruct
+with open models the kit ships, in your worker: a small instruct
 model for the first three (capabilities `summary` and `assist`, one model), Opus-MT for translation
 (English with each of the six languages, other pairs through English). A language or a pair is
 offered only where it passed the kit's bar on its model; the text model needs a desktop browser with
@@ -441,7 +441,7 @@ done), or `createPairRoom(socket, context)` makes the same over a socket your pa
 
 ## 8. Groups of up to 256
 
-From release 0.23.0 (docs/design/large-groups.md 8). A group may hold 256 people
+From release 0.23.0. A group may hold 256 people
 where your tenant's ceiling allows it (50 until the service's operator raises it). The kit keeps a
 large group as fast on a low-end phone as a small one, if your page draws only what is on screen.
 [The large-group sample](../../samples/web/large/) shows every screen below at phone size, on a

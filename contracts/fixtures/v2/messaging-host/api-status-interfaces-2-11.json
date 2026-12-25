@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.11",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-11",
+  "title": "The service tells its host API's version, 2.11",
+  "notes": "2.11 adds no call: `companions` in the callback `group`, in `groups`, `groups/get`, `groups/of` and `group.changed`, `with` in `users/export`, `why` in the answer of `groups` (docs/design/groups-with-companions.md). A host hands companions back only to a service that names 2.11 or later; at the callback it sees it by the request's own `companions`.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "messaging": {
+      "filesDoor": "https://chat.acme.example/api/msg/v1"
+    },
+    "interfaces": {
+      "msg": {
+        "version": "2.11",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "locations",
+          "locations/stop",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}

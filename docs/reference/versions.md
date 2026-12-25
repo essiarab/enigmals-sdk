@@ -7,7 +7,8 @@ What has a version in EnigmaLS, what may change inside a version, and how someth
 **A release** carries one version, `MAJOR.MINOR.PATCH` (semantic versioning), for everything it
 publishes: the npm packages `@essiarab/enigmals-web` and `@essiarab/enigmals-host`, the service's
 image `enigmals-service`, the Android kit's Maven artifacts `com.essiarab.enigmals:*` and the iPhone
-kit's Swift package (the release's git tag `v<version>`). Take every part at the same version.
+kit's Swift package (the release's git tag `v<version>`). Take every part at the same version
+(the Android kit at its minor's, x.y.0, beside a patch release: Maven Central has the minor releases alone).
 [CHANGELOG.md](../../CHANGELOG.md) lists each release.
 
 **A contract** has a version of its own, apart from the release:
@@ -94,7 +95,7 @@ meaning, or adds a callback a host must answer. What that needs is a new major v
 
 **Each minor version's cases are new fixtures.** A case is never rewritten: a version's cases stay
 what a host of that version must answer, and the next version's are new files, each naming its
-version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` to `"2.5"` for those each added, all under
+version in `hostInterface` (`"2.0"` for version 2.0's cases, `"2.1"` and on for those each later one added, all under
 `contracts/fixtures/v2/`). The host check takes the version your door speaks (`--interface`).
 
 ## A new major version

@@ -1,0 +1,58 @@
+{
+  "hostInterface": "2.11",
+  "kind": "callback",
+  "name": "group",
+  "case": "invite-companions",
+  "title": "Ben asks Cara, a child, beside Dan and his parents: her mother comes with her, and so does Dan's father",
+  "notes": "2.11: the request's `companions` are those there with the members who hold a place; `alongside` stays the members. Somebody may come with several: they stay while one of them is there.",
+  "request": {
+    "v": 2,
+    "from": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+    "action": "invite",
+    "add": [
+      "1042"
+    ],
+    "alongside": [
+      "a",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "group": "team-8",
+    "companions": [
+      {
+        "user": "emp_ana-01",
+        "with": [
+          "a"
+        ],
+        "along": true
+      },
+      {
+        "user": "-gus_",
+        "with": [
+          "a"
+        ],
+        "along": true
+      }
+    ]
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "companions": [
+      {
+        "user": "_cleo-",
+        "with": [
+          "1042"
+        ],
+        "along": true
+      },
+      {
+        "user": "-gus_",
+        "with": [
+          "1042"
+        ],
+        "along": true
+      }
+    ]
+  }
+}

@@ -37,9 +37,9 @@ tenant. The guide follows them.
 Keys are made and kept only on the person's device, by the web kit's engine, under your site's
 origin. Your code never sees a private key: the client answers state and codes, never a key.
 
-The kits are open source under the Apache-2.0 licence and published together, one version for
-all ([versions.md](reference/versions.md)): the host kit and the web kit on npm, the Android kit on
-Maven Central, the iPhone kit as a Swift package from https://github.com/essiarab/enigmals-sdk, which
+The kits are open source under the Apache-2.0 licence and published together, with one version
+number for all ([versions.md](reference/versions.md)): the host kit and the web kit on npm, the
+Android kit on Maven Central (its minor releases, x.y.0, alone), the iPhone kit as a Swift package from https://github.com/essiarab/enigmals-sdk, which
 also holds the phone kits' sources, these documents and the samples (the host kit's and the web
 kit's code is in their npm packages). The service's own code is not public.
 
@@ -132,9 +132,9 @@ it only from a page served from an origin your tenant lists. For a session you h
   (the phone kits' `updateRequired`). Your pages and apps word it: an update is needed.
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
-`POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the calls'
-host interface 2.5 and messaging's 2.5, `v: 2` in every message), JSON both ways, with a host token in `Authorization:
-Bearer` that you check with `verifyHostToken`. The sample answers:
+`POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the
+calls' host interface <!-- version: calls -->2.9<!-- /version --> and messaging's <!-- version: messaging -->2.11<!-- /version -->,
+`v: 2` in every message), JSON both ways, with a host token in `Authorization: Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |
 | :--- | :--- | :--- |
@@ -216,7 +216,7 @@ when the client's `connection` event says it is up (`thread.reopen()`), as both 
 use the hooks of `@essiarab/enigmals-web/react`: `useConversation({ key })`, `useConversations()`,
 `useUnread()`, `useConnection()`, `useIdentity()`, `useBackup()`, `useDevices()`, `useLinks()`,
 `useMsLeft()`, `usePresence(ids)`, `useHostNotice(code, handler)`, `useChatExtras()`, `useGifs(query)`,
-`useLinkPreview(url)`, `useLinkQa(code)`, `useGroups()`, `useQuietHours()`, and the others of `docs/design/web-client.md`. They answer state and functions,
+`useLinkPreview(url)`, `useLinkQa(code)`, `useGroups()`, `useQuietHours()`, and others beside them. They answer state and functions,
 never an element. React is an optional peer: the root entry loads none.
 
 **A group of 256** (`samples/web/large/`, from release 0.23.0): the roster searched by name and
@@ -241,17 +241,17 @@ no domain, no host app's name (`scripts/release/pack.mjs`, `checkContent`).
 **Encryption on the device.** The first time a person signs in on a device, the engine makes the
 device's keys and publishes its public half (`client.encryption`: `identity.state` becomes `ready`).
 A second device of the same person starts `new`: it is linked from a first device
-(`client.devices.link`) or restored from the backup (`client.backup`), both screens of yours. See
-`docs/design/e2ee.md`.
+(`client.devices.link`) or restored from the backup (`client.backup`), both screens of yours.
+What is sealed and how: [the security overview](security-overview.md).
 
 **Call links** (`client.links`, `createLinkGuest`): a person makes a link that rings them for a few
 minutes from anyone who opens it; the guest has no account. The link's token is the kit's, its
-address on your site is yours (the samples' `guest.html#<token>`). `docs/design/web-client.md`, H3.
+address on your site is yours (the samples' `guest.html#<token>`).
 
 **Your phone app** (`createShell`): when your site runs inside your own iPhone or Android app, the
 bridge hands two-person calls to the app's native call engine, holds a ring the app takes, and
 reads the call checklist. Every name of your app (package, intent schemes, plugin) is its
-configuration. `docs/design/web-client.md`, H3.
+configuration.
 
 ## Where next
 

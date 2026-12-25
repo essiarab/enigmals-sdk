@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.10 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 or 2.9 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.11 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 or 2.9 or 2.10 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -335,6 +335,10 @@ Request:
 | `alongside` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 20 items) | yes |
 | `group` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
 | `alongsideCount` | integer (0 or more) | no |
+| `companions` | list of object (at most 512 items) | no |
+| `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
+| `companions[].along` | boolean | no |
 
 Answer:
 
@@ -342,37 +346,75 @@ Answer:
 | :--- | :--- | :--- |
 | `v` | `2` | yes |
 | `allow` | boolean | yes |
+| `companions` | list of object (at most 256 items) | no |
+| `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
+| `companions[].along` | boolean | no |
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
-Cases (4):
+Cases (7):
 
+- `messaging-host/group-accept-companions.json`: Cara accepts: the host says again who comes with her today
 - `messaging-host/group-accept.json`: Dan accepts Ana's invitation: the host is asked again whether he may come in beside those in it now
+- `messaging-host/group-create-companions.json`: Dan, a child, makes a group with Ben and Cara: his mother and his father come with him, Cara's mother with her
 - `messaging-host/group-create.json`: Ana makes a group with Ben and Cara: the host allows it
 - `messaging-host/group-invite-blocked.json`: Ana asks Dan into the group where Ben is: Dan blocked Ben, so the host refuses
+- `messaging-host/group-invite-companions.json`: Ben asks Cara, a child, beside Dan and his parents: her mother comes with her, and so does Dan's father
 - `messaging-host/group-invite-large.json`: Ben, an admin, asks Dan into a group of 40: `alongside` is empty and `alongsideCount` says 40
 
-<details><summary>Example: `messaging-host/group-accept.json`</summary>
+<details><summary>Example: `messaging-host/group-accept-companions.json`</summary>
 
 ```json
 {
   "request": {
     "v": 2,
-    "from": "a",
+    "from": "1042",
     "action": "accept",
     "add": [
-      "a"
-    ],
-    "alongside": [
-      "emp_Ana-01",
-      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
       "1042"
     ],
-    "group": "team-7"
+    "alongside": [
+      "a",
+      "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    ],
+    "group": "team-8",
+    "companions": [
+      {
+        "user": "emp_ana-01",
+        "with": [
+          "a"
+        ],
+        "along": true
+      },
+      {
+        "user": "-gus_",
+        "with": [
+          "a"
+        ],
+        "along": true
+      },
+      {
+        "user": "_cleo-",
+        "with": [
+          "1042"
+        ],
+        "along": true
+      }
+    ]
   },
   "answer": {
     "v": 2,
-    "allow": true
+    "allow": true,
+    "companions": [
+      {
+        "user": "_cleo-",
+        "with": [
+          "1042"
+        ],
+        "along": true
+      }
+    ]
   }
 }
 ```
@@ -454,7 +496,7 @@ Cases (5):
 - `messaging-host/api-conversations-invite.json`: Dan accepted the group's invitation: the whole roster, Dan in and reading from now
 - `messaging-host/api-conversations-large.json`: Acme states a class of 60: the conversation is made, nothing written in it yet
 - `messaging-host/api-conversations-older.json`: A roster older than the one held: ignored
-- `messaging-host/api-conversations-share.json`: Ana handed Ben's conversation to Cara: Cara in from the start, Ana left and sharing the history's keys with her for a week (`share`, added for M4)
+- `messaging-host/api-conversations-share.json`: Ana handed Ben's conversation to Cara: Cara in from the start, Ana left and sharing the history's keys with her for a week (`share`)
 
 <details><summary>Example: `messaging-host/api-conversations-closed.json`</summary>
 
@@ -1224,9 +1266,11 @@ Answer:
 | `groups[].invitedAt` | integer (0 or more) | yes |
 | `groups[].joinedAt` | integer (0 or more) or null | yes |
 | `groups[].leftAt` | integer (0 or more) or null | yes |
+| `groups[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | no |
 | `groups[].others` | list of object (at most 512 items) | yes |
 | `groups[].others[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].others[].state` | `"invited"`, `"joined"`, `"declined"`, `"left"`, `"removed"` | yes |
+| `groups[].others[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | no |
 | `groups[].others[].role` | `"admin"` | no |
 | `groups[].others[].quiet` | boolean | no |
 | `locations` | list of object | no |
@@ -1245,9 +1289,10 @@ Answer:
 | `away[].until` | integer (0 or more) | yes |
 | `away[].at` | integer (0 or more) | no |
 
-Cases (5):
+Cases (6):
 
 - `messaging-host/api-users-export-away.json`: Ben's data while his phone gives his place with the app closed
+- `messaging-host/api-users-export-companion.json`: A mother's data: the group she is in with her child Dan
 - `messaging-host/api-users-export-devices.json`: Ben's data with the devices he registered for message notifications: a browser and an iPhone app, never their push credentials
 - `messaging-host/api-users-export-groups.json`: Ben's data with the groups the service keeps: one he is in, one he declined
 - `messaging-host/api-users-export-locations.json`: Ana's data while she shares where she is
@@ -1369,6 +1414,10 @@ Request:
 | `groups[].invite` | `"admins"`, `"members"` | no |
 | `groups[].send` | `"admins"`, `"members"` | no |
 | `groups[].count` | integer (0 or more) | no |
+| `groups[].companions` | list of object (at most 512 items) | no |
+| `groups[].companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
+| `groups[].companions[].along` | boolean | no |
 
 Answer:
 
@@ -1377,13 +1426,18 @@ Answer:
 | `v` | `2` | yes |
 | `kept` | integer (0 or more) | yes |
 | `ignored` | integer (0 or more) | yes |
+| `why` | list of object (at most 50 items) | no |
+| `why[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `why[].code` | `"same"`, `"older"`, `"too_large"`, `"admins"`, `"busy"` | yes |
 
-Cases (2):
+Cases (4):
 
+- `messaging-host/api-groups-companions.json`: The host hands Dan's group back: his father comes with him again
+- `messaging-host/api-groups-ignored-why.json`: The host repeats a group whose answer it lost, and hands back one that changed since: neither is taken, and it is told why
 - `messaging-host/api-groups-put-roles.json`: The host hands over a group with its roles and settings: Ben an admin, Cara read-only, only admins ask
 - `messaging-host/api-groups.json`: The host hands over the groups it kept: the first is kept, the second the service holds at a later revision already
 
-<details><summary>Example: `messaging-host/api-groups-put-roles.json`</summary>
+<details><summary>Example: `messaging-host/api-groups-companions.json`</summary>
 
 ```json
 {
@@ -1391,47 +1445,68 @@ Cases (2):
     "v": 2,
     "groups": [
       {
-        "id": "team-9",
-        "name": "Order A-1044",
-        "creator": "emp_Ana-01",
+        "id": "team-8",
+        "name": "Swimming",
+        "creator": "a",
         "members": [
           {
-            "user": "emp_Ana-01",
+            "user": "a",
             "state": "joined",
             "by": null,
             "invitedAt": 1764460800000,
-            "joinedAt": 1764460800000
+            "joinedAt": 1764460800000,
+            "leftAt": null
           },
           {
             "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
             "state": "joined",
-            "by": "emp_Ana-01",
+            "by": "a",
             "invitedAt": 1764460800000,
             "joinedAt": 1764460801000,
-            "role": "admin"
+            "leftAt": null
           },
           {
             "user": "1042",
-            "state": "joined",
-            "by": "emp_Ana-01",
-            "invitedAt": 1764460800000,
-            "joinedAt": 1764460802000,
-            "quiet": true
-          },
-          {
-            "user": "a",
             "state": "invited",
             "by": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-            "invitedAt": 1764460840000
+            "invitedAt": 1764460840000,
+            "joinedAt": null,
+            "leftAt": null
           }
         ],
         "createdAt": 1764460800000,
-        "rosterRev": 1764460840000,
-        "admins": [
-          "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
-        ],
-        "invite": "admins",
-        "send": "members"
+        "rosterRev": 1764460840001,
+        "companions": [
+          {
+            "user": "emp_ana-01",
+            "with": [
+              "a"
+            ],
+            "along": true,
+            "state": "joined",
+            "invitedAt": 1764460800000,
+            "joinedAt": 1764460800000,
+            "leftAt": null
+          },
+          {
+            "user": "-gus_",
+            "with": [
+              "a"
+            ],
+            "along": true
+          },
+          {
+            "user": "_cleo-",
+            "with": [
+              "1042"
+            ],
+            "along": true,
+            "state": "invited",
+            "invitedAt": 1764460840000,
+            "joinedAt": null,
+            "leftAt": null
+          }
+        ]
       }
     ]
   },
@@ -1521,10 +1596,19 @@ Answer:
 | `invite` | `"admins"`, `"members"` | no |
 | `send` | `"admins"`, `"members"` | no |
 | `count` | integer (0 or more) | no |
+| `companions` | list of object (at most 512 items) | no |
+| `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
+| `companions[].along` | boolean | no |
+| `companions[].state` | `"invited"`, `"joined"`, `"removed"` | yes |
+| `companions[].invitedAt` | integer (0 or more) | yes |
+| `companions[].joinedAt` | integer (0 or more) or null | yes |
+| `companions[].leftAt` | integer (0 or more) or null | yes |
 
-Cases (3):
+Cases (4):
 
 - `messaging-host/api-groups-get-admins.json`: The host reads Ana's group with its roles: Ben an admin, Cara read-only, Dan asked by Ben; only admins ask, everyone sends
+- `messaging-host/api-groups-get-companions.json`: The host reads Dan's group: his mother is in with him, his father no more, Cara's mother waits as she does
 - `messaging-host/api-groups-get-unknown.json`: A group the service does not keep: not found
 - `messaging-host/api-groups-get.json`: The host reads one of the groups the service keeps: its name, who made it, and every row
 
@@ -1631,6 +1715,14 @@ Answer:
 | `groups[].invite` | `"admins"`, `"members"` | no |
 | `groups[].send` | `"admins"`, `"members"` | no |
 | `groups[].count` | integer (0 or more) | no |
+| `groups[].companions` | list of object (at most 512 items) | no |
+| `groups[].companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `groups[].companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
+| `groups[].companions[].along` | boolean | no |
+| `groups[].companions[].state` | `"invited"`, `"joined"`, `"removed"` | yes |
+| `groups[].companions[].invitedAt` | integer (0 or more) | yes |
+| `groups[].companions[].joinedAt` | integer (0 or more) or null | yes |
+| `groups[].companions[].leftAt` | integer (0 or more) or null | yes |
 | `next` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | no |
 
 Cases (2):
@@ -1837,10 +1929,11 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (11):
+Cases (12):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-10.json`: The service tells its host API's version, 2.10
+- `messaging-host/api-status-interfaces-2-11.json`: The service tells its host API's version, 2.11
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
 - `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows
@@ -2165,38 +2258,67 @@ Cases (1):
 | `members[].role` | `"admin"` | no |
 | `members[].quiet` | boolean | no |
 | `count` | integer (0 or more) | no |
+| `companions` | list of object (at most 50 items) | no |
+| `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
+| `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 50 items) | yes |
+| `companions[].state` | `"invited"`, `"joined"` | yes |
 | `ended` | `true` | no |
 
-Cases (4):
+Cases (5):
 
+- `messaging-host/event-group-changed-companions.json`: Cara accepted: her mother is in with her
 - `messaging-host/event-group-changed-ended.json`: Ana's account was deleted and nobody else was in her group: it went, with its conversation
 - `messaging-host/event-group-changed-large.json`: A pupil joined the year group of 120: `members` is empty and `count` says 120
 - `messaging-host/event-group-changed-role.json`: Ana made Ben an admin of her group
 - `messaging-host/event-group-changed.json`: Ana asked Dan into the group: the host may send its own notification of the invitation
 
-<details><summary>Example: `messaging-host/event-group-changed-ended.json`</summary>
+<details><summary>Example: `messaging-host/event-group-changed-companions.json`</summary>
 
 ```json
 {
   "v": 2,
-  "id": "1764460860000-0",
+  "id": "1764460860000-1",
   "tenant": "acme",
   "type": "group.changed",
-  "at": 1764547200000,
+  "at": 1764460900000,
   "data": {
-    "group": "665000000000000000000a70",
-    "key": "group:665000000000000000000a70",
-    "name": "",
-    "action": "deleted",
-    "by": null,
-    "user": "emp_Ana-01",
+    "group": "team-8",
+    "key": "group:team-8",
+    "name": "Swimming",
+    "action": "joined",
+    "by": "1042",
+    "user": "1042",
     "members": [
       {
+        "user": "a",
+        "state": "joined"
+      },
+      {
         "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
-        "state": "invited"
+        "state": "joined"
+      },
+      {
+        "user": "1042",
+        "state": "joined"
       }
     ],
-    "ended": true
+    "count": 5,
+    "companions": [
+      {
+        "user": "emp_ana-01",
+        "with": [
+          "a"
+        ],
+        "state": "joined"
+      },
+      {
+        "user": "_cleo-",
+        "with": [
+          "1042"
+        ],
+        "state": "joined"
+      }
+    ]
   }
 }
 ```

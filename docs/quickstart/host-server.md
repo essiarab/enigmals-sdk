@@ -71,9 +71,9 @@ id that is no credential (never the value of a session cookie or an access token
 ## 4. Answer the callbacks
 
 The service asks your door `POST /internal/call-host/v2/<name>` (calls) and
-`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface 2.5 and messaging's 2.5:
-JSON both ways, `v: 2` in
-every message, with its host token. Serve these on your internal network only, check the token on
+`POST /internal/msg-host/v2/<name>` (messaging), the calls' host interface
+<!-- version: calls -->2.9<!-- /version --> and messaging's <!-- version: messaging -->2.11<!-- /version -->:
+JSON both ways, `v: 2` in every message, with its host token. Serve these on your internal network only, check the token on
 each request, and answer within 2 seconds.
 
 ```js

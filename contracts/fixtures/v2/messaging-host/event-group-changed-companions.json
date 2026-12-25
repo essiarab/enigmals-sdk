@@ -1,0 +1,54 @@
+{
+  "hostInterface": "2.11",
+  "kind": "event",
+  "name": "group.changed",
+  "case": "group.changed-companions",
+  "title": "Cara accepted: her mother is in with her",
+  "notes": "2.11: `companions`, who is there (`joined`) or waits (`invited`) with whom, as the group is after the change; absent for nobody, and where `members` is empty for its size. `count` counts them. Optional to handle.",
+  "event": {
+    "v": 2,
+    "id": "1764460860000-1",
+    "tenant": "acme",
+    "type": "group.changed",
+    "at": 1764460900000,
+    "data": {
+      "group": "team-8",
+      "key": "group:team-8",
+      "name": "Swimming",
+      "action": "joined",
+      "by": "1042",
+      "user": "1042",
+      "members": [
+        {
+          "user": "a",
+          "state": "joined"
+        },
+        {
+          "user": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "state": "joined"
+        },
+        {
+          "user": "1042",
+          "state": "joined"
+        }
+      ],
+      "count": 5,
+      "companions": [
+        {
+          "user": "emp_ana-01",
+          "with": [
+            "a"
+          ],
+          "state": "joined"
+        },
+        {
+          "user": "_cleo-",
+          "with": [
+            "1042"
+          ],
+          "state": "joined"
+        }
+      ]
+    }
+  }
+}
