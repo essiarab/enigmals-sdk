@@ -231,6 +231,9 @@ const started = await guest.start({ name, media: 'audio' });
 const identity = guestIdentity({ ownerKey, guest: started.guestId }); // in callConfig
 ```
 
+From 0.35.0 this holds for a call the maker takes in your phone app too, once the phone signs its calls
+(`client.native.signCalls`): the web kit says it for that phone's key by itself, for 30 days at a time. The service goes first.
+
 Every notice and end reason is a code; your page words it in its language.
 
 ### Captions on the device
@@ -409,6 +412,10 @@ WebAssembly; files from another origin need it in `script-src` and `connect-src`
   `client.native.signCalls(shell)`. On Android the app says its key in the address it launches your page with
   ([Android](android.md#6-try-it)): make the shell as the page loads, before your router changes the address, and give it the
   phone's status answer (`shell.noteStatus`), whose `callKey` has to be the same key. An app with a web view of its own gives the key with `createShell({ callKey })`.
+- **The key log's warnings** (0.35.0). The service keeps a record of everybody's keys, and each device checks it by itself. The ready-made
+  list shows what does not fit. With screens of your own, show `client.encryption.getState().log`: each of its `warnings` is about a `contact` (`user`: whom;
+  offer to compare the security code), about `me` (a key that is not this person's was put there for them) or about the `log`; `restarted` is no alarm, it says since when there is a new
+  record. `client.devices.keyLogSeen()` once they were read. An app of 0.35.0 with a web view of its own gives `createShell({ callPins })` too, the keys it relied on for its calls.
 
 ## 6. Presence and your server's live notices
 

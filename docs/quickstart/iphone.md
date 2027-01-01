@@ -181,6 +181,8 @@ device, and what was sealed for the old one is lost there.
 `startCall`, `showCall`, `callChecks`, `voipToken` and `openCallSetting` on your app's plugin; `pair`,
 `notifyPeople` and `notifyPrefetch` are there for your page too. `callKey` (0.34.0) gives the page the phone's public
 call key, which it puts on the person's device list: from then on the phone signs its calls and checks the other side's.
+`callPins` (0.35.0) gives it marks of the keys the phone relied on for its calls, which the page holds against its own; a list of methods you wrote
+yourself needs it added (`EnigmaLSShellPlugin.shellMethods` has it).
 Your page has to hand its shell over for that: to the ready-made screens or `createControllers(client, { shell })`, or, with
 neither, to `client.native.signCalls(shell)`:
 

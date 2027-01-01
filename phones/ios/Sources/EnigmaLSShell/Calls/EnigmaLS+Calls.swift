@@ -36,6 +36,13 @@ extension EnigmaLS {
         CallCenter.shared.callKey
     }
 
+    /// The keys this iPhone relied on for the calls it took, as marks for the app's page, which holds them
+    /// against its own (docs/design/key-log.md 5.6; the web kit's `callPins` asks for it); nil: none. On the main thread.
+    public static func callPins(_ done: @escaping (String?) -> Void) {
+        guard let key = callKey else { return done(nil) }
+        CallSigning.marks(key: key, done: done)
+    }
+
     /// Places the call the host's page asked for (its one-time start code) natively, under CallKit.
     /// `done(false)`: it cannot be (not paired for calls, the service's setting off, the code refused,
     /// offline), and the host places it itself.

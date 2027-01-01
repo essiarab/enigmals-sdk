@@ -46,6 +46,14 @@ public final class KeyPins {
         return read
     }
 
+    /// All of them, the first ones first.
+    public func every() throws -> [(me: String, user: String, pin: KeyPin)] {
+        try all().compactMap { of, pin in
+            let parts = of.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
+            return parts.count == 2 ? (String(parts[0]), String(parts[1]), pin) : nil
+        }
+    }
+
     public func get(me: String, user: String) throws -> KeyPin? {
         try all().last { SignedTexts.same($0.of, "\(me)|\(user)") }?.pin
     }
@@ -89,6 +97,8 @@ public final class CallKeys: CallIdentity {
     /// How long this phone signs by its own person's list as it read it: it may be taken off during a call, and a
     /// signature after that would end the call where a missing one leaves it `unchecked`.
     public static let ownMs: Double = 30_000
+    /// Whom a call link's guest knows the link's owner as.
+    private static let owner = "host"
 
     private enum Status { case read, none, refused, unread }
 
@@ -108,6 +118,7 @@ public final class CallKeys: CallIdentity {
     private let tenant: String
     private let me: String
     private let device: String
+    private let key: String
     private let texts: SignedTexts
     /// The call key's signature, DER.
     private let signer: (Data) -> Data?
@@ -128,6 +139,7 @@ public final class CallKeys: CallIdentity {
         self.tenant = tenant
         self.me = me
         self.device = device
+        self.key = key
         self.signer = signer
         self.reader = reader
         self.pins = pins
@@ -171,14 +183,41 @@ public final class CallKeys: CallIdentity {
             work { [self] in
                 // The key is gone (a restored phone), or the description has nothing to sign: it goes without
                 var e2e: JSON?
-                if let text = SignedTexts.callText(from: me, to: to, type: type, sdp: sdp, ts: ts),
-                   let sig = signer(Data(text.utf8)).flatMap({ SignedTexts.p1363(der: $0) }) {
-                    e2e = ["v": 1, "device": .string(device), "cert": cert, "ak": .string(ak), "ts": .number(Double(ts)),
-                           "sig": .string(SignedTexts.b64(sig))]
+                if let sig = signature(from: me, to: to, type: type, sdp: sdp, ts: ts) {
+                    // The word for guests is this person's own to read
+                    let bare = JSON.object((cert.object ?? [:]).filter { $0.key != "guests" })
+                    e2e = ["v": 1, "device": .string(device), "cert": bare, "ak": .string(ak), "ts": .number(Double(ts)), "sig": .string(sig)]
                 }
                 post { [e2e] in done(e2e) }
             }
         }
+    }
+
+    /// A guest knows the person as `owner`, and by the hash of their account key: the account key's word for this
+    /// phone's key and until when, which a page of the person's put beside the key in the directory, and this key's
+    /// signature. Without that word, over, or not the account key's (a guest's page would end the call), nothing is
+    /// signed.
+    public func signForGuest(to: String, type: String, sdp: String, done: @escaping (JSON?) -> Void) {
+        person(me, device: device, good: Self.ownMs) { [self] own in
+            let ts = Int64(now())
+            guard let ak = own.pin?.ak, let word = own.certificate(device)?["guests"], let until = SignedTexts.whole(word["until"]),
+                  let said = word["sig"]?.string, until > ts else { return done(nil) }
+            work { [self] in
+                var e2e: JSON?
+                if texts.verify(ak, SignedTexts.guestsText(key: key, until: until), said),
+                   let sig = signature(from: Self.owner, to: to, type: type, sdp: sdp, ts: ts) {
+                    e2e = ["v": 2, "ak": .string(ak), "key": .string(key), "until": .number(Double(until)), "word": .string(said),
+                           "ts": .number(Double(ts)), "sig": .string(sig)]
+                }
+                post { [e2e] in done(e2e) }
+            }
+        }
+    }
+
+    /// This phone's signature over a description, or nil where that has nothing to sign or the key is gone.
+    private func signature(from: String, to: String, type: String, sdp: String, ts: Int64) -> String? {
+        guard let text = SignedTexts.callText(from: from, to: to, type: type, sdp: sdp, ts: ts) else { return nil }
+        return signer(Data(text.utf8)).flatMap { SignedTexts.p1363(der: $0) }.map(SignedTexts.b64)
     }
 
     public func check(from: String, type: String, sdp: String, e2e: JSON, done: @escaping (CallSecurity) -> Void) {

@@ -161,6 +161,9 @@ struct SignedTexts {
         return (["call-e2e.v1"] + fields + [String(ts)]).joined(separator: "|")
     }
 
+    /// What the account key signs for a phone's call key, for a call link's guests (docs/design/e2ee.md 4.1.4).
+    static func guestsText(key: String, until: Int64) -> String { "call-guest.v1|\(key)|\(until)" }
+
     // MARK: - Signatures
 
     /// Whether a signature (P1363 or DER, base64url) over a text is this key's (SPKI, base64url).

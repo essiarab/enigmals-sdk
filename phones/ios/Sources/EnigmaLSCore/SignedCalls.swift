@@ -16,8 +16,14 @@ public protocol CallIdentity: AnyObject {
     /// This phone's signature over a description's fingerprints, for the person it goes to; nil: none can
     /// be made now.
     func sign(to: String, type: String, sdp: String, done: @escaping (JSON?) -> Void)
+    /// The same for a call link's guest, naming nobody (docs/design/e2ee.md 4.1.4); nil: none can be made now.
+    func signForGuest(to: String, type: String, sdp: String, done: @escaping (JSON?) -> Void)
     /// What the other side's signature is worth.
     func check(from: String, type: String, sdp: String, e2e: JSON, done: @escaping (CallSecurity) -> Void)
+}
+
+public extension CallIdentity {
+    func signForGuest(to: String, type: String, sdp: String, done: @escaping (JSON?) -> Void) { done(nil) }
 }
 
 /// One description heard: its event, what it is by now, and the call it was heard in (`CallCore`).
@@ -100,12 +106,16 @@ final class SignedCalls: CallSignalling {
     func emit(_ event: String, _ payload: JSON, ack: ((JSON?) -> Void)?) {
         let said = Self.sent[event].flatMap { Self.description(payload, $0) }
         let to = payload["to"]?.string ?? ""
-        let signs = said != nil && Self.isPerson(to)
+        let signs = said != nil && !to.isEmpty
         let next = Out(event, payload, ack, ready: !signs)
         out.append(next)
         if let said, signs {
             within(Self.signMs, otherwise: nil, { [identity] done in
-                identity.sign(to: to, type: said.type.rawValue, sdp: said.sdp, done: done)
+                if Self.isPerson(to) {
+                    identity.sign(to: to, type: said.type.rawValue, sdp: said.sdp, done: done)
+                } else {
+                    identity.signForGuest(to: to, type: said.type.rawValue, sdp: said.sdp, done: done)
+                }
             }, done: { [weak self] (e2e: JSON?) in
                 guard !next.ready else { return }
                 if let e2e, var fields = next.data.object {
@@ -204,6 +214,6 @@ final class SignedCalls: CallSignalling {
         SessionDescription(json: data[field]).flatMap { $0.type == .offer || $0.type == .answer ? $0 : nil }
     }
 
-    /// A call link's guest has no account, and so no keys.
+    /// A call link's guest has no account, and so no keys: they are signed for, and nothing of theirs is checked.
     private static func isPerson(_ id: String) -> Bool { !id.isEmpty && !id.hasPrefix("guest_") }
 }

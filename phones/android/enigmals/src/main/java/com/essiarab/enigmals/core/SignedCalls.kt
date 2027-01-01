@@ -18,6 +18,9 @@ interface CallIdentity {
     /** This phone's signature over a description's fingerprints, for the person it goes to; null: none can be made now. */
     fun sign(to: String, type: String, sdp: String, done: (JSONObject?) -> Unit)
 
+    /** The same for a call link's guest, naming nobody (docs/design/e2ee.md 4.1.4); null: none can be made now. */
+    fun signForGuest(to: String, type: String, sdp: String, done: (JSONObject?) -> Unit) = done(null)
+
     /** What the other side's signature is worth. */
     fun check(from: String, type: String, sdp: String, e2e: JSONObject, done: (CallSecurity) -> Unit)
 }
@@ -60,11 +63,11 @@ internal class SignedCalls(
     override fun emit(event: String, data: JSONObject, ack: ((JSONObject?) -> Unit)?) {
         val said = SENT[event]?.let { descriptionOf(data, it) }
         val to = data.optString("to")
-        val signs = said != null && isPerson(to)
+        val signs = said != null && to.isNotEmpty()
         val next = Out(event, data, ack, ready = !signs)
         out.add(next)
         if (said != null && signs) {
-            within<JSONObject?>(SIGN_MS, null, { done -> identity.sign(to, said.type, said.sdp, done) }) { e2e ->
+            within<JSONObject?>(SIGN_MS, null, { done -> if (isPerson(to)) identity.sign(to, said.type, said.sdp, done) else identity.signForGuest(to, said.type, said.sdp, done) }) { e2e ->
                 if (next.ready) return@within
                 if (e2e != null) data.put("e2e", e2e)
                 next.ready = true
@@ -154,7 +157,7 @@ internal class SignedCalls(
 
         private fun descriptionOf(data: JSONObject, field: String): Sdp? = Sdp.of(data.optJSONObject(field))?.takeIf { it.type == "offer" || it.type == "answer" }
 
-        /** A call link's guest has no account, and so no keys. */
+        /** A call link's guest has no account, and so no keys: they are signed for, and nothing of theirs is checked. */
         private fun isPerson(id: String) = id.isNotEmpty() && !id.startsWith("guest_")
     }
 }

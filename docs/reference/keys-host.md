@@ -139,6 +139,9 @@ Answer:
 | `list.devices[].mls` | object | no |
 | `list.devices[].mls.key` | string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `list.devices[].mls.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `list.devices[].guests` | object | no |
+| `list.devices[].guests.until` | integer (0 or more) | yes |
+| `list.devices[].guests.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `list.lost` | list of string (matching `^[A-Za-z0-9_-]{22}$`) (at most 50 items) | yes |
 | `list.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `log` | list of object (at most 10000 items) | yes |
@@ -160,6 +163,9 @@ Answer:
 | `was[].cert.mls` | object | no |
 | `was[].cert.mls.key` | string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `was[].cert.mls.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
+| `was[].cert.guests` | object | no |
+| `was[].cert.guests.until` | integer (0 or more) | yes |
+| `was[].cert.guests.sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `was[].mls` | list of object (at most 4 items) | yes |
 | `was[].mls[].key` | string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`) | yes |
 | `was[].mls[].sig` | string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | yes |

@@ -46,6 +46,16 @@ enum CallSigning {
     /// The keys' own queue: hashes, signatures and the pins' file, one after another.
     private static let queue = DispatchQueue(label: "enigmals.calls.keys", qos: .userInitiated)
 
+    /// The marks of the keys this iPhone relied on, for its page (EnigmaLSCore/CallPinMarks.swift); nil: none, or
+    /// they cannot be read now. Others of the older ones go along each hour.
+    static func marks(key: String, done: @escaping (String?) -> Void) {
+        queue.async {
+            let pins = (try? CallPins.shared.every()) ?? []
+            let text = CallPinMarks(key: key, crypto: KitCrypto()).text(pins, turn: Int(Date().timeIntervalSince1970 / 3_600))
+            DispatchQueue.main.async { done(text) }
+        }
+    }
+
     /// nil from a service that does not name this person yet, or on a phone without its call key.
     /// `token`: the call's `native-call` token as it is now.
     static func keys(tenant: String, grant: NativeSession.Grant, backend: CallBackend, token: @escaping () -> String?) -> CallKeys? {

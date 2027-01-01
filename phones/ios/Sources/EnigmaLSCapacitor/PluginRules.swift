@@ -7,7 +7,7 @@ public enum PluginRules {
     /// The call methods of EnigmaLSShellPlugin, as the page's shell (web/client/src/shell.ts) and the
     /// host's page call them on the host's plugin.
     public static let shellMethods: [String] = [
-        "voipToken", "callKey", "pair", "startCall", "showCall", "callChecks", "openCallSetting", "notifyPeople", "notifyPrefetch"
+        "voipToken", "callKey", "callPins", "pair", "startCall", "showCall", "callChecks", "openCallSetting", "notifyPeople", "notifyPrefetch"
     ]
     /// The methods of EnigmaLSKeysPlugin (web/keys/engine/platform/ios.js).
     public static let keysMethods: [String] = ["deviceKey", "storageKey", "sign", "secretGet", "secretPut", "secretDelete"]

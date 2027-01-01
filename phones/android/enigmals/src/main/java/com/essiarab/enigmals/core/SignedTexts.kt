@@ -20,6 +20,9 @@ internal object SignedTexts {
 
     private fun hash(text: String): String = PlaceSeal.b64(sha256(text.toByteArray(Charsets.UTF_8)))
 
+    /** The first [bytes] of a text's hash. */
+    fun short(text: String, bytes: Int): String = PlaceSeal.b64(sha256(text.toByteArray(Charsets.UTF_8)).copyOf(bytes))
+
     /** A field of a signed text: a string without "|", or a whole number JavaScript holds exactly. */
     private fun field(value: Any?): String = when (value) {
         is String -> value.also { if ('|' in it) throw NotOne("a field holds no \"|\"") }
@@ -113,6 +116,9 @@ internal object SignedTexts {
         val fields = listOf(from, to, type, found.joinToString(","))
         return if (fields.any { '|' in it }) null else (listOf("call-e2e.v1") + fields + ts.toString()).joinToString("|")
     }
+
+    /** What the account key signs for a phone's call key, for a call link's guests (docs/design/e2ee.md 4.1.4). */
+    fun guestsText(key: String, until: Long): String = "call-guest.v1|$key|$until"
 
     /** Whether a signature (P1363 or DER, base64url) over a text is this key's (SPKI, base64url). Never throws. */
     fun verify(key: String, text: String, sig: String): Boolean = holds {

@@ -82,13 +82,39 @@ class CallKeys(
         work.execute {
             // The key is gone (a restored phone), or the description has nothing to sign: it goes without
             val e2e = runCatching {
-                val text = SignedTexts.callText(me, to, type, sdp, ts) ?: return@runCatching null
-                val sig = PlaceSeal.b64(PlaceSeal.fromDer(signer.sign(text.toByteArray(Charsets.UTF_8))))
-                JSONObject().put("v", 1).put("device", device).put("cert", cert).put("ak", own.pin?.ak).put("ts", ts).put("sig", sig)
+                val sig = signature(me, to, type, sdp, ts) ?: return@runCatching null
+                // The word for guests is this person's own to read
+                JSONObject().put("v", 1).put("device", device).put("cert", JSONObject(cert.toString()).apply { remove("guests") }).put("ak", own.pin?.ak).put("ts", ts).put("sig", sig)
             }.getOrNull()
             post.execute { done(e2e) }
         }
     }
+
+    /**
+     * A guest knows the person as [OWNER], and by the hash of their account key: the account key's word for this phone's
+     * key and until when, which a page of the person's put beside the key in the directory, and this key's signature.
+     * Without that word, over, or not the account key's (a guest's page would end the call), nothing is signed.
+     */
+    override fun signForGuest(to: String, type: String, sdp: String, done: (JSONObject?) -> Unit) = person(me, device, OWN_MS) { own ->
+        val ts = clock.now()
+        val ak = own.pin?.ak
+        val word = certificate(own, device)?.optJSONObject("guests")
+        val until = SignedTexts.whole(word?.opt("until"))
+        val said = word?.opt("sig") as? String
+        if (ak == null || until == null || said == null || until <= ts) return@person done(null)
+        work.execute {
+            val e2e = runCatching {
+                if (!SignedTexts.verify(ak, SignedTexts.guestsText(key, until), said)) return@runCatching null
+                val sig = signature(OWNER, to, type, sdp, ts) ?: return@runCatching null
+                JSONObject().put("v", 2).put("ak", ak).put("key", key).put("until", until).put("word", said).put("ts", ts).put("sig", sig)
+            }.getOrNull()
+            post.execute { done(e2e) }
+        }
+    }
+
+    /** This phone's signature over a description, or null where that has nothing to sign. */
+    private fun signature(from: String, to: String, type: String, sdp: String, ts: Long): String? =
+        SignedTexts.callText(from, to, type, sdp, ts)?.let { PlaceSeal.b64(PlaceSeal.fromDer(signer.sign(it.toByteArray(Charsets.UTF_8)))) }
 
     override fun check(from: String, type: String, sdp: String, e2e: JSONObject, done: (CallSecurity) -> Unit) {
         // A form of a kit to come
@@ -181,6 +207,9 @@ class CallKeys(
     }
 
     companion object {
+        /** Whom a call link's guest knows the link's owner as. */
+        private const val OWNER = "host"
+
         /** A list that does not name a device is read again only after this. */
         const val AGAIN_MS = 5_000L
 

@@ -27,6 +27,9 @@ internal class KeyPins(private val load: () -> ByteArray?, private val save: (By
         }
     }
 
+    /** All of them, `<me>|<user>` and the pin, the first ones first; [PinsAway] as [get]. */
+    fun every(): List<Pair<String, KeyPin>> = all().toList()
+
     override fun get(me: String, user: String): KeyPin? = all()["$me|$user"]
 
     override fun put(me: String, user: String, pin: KeyPin): Boolean {

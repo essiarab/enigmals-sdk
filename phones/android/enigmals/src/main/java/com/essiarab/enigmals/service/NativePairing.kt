@@ -34,6 +34,14 @@ object NativePairing {
     fun ownKey(context: Context, given: String?): Boolean =
         given != null && java.security.MessageDigest.isEqual(installKey(context).toByteArray(), given.toByteArray())
 
+    /**
+     * The keys this phone relied on for the calls it took, as marks for its page, which holds them against its own
+     * (docs/design/key-log.md 5.6); null: none. For a page in a web view of the app's: `createShell({ callPins })`. Reads
+     * one small file.
+     */
+    @JvmStatic
+    fun callPins(context: Context): String? = callKey(context)?.let { CallPins.marks(context, com.essiarab.enigmals.core.CallKeys.keyOf(it)) }
+
     /** The public half of the device key for pairing, or null (Android 7: calls stay in the page). */
     @JvmStatic
     fun callKey(context: Context): String? =

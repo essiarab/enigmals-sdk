@@ -2,6 +2,8 @@ package com.essiarab.enigmals.service
 
 import android.content.Context
 import android.util.AtomicFile
+import com.essiarab.enigmals.Enigmals
+import com.essiarab.enigmals.core.CallPinMarks
 import com.essiarab.enigmals.core.KeyPins
 import com.essiarab.enigmals.core.PinsAway
 import com.essiarab.enigmals.place.PlaceBox
@@ -18,6 +20,16 @@ import javax.crypto.AEADBadTagException
  * in a file no backup has: who this person calls is nobody else's to read.
  */
 internal object CallPins {
+    /** The marks of the keys this phone relied on, for its page (core/CallPinMarks.kt); null: none, or they cannot be read now. */
+    fun marks(context: Context, key: String): String? = try {
+        CallPinMarks.text(key, of(context, Enigmals.config(context).ids.keyAlias).every(), System.currentTimeMillis() / TURN_MS)
+    } catch (e: PinsAway) {
+        null
+    }
+
+    /** Others of the older ones go along each hour. */
+    private const val TURN_MS = 3_600_000L
+
     fun of(context: Context, keyAlias: String): KeyPins {
         val box = PlaceBox("$keyAlias-pins")
         val file = AtomicFile(File(context.noBackupFilesDir, "enigmals-call-pins"))

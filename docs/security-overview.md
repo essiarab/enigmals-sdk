@@ -408,8 +408,12 @@ limits, and they are these:
    with another tool.
 3. **A person's own choices**: reporting a message, turning captions on, sharing a file.
 4. **First contact.** The first time two people talk, each takes the other's account key from the
-   key directory. Comparing security codes (60 digits, or a QR code) closes that; a public
-   transparency log is not built.
+   key directory. Comparing security codes (60 digits, or a QR code) closes that. From 0.35.0 the
+   service keeps a key log for your tenant (unless its operator switched it off): a private
+   record of everybody's keys that only grows. The web kit's devices check it by themselves and warn
+   where a key does not fit. It finds a false key, it does not prevent one: the first message can be
+   on its way before. The keys a phone's app relied
+   on for a call are compared when your page is opened next, not during the call. The log had no outside review.
 5. **A call's signalling** (a two-person call's, a small meeting's, a pair room's). The devices' DTLS
    fingerprints travel in the signalling. From 0.32.0 the web kit signs them with the device's key and
    checks the other side's, where your app gives the call engine `identity`. A connection that was
@@ -421,13 +425,15 @@ limits, and they are these:
    signature off could still sit between two callers. From 0.34.0 a pair room is signed and checked
    where your page says whom the person meets (`person`), and a call link's guest can check that they reached the link's
    maker, where your page puts the link's `ownerKey` in its address after the `#`. Without these, both stay
-   `unchecked`; so does a guest's call that the maker takes in their phone's app.
+   `unchecked`. A guest's call that the maker takes in their phone's app can be checked from 0.35.0, where a page of
+   the maker's was open in the last 30 days; else it is `unchecked`. Somebody who has a lost phone open, and the
+   service's help, could pass for its owner to a guest until those days are over.
 6. **Other members** can copy what they can read. Breakout rooms are separated by what the media
    server forwards and by a different SFrame context, not by separate groups.
 7. **Availability.** The service can drop, delay or refuse; it cannot read or forge.
 8. **Safari** in encrypted rooms is not checked yet.
-9. **No outside audit** of EnigmaLS's own code has been made. OpenMLS has a published third-party
-   audit.
+9. **No outside audit** of EnigmaLS's own code has been made, and none is planned. OpenMLS has a
+   published third-party audit.
 
 ## Where to read more
 
