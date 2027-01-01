@@ -49,7 +49,14 @@ class EngineHandle(ringing: Peer?, media: Media) : CallEngineApi, CallVideo {
     @Volatile
     private var answerWhenReady = false
 
-    /** Before the engine runs: Answer (true) is kept; Decline or Hang up (false) ends the ring by its ticket. */
+    /**
+     * No call in the engine yet: none runs, or its socket is not there (it is told the ring, and places
+     * its call, once it is), which can last as long as the network is away. Decline and Hang up are
+     * [onEarly]'s until then: the engine knows no call it could end.
+     */
+    val early: Boolean get() = beforeCall(engine)
+
+    /** While [early]: Answer (true) is kept; Decline or Hang up (false) ends the ring by its ticket, or the call before it was placed. */
     var onEarly: ((answered: Boolean) -> Unit)? = null
 
     /** An outgoing call's person, once its session named them. */
@@ -107,12 +114,12 @@ class EngineHandle(ringing: Peer?, media: Media) : CallEngineApi, CallVideo {
     }
 
     override fun decline() {
-        if (engine == null) return onEarly?.invoke(false) ?: Unit
+        if (early) return onEarly?.invoke(false) ?: Unit
         run { it.decline() }
     }
 
     override fun hangUp() {
-        if (engine == null) return onEarly?.invoke(false) ?: Unit
+        if (early) return onEarly?.invoke(false) ?: Unit
         run { it.hangUp() }
     }
 
@@ -231,5 +238,10 @@ class EngineHandle(ringing: Peer?, media: Media) : CallEngineApi, CallVideo {
         far.release()
         near.release()
         renderers = null
+    }
+
+    companion object {
+        /** Whether this engine (null: none runs yet) knows no call yet: it was told no ring and placed none. */
+        fun beforeCall(engine: CallEngineApi?): Boolean = engine?.state?.value?.let { it.phase == Phase.IDLE && it.endReason == null } ?: true
     }
 }

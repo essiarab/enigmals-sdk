@@ -112,6 +112,8 @@ const CALLBACKS = {
         if (!person || id === ask.from) return { id, allow: false };
         return { id, name: person.name, img: null, lang: person.lang, allow: true, path: '/', peerPath: '/', devices: [] };
       }),
+      // Nobody is kept apart here (a block): without this answer nobody can be added to a call
+      apart: [],
       context: ask.context ?? null,
       policy: { relay: true, relayLimit: null, keepCaptions: false, serverCaptions: true, translate: false }
     };

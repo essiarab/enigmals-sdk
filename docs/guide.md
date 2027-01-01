@@ -133,7 +133,7 @@ it only from a page served from an origin your tenant lists. For a session you h
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
 `POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the
-calls' host interface <!-- version: calls -->2.9<!-- /version --> and messaging's <!-- version: messaging -->2.11<!-- /version -->,
+calls' host interface <!-- version: calls -->2.9<!-- /version --> and messaging's <!-- version: messaging -->2.12<!-- /version -->,
 `v: 2` in every message), JSON both ways, with a host token in `Authorization: Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |

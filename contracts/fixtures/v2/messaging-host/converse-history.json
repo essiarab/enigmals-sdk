@@ -1,0 +1,66 @@
+{
+  "hostInterface": "2.12",
+  "kind": "callback",
+  "name": "converse",
+  "case": "history",
+  "title": "Two children's chat that a parent of each reads along; the father of one was added later, and reads it from the beginning",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "key": "kid:8",
+    "context": {
+      "kid": "8"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "kid:8",
+    "kind": "group",
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "1042",
+        "state": "in",
+        "can": [],
+        "from": "start",
+        "quiet": true
+      },
+      {
+        "id": "a",
+        "state": "in",
+        "can": [],
+        "from": "start",
+        "quiet": true,
+        "history": true
+      }
+    ],
+    "context": {
+      "kid": "8"
+    },
+    "policy": {
+      "maxMembers": 4,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460900000
+  },
+  "notes": "2.12: a member's `history: true`, only beside `from: \"start\"`: they read what was written before they came. It alone opens nothing: every member's device asks the host's own server, through the page's `host.history`, before it gives a key, and everyone in the chat is told by a line. The service gives them every entry and counts nothing old as unread. It changes nothing of one who always read from the start. A service before 2.12 ignores the field."
+}

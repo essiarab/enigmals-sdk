@@ -13,7 +13,7 @@ for the callbacks, the admin token for the host API. The code is
 server every callback case. Version rules: [versions.md](versions.md).
 
 <!-- generated: messaging-host-version -->
-This is version 2.11 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 or 2.9 or 2.10 is still served: a minor version only adds). Every message says `v: 2`.
+This is version 2.12 (a host of 2.0 or 2.1 or 2.2 or 2.3 or 2.4 or 2.5 or 2.6 or 2.7 or 2.8 or 2.9 or 2.10 or 2.11 is still served: a minor version only adds). Every message says `v: 2`.
 <!-- end generated -->
 
 ## Conversations are named by your keys
@@ -144,6 +144,7 @@ Answer:
 | `members[].until` | `"now"` | no | `v` is `2`, `allow` is `true` |
 | `members[].share` | integer (0 or more) | no | `v` is `2`, `allow` is `true` |
 | `members[].quiet` | boolean | no | `v` is `2`, `allow` is `true` |
+| `members[].history` | boolean | no | `v` is `2`, `allow` is `true` |
 | `members[].locate` | list of `"standing"`, `"live"`, `"once"` (1 to 3 items) | no | `v` is `2`, `allow` is `true` |
 | `members[].away` | object | no | `v` is `2`, `allow` is `true` |
 | `members[].away.everyS` | `0` or integer (1800 to 14400) | yes | `v` is `2`, `allow` is `true` |
@@ -156,7 +157,7 @@ Answer:
 | `v` | `2` | yes | `v` is `2`, `allow` is `false` |
 | `allow` | `false` | yes | `v` is `2`, `allow` is `false` |
 
-Cases (19):
+Cases (20):
 
 - `messaging-host/converse-admin.json`: Eve, an administrator, opens a support conversation with Ben
 - `messaging-host/converse-away.json`: A trip of three: Ben's phone gives his place with the app closed, once an hour and when Ana asks
@@ -168,6 +169,7 @@ Cases (19):
 - `messaging-host/converse-direct-allowed.json`: Ben opens his direct conversation with Ana: allowed because they share an order
 - `messaging-host/converse-group.json`: Ana opens her group: Ana, Ben and Cara joined, Dan invited (he reads nothing until he accepts)
 - `messaging-host/converse-handover.json`: Cara took Ben's conversation over from Ana: Cara and Ben in, Ana left at the hand-over
+- `messaging-host/converse-history.json`: Two children's chat that a parent of each reads along; the father of one was added later, and reads it from the beginning
 - `messaging-host/converse-large.json`: Ana opens her year group: 256 people in, four who left and still read up to then; Ana and Ben moderate
 - `messaging-host/converse-locate.json`: A trip of three: Ana and Ben may share where they are, Cara may not
 - `messaging-host/converse-not-member.json`: Dan opens Ana and Ben's order's chat: refused
@@ -339,6 +341,7 @@ Request:
 | `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
 | `companions[].along` | boolean | no |
+| `companions[].history` | boolean | no |
 
 Answer:
 
@@ -350,6 +353,7 @@ Answer:
 | `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
 | `companions[].along` | boolean | no |
+| `companions[].history` | boolean | no |
 
 Or `null` (over HTTP: a 404 with no body), for none.
 
@@ -469,6 +473,7 @@ Request:
 | `members[].until` | `"now"` | no |
 | `members[].share` | integer (0 or more) | no |
 | `members[].quiet` | boolean | no |
+| `members[].history` | boolean | no |
 | `members[].locate` | list of `"standing"`, `"live"`, `"once"` (1 to 3 items) | no |
 | `members[].away` | object | no |
 | `members[].away.everyS` | `0` or integer (1800 to 14400) | yes |
@@ -1418,6 +1423,7 @@ Request:
 | `groups[].companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
 | `groups[].companions[].along` | boolean | no |
+| `groups[].companions[].history` | boolean | no |
 
 Answer:
 
@@ -1430,9 +1436,10 @@ Answer:
 | `why[].id` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `why[].code` | `"same"`, `"older"`, `"too_large"`, `"admins"`, `"busy"` | yes |
 
-Cases (4):
+Cases (5):
 
 - `messaging-host/api-groups-companions.json`: The host hands Dan's group back: his father comes with him again
+- `messaging-host/api-groups-history.json`: The host hands Dan's group back: his father comes with him again, and reads it from the beginning
 - `messaging-host/api-groups-ignored-why.json`: The host repeats a group whose answer it lost, and hands back one that changed since: neither is taken, and it is told why
 - `messaging-host/api-groups-put-roles.json`: The host hands over a group with its roles and settings: Ben an admin, Cara read-only, only admins ask
 - `messaging-host/api-groups.json`: The host hands over the groups it kept: the first is kept, the second the service holds at a later revision already
@@ -1600,6 +1607,7 @@ Answer:
 | `companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
 | `companions[].along` | boolean | no |
+| `companions[].history` | boolean | no |
 | `companions[].state` | `"invited"`, `"joined"`, `"removed"` | yes |
 | `companions[].invitedAt` | integer (0 or more) | yes |
 | `companions[].joinedAt` | integer (0 or more) or null | yes |
@@ -1719,6 +1727,7 @@ Answer:
 | `groups[].companions[].user` | id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) | yes |
 | `groups[].companions[].with` | list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (at most 512 items) | yes |
 | `groups[].companions[].along` | boolean | no |
+| `groups[].companions[].history` | boolean | no |
 | `groups[].companions[].state` | `"invited"`, `"joined"`, `"removed"` | yes |
 | `groups[].companions[].invitedAt` | integer (0 or more) | yes |
 | `groups[].companions[].joinedAt` | integer (0 or more) or null | yes |
@@ -1929,11 +1938,12 @@ Answer:
 | `interfaces.calls.version` | string (1 to 20 characters) | yes |
 | `interfaces.calls.calls` | list of string (1 to 60 characters) (at most 100 items) | yes |
 
-Cases (12):
+Cases (13):
 
 - `messaging-host/api-status-interfaces-2-1.json`: The service tells its host API's version, 2.1, and every call it knows
 - `messaging-host/api-status-interfaces-2-10.json`: The service tells its host API's version, 2.10
 - `messaging-host/api-status-interfaces-2-11.json`: The service tells its host API's version, 2.11
+- `messaging-host/api-status-interfaces-2-12.json`: The service tells its host API's version, 2.12
 - `messaging-host/api-status-interfaces-2-2.json`: The service tells its host API's version, 2.2, and every call it knows
 - `messaging-host/api-status-interfaces-2-4.json`: The service tells its host API's version, 2.4, and every call it knows
 - `messaging-host/api-status-interfaces-2-5.json`: The service tells its host API's version, 2.5, and every call it knows

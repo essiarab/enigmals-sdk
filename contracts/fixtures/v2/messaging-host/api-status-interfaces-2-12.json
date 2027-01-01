@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.12",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-12",
+  "title": "The service tells its host API's version, 2.12",
+  "notes": "2.12 adds no call: `history` of a roster's member and of a companion (docs/design/messaging-host-interface.md 3.2e). A host states it once its pages run release 0.30.0 with `host.history` given, and only to a service that names 2.12 or later.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "messaging": {
+      "filesDoor": "https://chat.acme.example/api/msg/v1"
+    },
+    "interfaces": {
+      "msg": {
+        "version": "2.12",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "locations",
+          "locations/stop",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}

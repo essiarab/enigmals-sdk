@@ -60,8 +60,10 @@ security codes shows that. Removing a device needs no signature: removing can le
   content keys, each part sealed with AES-256-GCM and bound to its name and revision. The service
   stores it and cannot open it.
 - **No device and no backup**: the person's keys are reset by your app (after it checked their
-  sign-in again). Messages and files they could read before are lost for them; their contacts see
-  that the security code changed. Nobody holds a spare key: there is no escrow.
+  sign-in again). Messages and files they could read before are lost for them; each chat
+  says, as their new device comes into it, that they set up a new device after a reset and that the
+  security code changed. (Pages before 0.30.0 say only that the code changed.) Nobody holds a spare
+  key: there is no escrow.
 
 ## Messages and files
 
@@ -91,6 +93,10 @@ keeps history.
 - **Files** are sealed on the device under a content key of their own before upload; the service
   stores ciphertext.
 - **Search** runs on the device, over what the device has opened.
+- **On the device** (the web kit from 0.30.0): files on their way, the list of chats, the names in it
+  and the messages already opened on the device are kept encrypted there. The kit's sign-out
+  (`client.devices.signOut()`) erases them within seconds. A device you remove from another one erases them the next time it connects; until then, an
+  app opened on it shows them for at most 30 days after its last connection.
 - **Notifications** are worded by your server (the `notify` callback) and never carry a message's
   text. When your server does not answer in time, the service sends its default: your tenant's name
   and "New message".
@@ -227,6 +233,13 @@ The service must route and count, so this stays visible to it:
   the only free text. From 2.11, where your server says that people come with a member (a child's
   parents), who comes with whom, since when and until when. **The group's messages stay end to end encrypted**: the service orders and
   delivers them and never reads them.
+  Somebody added later reads from when they came. Where your server says that they read from the
+  beginning, each member's device asks your own server first, and says so in the chat before it gives
+  anything; our service's word alone does not open the past to them. Three limits: the first time a
+  device sees a person, and again after a reset, which the chat says, it takes their keys as our key
+  directory gives them, until the two compare the security code; in a group of more than 20 people, a
+  device that was away goes by our service's word for what it had missed; and pages before 0.30.0 go by
+  our service's word on when somebody came, ask nobody and show no line.
   Your server reads a group back (`groups/get`, `groups/of`, 2.5) with its admin token, as it reads
   its conversations: the same metadata, never a message.
 - **Your server's notifications** (`push/send`, 2.3): the title, text, address, tag and badge your
@@ -274,7 +287,8 @@ What presence and notices keep:
   counter for the minute and one for the hour, keyed by the person's id and gone with their window;
   your tenant's notices, counted for the minute's limit (`CALLS_NOTICES_PER_MINUTE`), in your usage
   (`notices`, the people each call named, per day and for the month) and in the service's metrics
-  (`calls_host_notices_total`, and `calls_presence_changes_total` for the statuses told);
+  (`calls_host_notices_total`, and `calls_presence_changes_total` for the statuses told), and
+  whether a tenant's server answered when last asked (`calls_host_down`);
 - your server's answers on who may see whom, in the memory of the process while the viewer is
   connected, and nowhere else;
 - where your tenant has the service keep the person's choice: one row a person whose choice is not

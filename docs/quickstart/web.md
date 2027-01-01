@@ -68,6 +68,18 @@ client.on('hostNotice', ({ code, data }) => onYourNotice(code, data));
 client.close();
 ```
 
+**A start without a connection** (from 0.30.0). The client keeps the person's chats, the names your `people` lookup gave and the
+last lines on the device, sealed, and has them before the service answers: `client.conversations.list()`, a thread's `records`. What the
+person writes waits. For that your page has to get as far as `createClient` without your server:
+
+- its files must load without a network: an app that brings them with it, or a service worker;
+- keep `session.service` and the person's id yourself (`localStorage`) for the next start, and make the client with them where your
+  server does not answer. Give no old token (`token: () => null`): `refresh` is asked for a new one as the connection is made;
+- forget both at sign-out, where `client.devices.signOut()` erases what the client kept.
+
+Without a connection for more than 30 days a device shows none of it until it connects again, and none of it once your server refused
+the session (`refresh` rejects with 401 or 403). `offline: false` keeps no list, names or groups; files and words that wait to be sent are kept all the same.
+
 The kit speaks protocol 2: its socket says `v: 2` in its handshake. A service that speaks another
 version refuses it, and the client is `outdated` (its event, `client.connection.outdated()`,
 `useOutdated()` in React): nothing is tried again, and your page reloads for a newer kit when no
@@ -77,6 +89,10 @@ The first time a person signs in on a device, the engine makes the device's keys
 their public half (`client.encryption`: `identity.state` becomes `ready`). A second device of the
 same person starts as `new`: link it from a first device (`client.devices.link`) or restore it from
 the backup (`client.backup`). Both are screens of yours; the kit gives their steps and codes.
+
+A browser in Lockdown Mode has no place for keys. The client works there without messages:
+`client.encryption.getState().problem` is `'unsupported'`, `identity` stays null and a send fails with that code. Say it
+where the messages would be (the ready-made screens do); calls go on.
 
 ## 3. Conversations and messages
 
@@ -95,7 +111,21 @@ if (!sent.ok) say(sent.code);                          // a code ('refused', 'ra
 What was written without a connection stands in `pending`, also after a restart. A `failed` one there says why by its
 `code` and waits for `thread.retry(clientId)` or `thread.discard(clientId)`. Three codes mean that it was not sent by
 itself on purpose: `new_people` (somebody new is in the chat), `new_chat` (the chat was started again) and
-`written_before` (it is more than a day old: say when, `at`).
+`written_before` (it is more than a day old: say when, `at`). One with `waits: true` (`timeout`) goes by itself as a connection comes.
+
+A message with files (`thread.sendFile`, `thread.sendFiles`) is kept on the device, sealed, while its files go up: where the
+page is gone before they are, the next start sends it. A page of your own shows what is left, and why:
+
+```js
+client.waitingFiles.subscribe(() => drawWaiting(client.waitingFiles.getState()));
+// [{ id, conv, key, names, text, at, state: 'waiting' | 'sending' | 'failed', code, done, again }]
+client.waitingFiles.retry(id);   // one that failed and may go: `again` (its bytes are there)
+client.waitingFiles.drop(id);    // not sent
+```
+
+Beside the three codes above, `too_old` (it could not be sent for 7 days) and `incomplete` (the page went before the files were
+kept) mean that the files have to be chosen again. An answer of `sendFile` that says it failed keeps nothing. To hold files back
+yourself, keep them first (`thread.keepFiles(files)`) and send them with the `clientId` it answers.
 
 A conversation asked for before the connection is up answers `refused` (`unavailable`): ask again
 (`thread.reopen()`) when `client.on('connection')` says it is connected, as the samples do.
@@ -170,7 +200,7 @@ own socket gives it to the client instead (`connection: { socket }` in place of 
 `auth: { token, v: 2 }` in its handshake; `client.connection.use(socket)` when it replaces it).
 Without React, the engine
 is `createCallEngine(config)` of `@essiarab/enigmals-web/calls/engine`: `attach(socket)`,
-`start(peer, { media, context })`, `answer()`, `hangUp()`, `subscribe(render)`, `snapshot()`, and
+`start(peer, { media, context })`, `answer()` (`answer({ camera: false })`, a video call with the voice alone, since 0.30.0), `hangUp()`, `subscribe(render)`, `snapshot()`, and
 `takeLock(answer)` for the answer to your page's own `call-state` ask (as it connects and comes back
 to the screen), so that a window that opens during a call shows its standing notices.
 

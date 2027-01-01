@@ -234,7 +234,8 @@ class CallService : Service() {
         fun openIncoming() {
             val ring = invite ?: return
             running.value = handle
-            handle.onEarly = { answered -> if (!answered) declineByTicket() }
+            // On the service's thread; the ring may have reached the engine by then
+            handle.onEarly = { answered -> if (!answered && !ended) handler.post { if (handle.early) declineByTicket() else handle.decline() } }
             addTelecom(incoming = true, name = ring.name, address = ring.callId, video = ring.video, guest = ring.guest)
             ask(NativeSession.Kind.TICKET, ring.ticket) { answer ->
                 if (answer.ring == null) return@ask fallBack()
@@ -244,6 +245,8 @@ class CallService : Service() {
 
         fun openOutgoing(kind: NativeSession.Kind, value: String, media: Media?) {
             running.value = handle
+            // Hung up before it was placed (the session or the socket still on its way): nobody was rung
+            handle.onEarly = { answered -> if (!answered && !ended) handler.post { if (handle.early) finish(EndReason.CANCELLED) else handle.hangUp() } }
             ask(kind, value, media) { answer ->
                 val info = answer.call ?: return@ask fallBack()
                 val peer = Peer(info.peerId, info.name)
@@ -451,7 +454,7 @@ class CallService : Service() {
         // ---- endings ----
 
         fun ringEnded(id: String) {
-            if (id == callId && handle.state.value.phase == Phase.INCOMING_RINGING && engine == null) finish(EndReason.HUNG_UP)
+            if (id == callId && handle.state.value.phase == Phase.INCOMING_RINGING && handle.early) finish(EndReason.HUNG_UP)
         }
 
         /** A second ring while this call runs: the service's lock makes it busy; the plain ring's notification says it rang. */
@@ -460,9 +463,10 @@ class CallService : Service() {
         }
 
         private fun declineByTicket() {
-            val ticket = invite?.ticket ?: return
+            val ring = invite ?: return
+            val ticket = ring.ticket ?: return
             val url = kitConfig.service.restBase + DECLINE_PATH
-            Thread({ runCatching { JsonPost.post(url, JSONObject().put("ticket", ticket)) } }, "enigmals-decline").start()
+            Thread({ runCatching { TicketDecline.say(ring.until) { JsonPost.post(url, JSONObject().put("ticket", ticket)) } } }, "enigmals-decline").start()
             finish(EndReason.DECLINED)
         }
 
