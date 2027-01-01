@@ -90,11 +90,12 @@ $('start').addEventListener('click', async () => {
     $('problem').textContent = sent.ok ? '' : `Not sent (${sent.code})`;
   });
 
-  // A call link: its token is the kit's; its address on this site is the app's
+  // A call link: its token is the kit's; its address on this site is the app's. `ownerKey`, by which the guest's page knows
+  // whom it reached, goes after the `#`, which no server is sent
   $('link').addEventListener('click', async () => {
     try {
-      const { token, link } = await client.links.create();
-      const address = Object.assign(document.createElement('a'), { href: `/samples/web/guest.html#${token}`, target: '_blank', textContent: 'The link' });
+      const { token, ownerKey, link } = await client.links.create();
+      const address = Object.assign(document.createElement('a'), { href: `/samples/web/guest.html#${token}${ownerKey ? `.${ownerKey}` : ''}`, target: '_blank', textContent: 'The link' });
       $('made').replaceChildren(address, ` rings you for ${Math.round(link.msLeft / 60000)} minutes, from anyone who opens it`);
     } catch (err) {
       $('made').textContent = `No link (${err.code || 'failed'})`;

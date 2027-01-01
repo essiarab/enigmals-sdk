@@ -34,6 +34,7 @@
     <string name="enigmals_callEndedRelayLimit">انتهت المكالمة: المكالمات عبر خادم ترحيل محدودة المدة.</string>
     <string name="enigmals_callEndedMediaFailed">تعذر على %1$s تشغيل الكاميرا أو الميكروفون. لم تبدأ المكالمة.</string>
     <string name="enigmals_callEndedConnectFailed">تعذر على %1$s الانضمام: تعذر إنشاء اتصال المكالمة.</string>
+    <string name="enigmals_callEndedUnsafe">لم يكن الاتصال يصل إلى أحد أجهزة الشخص الآخر، لذلك تم إيقافه. يُرجى المحاولة لاحقًا.</string>
     <string name="enigmals_callDeclinedByPeer">رُفضت مكالمتك.</string>
     <string name="enigmals_callNoAnswer">لم يُجب أحد. يمكنك الاتصال مجددًا لاحقًا.</string>
     <string name="enigmals_callConnectionLost">انقطع الاتصال وتعذرت استعادته. انتهت المكالمة.</string>
@@ -60,6 +61,7 @@
     <string name="enigmals_callPathRelayBody">تمرّ مكالمتكم عبر خادم ترحيل لأن الاتصال المباشر بين شبكتي الطرفين غير ممكن حاليًا. قد تكون المكالمة أبطأ قليلًا وأقل جودة. يواصل التطبيق محاولة الانتقال إلى اتصال مباشر، ويتم ذلك تلقائيًا، على سبيل المثال عند انتقال أحد الطرفين إلى شبكة Wi-Fi.</string>
     <string name="enigmals_callPathDirectTitle">اتصال مباشر</string>
     <string name="enigmals_callPathDirectBody">تمرّ مكالمتكم مباشرةً بين جهازي الطرفين، وهي الطريقة الأسرع والأعلى جودة. والمكالمات مشفّرة في الحالتين.</string>
+    <string name="enigmals_callSafe">مشفّرة من طرف إلى طرف. تم التحقق من الاتصال.</string>
     <string name="enigmals_callClose">إغلاق</string>
     <string name="enigmals_callStillThere">هل ما زلت هنا؟</string>
     <string name="enigmals_callKeep">ما زلت هنا</string>

@@ -34,6 +34,7 @@
     <string name="enigmals_callEndedRelayLimit">Der Anruf wurde beendet: Anrufe über ein Relay sind zeitlich begrenzt.</string>
     <string name="enigmals_callEndedMediaFailed">%1$s konnte Kamera oder Mikrofon nicht starten. Der Anruf hat nicht begonnen.</string>
     <string name="enigmals_callEndedConnectFailed">%1$s konnte nicht teilnehmen: Die Verbindung des Anrufs kam nicht zustande.</string>
+    <string name="enigmals_callEndedUnsafe">Die Verbindung führte nicht zu einem Gerät der anderen Person und wurde deshalb gestoppt. Bitte später noch einmal versuchen.</string>
     <string name="enigmals_callDeclinedByPeer">Ihr Anruf wurde abgelehnt.</string>
     <string name="enigmals_callNoAnswer">Niemand hat geantwortet. Sie können später noch einmal anrufen.</string>
     <string name="enigmals_callConnectionLost">Die Verbindung ist abgebrochen und ließ sich nicht wiederherstellen. Der Anruf wurde beendet.</string>
@@ -60,6 +61,7 @@
     <string name="enigmals_callPathRelayBody">Ihr Anruf läuft über einen Relay-Server, weil eine direkte Verbindung zwischen Ihren beiden Netzwerken gerade nicht möglich ist. Er kann etwas langsamer sein und eine geringere Qualität haben. Die App versucht weiterhin, zu einer direkten Verbindung zu wechseln, und tut dies automatisch, zum Beispiel wenn einer von Ihnen ins WLAN wechselt.</string>
     <string name="enigmals_callPathDirectTitle">Direkte Verbindung</string>
     <string name="enigmals_callPathDirectBody">Ihr Anruf läuft direkt zwischen Ihren beiden Geräten, der schnellste Weg mit der besten Qualität. Anrufe sind in jedem Fall verschlüsselt.</string>
+    <string name="enigmals_callSafe">Ende-zu-Ende-verschlüsselt. Die Verbindung ist geprüft.</string>
     <string name="enigmals_callClose">Schließen</string>
     <string name="enigmals_callStillThere">Sind Sie noch da?</string>
     <string name="enigmals_callKeep">Ich bin noch da</string>

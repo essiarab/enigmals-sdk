@@ -56,6 +56,8 @@ data class SessionAnswer(
     val ring: JSONObject?,
     /** Where the call's socket opens (`signal.url`: the call service's own host), or null: the site's own `/socket.io/`. */
     val signal: String? = null,
+    /** The person signed in on this phone, as the service names them (`user`), for signed calls; null: an older service. */
+    val user: String? = null,
 )
 
 /** What the session route said. */
@@ -175,6 +177,7 @@ class NativeSession(
                 call = call,
                 ring = json.optJSONObject("ring"),
                 signal = signalUrl(json.optJSONObject("signal")?.optString("url")),
+                user = (json.opt("user") as? String)?.takeIf { it.isNotEmpty() },
             )
         }
 

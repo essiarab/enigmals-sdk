@@ -137,7 +137,12 @@ final class FakeCallEngine: CallScreenEngine {
         }
     }
     func point(x: Double, y: Double, tap: Bool) {}
-    func setRoute(_ route: AudioRoute) { change { $0.route = route } }
+    func setRoute(_ route: AudioRoute) {
+        change { state in
+            state.route = route
+            state.earChosen = route == .earpiece
+        }
+    }
     func addSomeone() { end(.moved) }
     func open() { end(.moved) }
 

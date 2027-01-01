@@ -34,6 +34,7 @@
     <string name="enigmals_callEndedRelayLimit">Puhelu päättyi: puheluilla välityspalvelimen kautta on aikaraja.</string>
     <string name="enigmals_callEndedMediaFailed">%1$s ei saanut kameraa tai mikrofonia käynnistettyä. Puhelu ei alkanut.</string>
     <string name="enigmals_callEndedConnectFailed">%1$s ei päässyt puheluun: puhelun yhteyttä ei saatu muodostettua.</string>
+    <string name="enigmals_callEndedUnsafe">Yhteys ei johtanut toisen henkilön laitteeseen, joten se katkaistiin. Yritä myöhemmin uudelleen.</string>
     <string name="enigmals_callDeclinedByPeer">Puhelu hylättiin.</string>
     <string name="enigmals_callNoAnswer">Kukaan ei vastannut. Voit soittaa myöhemmin uudelleen.</string>
     <string name="enigmals_callConnectionLost">Yhteys katkesi eikä sitä voitu palauttaa. Puhelu on päättynyt.</string>
@@ -60,6 +61,7 @@
     <string name="enigmals_callPathRelayBody">Puhelu kulkee välityspalvelimen kautta, koska suora yhteys verkkojenne välillä ei ole juuri nyt mahdollinen. Se voi olla hieman hitaampi ja laadultaan heikompi. Sovellus yrittää jatkuvasti vaihtaa suoraan yhteyteen ja tekee sen automaattisesti, esimerkiksi kun jompikumpi siirtyy Wi-Fi-verkkoon.</string>
     <string name="enigmals_callPathDirectTitle">Suora yhteys</string>
     <string name="enigmals_callPathDirectBody">Puhelu kulkee suoraan laitteidenne välillä, mikä on nopein tapa ja tuottaa parhaan laadun. Puhelut ovat salattuja joka tapauksessa.</string>
+    <string name="enigmals_callSafe">Päästä päähän salattu. Yhteys on tarkistettu.</string>
     <string name="enigmals_callClose">Sulje</string>
     <string name="enigmals_callStillThere">Oletko vielä paikalla?</string>
     <string name="enigmals_callKeep">Olen vielä täällä</string>

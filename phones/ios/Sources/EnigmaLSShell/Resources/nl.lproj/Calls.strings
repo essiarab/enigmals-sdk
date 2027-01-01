@@ -53,6 +53,8 @@
 "ended.connectionLost" = "De verbinding is verbroken en kon niet worden hersteld. Het gesprek is beëindigd.";
 "ended.noPath" = "Het gesprek kon niet worden verbonden. Mogelijk blokkeert uw netwerk of een VPN gesprekken.";
 "ended.connectFailed" = "%@ kon niet deelnemen: de verbinding van het gesprek kwam niet tot stand.";
+"ended.unsafe" = "De verbinding leidde niet naar een apparaat van de ander en is daarom gestopt. Probeer het later opnieuw.";
+"path.safe" = "End-to-end versleuteld. De verbinding is gecontroleerd.";
 "ended.mediaFailed" = "%@ kon de camera of microfoon niet starten. Het gesprek is niet begonnen.";
 "notice.relayWarning" = "Dit gesprek loopt via een relay en eindigt binnenkort: gesprekken via een relay hebben een tijdslimiet. Met wifi is misschien een directe verbinding zonder limiet mogelijk.";
 "notice.peerOnHold" = "%@ is in een ander gesprek. Het gesprek staat in de wacht tot die persoon terugkomt.";

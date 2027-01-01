@@ -53,6 +53,8 @@
 "ended.connectionLost" = "La connexion a été perdue et n’a pas pu être rétablie. L’appel est terminé.";
 "ended.noPath" = "L’appel n’a pas pu être établi. Votre réseau ou un VPN bloque peut-être les appels.";
 "ended.connectFailed" = "%@ n’a pas pu rejoindre l’appel : la connexion n’a pas pu être établie.";
+"ended.unsafe" = "La connexion ne menait pas à un appareil de l’autre personne et a donc été interrompue. Réessayez plus tard.";
+"path.safe" = "Chiffré de bout en bout. La connexion est vérifiée.";
 "ended.mediaFailed" = "%@ n’a pas pu démarrer sa caméra ou son micro. L’appel n’a pas commencé.";
 "notice.relayWarning" = "Cet appel passe par un relais et se termine bientôt : les appels par un relais ont une durée limitée. Le Wi-Fi peut donner une connexion directe sans limite.";
 "notice.peerOnHold" = "%@ est sur un autre appel. L’appel est en attente jusqu’à son retour.";

@@ -117,7 +117,7 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
         } else if state.phase == .ended, controller != nil {
             receiver.end()
             controller?.render(state)
-            let quiet = CallScreenModel.endText(state.endReason, peerName: state.peer?.name) == nil
+            let quiet = CallScreenModel.endText(state) == nil
             let work = DispatchWorkItem { [weak self] in self?.hide() }
             hideWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + (quiet ? 0 : 2.5), execute: work)
@@ -171,7 +171,7 @@ public final class DefaultCallScreen: NSObject, EnigmaLSScreens {
         updateDevice()
     }
 
-    /// The proximity sensor for a voice call at the ear, only with the full screen up, and the phone
+    /// The proximity sensor for a call at the ear (CallScreenModel.proximity), only with the full screen up, and the phone
     /// kept awake while a picture shows, in the tile too: asleep, the phone would stop the camera.
     private func updateDevice() {
         let full = window != nil && controller?.mode == .full

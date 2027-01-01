@@ -100,6 +100,7 @@ class CallActivity : Activity() {
     /** The path badge's explanation is open, and the path it explains. */
     private var pathOpen = false
     private var pathShown: PathUi? = null
+    private var safeShown = false
     private var pathBackCallback: Any? = null
     /** The system bars and cutout the screen keeps clear of. */
     private var bars: Insets = Insets.NONE
@@ -476,7 +477,7 @@ class CallActivity : Activity() {
         status.setPaddingRelative(clear, 0, clear, 0)
         notices.setPaddingRelative(0, 0, clear, 0)
         onPicture(s.remoteVideo)
-        showPath(s.path)
+        showPath(s.path, s.safe)
         showStatus(s)
         showNotices(s)
         showCaptions(s)
@@ -801,7 +802,11 @@ class CallActivity : Activity() {
      * connects; a button whose label says the path in words. An open explanation follows a path
      * that changed.
      */
-    private fun showPath(path: PathUi?) {
+    private fun showPath(path: PathUi?, safe: Boolean) {
+        if (safe != safeShown) {
+            safeShown = safe
+            pathShown?.takeIf { pathOpen }?.let(::fillPath)
+        }
         setBar(pathBadge, if (path != null && !inPip) View.VISIBLE else View.GONE)
         if (path == null || path == pathShown) return
         pathShown = path
@@ -815,7 +820,8 @@ class CallActivity : Activity() {
         pathTitle.setText(path.title)
         pathTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(path.icon, 0, 0, 0)
         pathTitle.compoundDrawableTintList = getColorStateList(R.color.enigmals_callText)
-        pathBody.setText(path.body)
+        // The path, then what is known of whom it leads to: nothing is said of a connection that was not checked
+        pathBody.text = if (safeShown) "${getString(path.body)}\n\n${getString(R.string.enigmals_callSafe)}" else getString(path.body)
         ViewCompat.setAccessibilityPaneTitle(pathSheet, getString(path.title))
     }
 

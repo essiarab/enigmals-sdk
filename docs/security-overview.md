@@ -88,8 +88,13 @@ keeps history.
   can drop another member's device from the MLS group, a parent's who comes with a child among them,
   and tell the service otherwise. The other members' devices notice it and add the device back; what
   was written in between may stay closed to it.
-- **Edits, reactions, pins and deletions** are entries too, sealed the same way.
+- **Edits, reactions, votes, pins and deletions** are entries too, sealed the same way.
 - **Deletion** erases the sealed body and the key frame in the service; a tombstone keeps its place.
+- **Messages that disappear** (0.34.0, where your roster lets somebody set it): erased in the service
+  within about half an hour after their time, and by each device itself, with their keys. An edit, a
+  reaction, a vote or a pin goes with its message; in the service up to an hour later, so that its
+  time does not tell which message it is about. Whoever read one may have kept a copy, or forwarded
+  it to a chat without a timer, where it stays: it tidies up, it protects from nobody in the chat.
 - **Files** are sealed on the device under a content key of their own before upload; the service
   stores ciphertext.
 - **Search** runs on the device, over what the device has opened.
@@ -180,6 +185,8 @@ The service must route and count, so this stays visible to it:
 - **Who talks to whom**: a conversation's members and your key for it; who called whom.
 - **When and how much**: the time, the sender, the sending device and the padded size of every
   entry; that an entry was deleted; the number and size of files.
+- **A chat's timer** (0.34.0): after how long its messages go, who set it and when; when each message
+  goes, and for an edit, a reaction or a pin the hour its message goes.
 - **Reading**: each member's read position and each device's delivery position.
 - **Each device's own state** (0.28.0): the web kit's version it runs, when it last said so, how many
   messages of others opened there or did not (numbers of all its conversations together, added to
@@ -408,10 +415,13 @@ limits, and they are these:
    checks the other side's, where your app gives the call engine `identity`. A connection that was
    changed on its way and still carries a signature is refused, and a call whose `security` is
    `verified` has nobody in between, as far as limit 4 allows. The check can take a few seconds. The
-   call starts meanwhile as `unchecked`, and ends if the check fails (from 0.33.0). The phone kits do
-   not sign yet, so a call without a signature goes on as `unchecked`: a hostile signalling server that takes the
-   signature off could still sit between two callers. Pair rooms and the guests of a call link are
-   not signed.
+   call starts meanwhile as `unchecked`, and ends if the check fails (from 0.33.0). The phone kits
+   sign and check their two-person calls from 0.34.0, once the page inside your app put the phone's key on
+   the person's device list. A call without a signature goes on as `unchecked`: a hostile signalling server that takes the
+   signature off could still sit between two callers. From 0.34.0 a pair room is signed and checked
+   where your page says whom the person meets (`person`), and a call link's guest can check that they reached the link's
+   maker, where your page puts the link's `ownerKey` in its address after the `#`. Without these, both stay
+   `unchecked`; so does a guest's call that the maker takes in their phone's app.
 6. **Other members** can copy what they can read. Breakout rooms are separated by what the media
    server forwards and by a different SFrame context, not by separate groups.
 7. **Availability.** The service can drop, delay or refuse; it cannot read or forge.

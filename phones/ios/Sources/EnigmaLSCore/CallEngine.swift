@@ -224,9 +224,17 @@ public struct CallState: Equatable, Sendable {
     public var pointer = PointerState()
     public var route: AudioRoute = .earpiece
     public var routes: [AudioRoute] = [.earpiece, .speaker]
+    /// The system's own name of the output, in the phone's language ("Speaker", "AirPods"), or nil: not known.
+    public var routeName: String?
+    /// The person chose the ear in this call (`setRoute`), and not the speaker since.
+    public var earChosen = false
     public var meeting: MeetingState?
     /// Held by the system (a GSM call).
     public var onHold = false
+    /// What the call's connection runs on: the other side's descriptions, all signed by a device of theirs
+    /// (`verified`), or not all checked; nil: nothing taken yet, or an app without the person's keys. An end
+    /// with `connectFailed` and `refused` here was one whose connection led to nobody of theirs.
+    public var security: CallSecurity?
     public init() {}
 }
 

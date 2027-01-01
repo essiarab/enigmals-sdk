@@ -216,9 +216,20 @@ to the screen), so that a window that opens during a call shows its standing not
 **Who is at the other end** (0.32.0). Give the engine the person's keys with `identity: client.callIdentity` in
 `callConfig`, where the client has its encryption engine: each side's device then signs its end of the
 connection, and the other side checks it. The snapshot's `security` (`call.engine.snapshot()`) is
-`verified` when a device of that person signed it, `unchecked` when their app does not sign yet (the
-phone kits do not) or it could not be checked now; of such a call, say nothing special: a signature that somebody took off on the way looks the same. A signed connection that was changed on its way
+`verified` when a device of that person signed it, `unchecked` when their app does not sign (a
+phone kit from before 0.34.0, or a phone whose key is not on the person's list yet) or it could not be checked now; of such a call, say nothing special: a signature that somebody took off on the way looks the same. A signed connection that was changed on its way
 is refused, and the call ends with the notice `{ kind: 'unsafe', from }`. A page that hands a ring in with `ring()` passes the whole of what `incoming-call` said, its `e2e` too. Needs the service of 0.32.0.
+
+A **pair room** does the same where you say whom the person meets: `usePairRoom(context, { person })`, with the other's account id from your own server, on both pages (0.34.0). Its `security` is
+`verified` or `unchecked`, and `error` is `unsafe` where the connection was not theirs. A **call link's guest** has no account; they check the maker by the link (0.34.0). `client.links.create()`
+answers an `ownerKey` beside the token: put it in the address after the `#`, and in the guest's page give the engine
+
+```js
+import { guestIdentity } from '@essiarab/enigmals-web/keys/engine/identity/guest.js';
+
+const started = await guest.start({ name, media: 'audio' });
+const identity = guestIdentity({ ownerKey, guest: started.guestId }); // in callConfig
+```
 
 Every notice and end reason is a code; your page words it in its language.
 
@@ -393,6 +404,11 @@ WebAssembly; files from another origin need it in `script-src` and `connect-src`
   Where your tenant has the service keep its phones (calls 2.5, from release 0.20.0), the status is
   the service's (`client.native.status({ token })`), and your page asks the app's one-time pairing
   code with `client.native.pair()` ([your server, step 6](host-server.md#6-tell-the-service-what-changes-on-your-side)).
+  The calls your phone app takes are signed and checked too (0.34.0) once the phone's key is on the person's
+  device list: the ready-made screens and `createControllers(client, { shell })` put it there, and a page with neither calls
+  `client.native.signCalls(shell)`. On Android the app says its key in the address it launches your page with
+  ([Android](android.md#6-try-it)): make the shell as the page loads, before your router changes the address, and give it the
+  phone's status answer (`shell.noteStatus`), whose `callKey` has to be the same key. An app with a web view of its own gives the key with `createShell({ callKey })`.
 
 ## 6. Presence and your server's live notices
 

@@ -157,6 +157,12 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         pairing?.pairFields(token: token)
     }
 
+    /// The call key's public half, for the page's signed device list; nil until this iPhone is paired for calls.
+    var callKey: String? {
+        guard let pairing, pairing.ready else { return nil }
+        return pairing.publicKey
+    }
+
     /// The host asks for the running call's screen.
     func showCall() {
         DispatchQueue.main.async { self.configuration?.screens?.show() }
@@ -239,14 +245,26 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         guard let kept = grant.ring else { return ringOnTheWeb(ring) }
         let call = NativeCall(uuid: ring.uuid, grant: grant, ticket: ring.ticket, backend: backend)
         adopt(call)
-        call.core.receive("incoming-call", kept)
+        // Connected at once: the ring's offer may still be checked (whose it is, a moment at the most)
+        call.connect()
+        call.core.receive("incoming-call", kept) { [weak self, weak call] in
+            // Over meanwhile (declined, given up): `forget` closed the call
+            guard let self, let call, self.rings[ring.uuid] === ring else { return }
+            // Another call took its place meanwhile
+            guard call === self.native else { return self.ringOnTheWeb(ring) }
+            self.rang(ring, grant: grant, call: call)
+        }
+    }
+
+    /// The ring's offer was heard: it rings in the engine, or is left to the web call (one that was not its
+    /// person's has ended already: `callEvent`).
+    private func rang(_ ring: Ring, grant: NativeSession.Grant, call: NativeCall) {
         guard call.core.state.phase == .incomingRinging else {
             endedByAction.insert(call.uuid)
             call.close()
             return ringOnTheWeb(ring)
         }
         ring.mode = .native
-        call.connect()
         // The entry the phone keeps: the other person's name and the sealed handle (Recents)
         let update = CXCallUpdate()
         update.remoteHandle = CXHandle(type: .generic, value: CallCenter.handle(grant) ?? grant.call.name)
@@ -395,7 +413,17 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
 
     private func callEvent(_ event: CallEvent) {
         guard case .ended(let reason) = event, let call = native else { return }
-        if let ring = rings[call.uuid] { forget(ring) }
+        if let ring = rings[call.uuid] {
+            if ring.mode == .asking {
+                // Its offer was not its person's: it never rang in the app, and the system's ring ends as failed.
+                // The service is told with the ticket too: the app's socket may not be up yet
+                ring.mode = .native
+                ring.waitingAnswer?.fail()
+                ring.waitingAnswer = nil
+                backend?.post("api/calls/decline", ticket: ring.ticket) { _, _ in }
+            }
+            forget(ring)
+        }
         let failed = failedEnds.remove(call.uuid) != nil
         if endedByAction.remove(call.uuid) == nil {
             provider?.reportCall(with: call.uuid, endedAt: nil, reason: failed ? .failed : CallCenter.endedReason(reason))
@@ -492,6 +520,11 @@ final class CallCenter: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         rings[ring.uuid] = nil
         // An answer not delivered yet goes with its ring (never a page answering a call long over)
         if pendingAnswer?.uuid == ring.uuid { pendingAnswer = nil }
+        // Its offer still being checked: it rings nowhere any more
+        if ring.mode == .asking, let call = native, call.uuid == ring.uuid {
+            endedByAction.insert(call.uuid)
+            call.close()
+        }
     }
 
     // MARK: - CallKit

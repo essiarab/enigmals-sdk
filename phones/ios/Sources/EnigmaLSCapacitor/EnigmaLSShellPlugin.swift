@@ -27,6 +27,8 @@ import EnigmaLSShell
 /// `peopleLookup(site:)`).
 ///
 /// - `voipToken() → { voipToken }`: this iPhone's PushKit token, or null.
+/// - `callKey() → { callKey }`: the public half of this iPhone's call key (SPKI, base64url), or null until
+///   it is paired for calls: the page puts it on the person's signed device list.
 /// - `pair({ code }) → { registered }`: posts the one-time code the signed-in page got from the host's
 ///   server, with the host's push token (`pairPushToken`), the PushKit token and the kit's pairing
 ///   fields (`EnigmaLS.pairingFields`), to `pairPath` on the site, from here: no cookie of the page's,
@@ -101,6 +103,17 @@ open class EnigmaLSShellPlugin: CAPPlugin {
                 call.resolve(["voipToken": token])
             } else {
                 call.resolve(["voipToken": NSNull()])
+            }
+        }
+    }
+
+    @objc public func callKey(_ call: CAPPluginCall) {
+        guard onOwnPage() else { return call.reject("Not available here", notHereCode) }
+        DispatchQueue.main.async {
+            if let key = EnigmaLS.callKey {
+                call.resolve(["callKey": key])
+            } else {
+                call.resolve(["callKey": NSNull()])
             }
         }
     }

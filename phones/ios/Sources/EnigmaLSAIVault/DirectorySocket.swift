@@ -28,7 +28,9 @@ public final class DirectorySocket: VaultDirectory, SocketIOClientDelegate {
     private let makeClient: () -> SocketIOClient
     private var client: SocketIOClient?
     private var bound = false
-    private var waiting: [(event: String, payload: JSON, done: (Result<JSON, Error>) -> Void, timer: CallTimer)] = []
+    /// What the directory answered to this connection's last hello
+    private var said: JSON = .object([:])
+    private var waiting: [(event: String, run: (SocketIOClient) -> Void, done: (Result<JSON, Error>) -> Void, timer: CallTimer)] = []
     private var inFlight = 0
     private var idle: CallTimer?
 
@@ -60,11 +62,38 @@ public final class DirectorySocket: VaultDirectory, SocketIOClientDelegate {
 
     public func ask(_ event: String, _ payload: JSON) async throws -> JSON {
         try await withCheckedThrowingContinuation { continuation in
-            hop { self.enqueue(event, payload) { continuation.resume(with: $0) } }
+            let done = { continuation.resume(with: $0) }
+            hop { self.enqueue(event, done) { self.send($0, event, payload, done) } }
         }
     }
 
-    private func enqueue(_ event: String, _ payload: JSON, _ done: @escaping (Result<JSON, Error>) -> Void) {
+    /// The hello's answer: this connection's, or a hello said anew on it (`again`). Without a connection
+    /// one is made, whose own hello is the answer.
+    public func greet(again: Bool) async throws -> JSON {
+        try await withCheckedThrowingContinuation { continuation in
+            hop {
+                let done = { continuation.resume(with: $0) }
+                if again, self.bound, let client = self.client, client.state == .connected { return self.sayHello(client, done) }
+                self.enqueue("id:hello", done) { _ in
+                    done(.success(self.said))
+                    self.armIdle()
+                }
+            }
+        }
+    }
+
+    private func sayHello(_ client: SocketIOClient, _ done: @escaping (Result<JSON, Error>) -> Void) {
+        guard let hello = try? hello() else { return done(.failure(DirectoryError(event: "id:hello", code: "refused"))) }
+        idle?.cancel()
+        idle = nil
+        send(client, "id:hello", hello) { [weak self] result in
+            if let self, self.client === client, case .success(let ack) = result { self.said = ack }
+            done(result)
+        }
+    }
+
+    /// Runs an ask on a connection bound by its hello: now, or once there is one.
+    private func enqueue(_ event: String, _ done: @escaping (Result<JSON, Error>) -> Void, _ run: @escaping (SocketIOClient) -> Void) {
         idle?.cancel()
         idle = nil
         // Asked only on a connection bound by its hello: one that dropped meanwhile (the client would hold
@@ -78,7 +107,7 @@ public final class DirectorySocket: VaultDirectory, SocketIOClientDelegate {
                 item.done(.failure(DirectoryError(event: item.event, code: "unavailable")))
                 if self.waiting.isEmpty, !self.bound { self.drop() }
             }
-            waiting.append((event, payload, done, timer!))
+            waiting.append((event, run, done, timer!))
             if client == nil {
                 let made = makeClient()
                 made.delegate = self
@@ -87,7 +116,7 @@ public final class DirectorySocket: VaultDirectory, SocketIOClientDelegate {
             }
             return
         }
-        send(client, event, payload, done)
+        run(client)
     }
 
     private func send(_ client: SocketIOClient, _ event: String, _ payload: JSON, _ done: @escaping (Result<JSON, Error>) -> Void) {
@@ -158,13 +187,14 @@ public final class DirectorySocket: VaultDirectory, SocketIOClientDelegate {
         send(client, "id:hello", hello) { [weak self] result in
             guard let self, self.client === client else { return }
             switch result {
-            case .success:
+            case .success(let ack):
                 self.bound = true
+                self.said = ack
                 let ready = self.waiting
                 self.waiting = []
                 for item in ready {
                     item.timer.cancel()
-                    self.send(client, item.event, item.payload, item.done)
+                    item.run(client)
                 }
             case .failure(let error):
                 // Not a device of the person's list (removed, suspended), or the directory away

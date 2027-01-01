@@ -155,10 +155,23 @@ public enum CallScreenModel {
         !state.pointer.asked && state.pointer.allowed && state.peerMedia.screen
     }
 
-    /// The row's third button: Flip camera while this side's camera sends, else the sound output
-    /// (a voice call, the camera off, a shared screen); the other one is in More.
-    public static func flipInRow(_ state: CallState) -> Bool {
-        state.camera && !state.screen
+    /// Flip camera shows (at the top, across from Minimise) while this side's camera sends.
+    public static func flipShown(_ state: CallState) -> Bool {
+        cameraSends(state) && !state.screen && state.phase != .ended
+    }
+
+    /// The sound's button, in the row in every call: with a headset or a car there a tap opens the
+    /// system's list of outputs; without one it turns the speaker on and off.
+    public static func routeChooser(_ state: CallState) -> Bool {
+        state.routes.contains(.bluetooth) || state.routes.contains(.wired)
+    }
+
+    /// The sign on the sound's button (an SF Symbol): a headset's while the sound goes to one.
+    public static func routeSymbol(_ route: AudioRoute) -> String {
+        switch route {
+        case .bluetooth, .wired: return "headphones"
+        case .earpiece, .speaker: return "speaker.wave.2.fill"
+        }
     }
 
     /// The camera's button shows on: this side's camera sends its picture. In voice only it shows off
@@ -201,6 +214,13 @@ public enum CallScreenModel {
     public static func pathBadge(_ state: CallState) -> PathBadge? {
         guard state.phase == .inCall, state.pathKnown else { return nil }
         return state.relayed ? .relayed : .direct
+    }
+
+    /// The path's explanation says that the call is encrypted and its connection checked: only while it is
+    /// (docs/design/e2ee.md 4.1.2), and never of a meeting, which is more people than the one checked.
+    public static func safe(_ state: CallState) -> CallText? {
+        guard state.phase == .inCall, state.meeting == nil, state.security == .verified else { return nil }
+        return CallText("path.safe")
     }
 
     /// The other person's microphone is off: a crossed-out microphone after their name.
@@ -263,7 +283,13 @@ public enum CallScreenModel {
 
     /// What the screen says as a call ends, or nil for an end it lets go quietly (moved to another
     /// window or device, answered elsewhere, cancelled, left).
-    public static func endText(_ reason: EndReason?, peerName: String?) -> CallText? {
+    public static func endText(_ state: CallState) -> CallText? {
+        // Stopped because its connection led to nobody of the other person's
+        if state.security == .refused, state.endReason == .connectFailed { return CallText("ended.unsafe") }
+        return endText(state.endReason, peerName: state.peer?.name)
+    }
+
+    static func endText(_ reason: EndReason?, peerName: String?) -> CallText? {
         let name = peerName ?? ""
         switch reason ?? .hangUp {
         case .moved, .cancelled, .answeredElsewhere, .left: return nil
@@ -301,9 +327,10 @@ public enum CallScreenModel {
         return state.camera || state.screen || ((state.peerMedia.camera || state.peerMedia.screen) && !state.audioOnly)
     }
 
-    /// The proximity sensor: on for a voice call at the ear, with the full screen showing.
+    /// The proximity sensor: on for a call at the ear, with the full screen showing; while a picture shows
+    /// only where the person chose the ear (the phone is looked at otherwise).
     public static func proximity(_ state: CallState, fullScreen: Bool) -> Bool {
-        fullScreen && onScreen(state.phase) && state.route == .earpiece && !showsPicture(state)
+        fullScreen && onScreen(state.phase) && state.route == .earpiece && (state.earChosen || !showsPicture(state))
     }
 
     /// The call's clock, `m:ss` or `h:mm:ss`, in the digits of the app's language (Arabic's own).

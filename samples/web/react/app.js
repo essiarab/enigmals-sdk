@@ -53,9 +53,9 @@ function Conversation({ me, peer }) {
     problem && h('p', { className: 'status', role: 'alert' }, `Not sent (${problem})`));
 }
 
-function MadeLink({ link, token }) {
+function MadeLink({ link, token, ownerKey }) {
   const left = useMsLeft(link.msLeft);
-  return h('li', null, h('a', { href: `/samples/web/guest.html#${token}`, target: '_blank' }, 'The link'), ` rings you for ${Math.ceil(left / 1000)} s more, from anyone who opens it`);
+  return h('li', null, h('a', { href: `/samples/web/guest.html#${token}${ownerKey ? `.${ownerKey}` : ''}`, target: '_blank' }, 'The link'), ` rings you for ${Math.ceil(left / 1000)} s more, from anyone who opens it`);
 }
 
 function Links() {

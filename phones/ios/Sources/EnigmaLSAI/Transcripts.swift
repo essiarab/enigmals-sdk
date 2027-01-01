@@ -282,11 +282,33 @@ public final class TranscriptStore {
         guard let source = url(id), let open = Self.readSealed(id: id, at: source, sealer: sealer),
               let json = JSON.parse(open), let transcript = StoredTranscript(json: json), transcript.id == id else { return nil }
         if let end = transcript.endsAt, end <= now() {
-            // At its end, no tombstone: another device may have kept it (on-device-ai.md 22.3)
+            // At its end, no removal: another device may have kept it (on-device-ai.md 22.3)
+            tellEnd(of: transcript)
             delete(id)
             return nil
         }
         return transcript
+    }
+
+    /// At its end: where the person had turned its keep off (or its summary's, which goes with it), a tombstone
+    /// says so. The vault may have it as kept still, and nothing else says otherwise once it is gone here.
+    /// One whose disappearing time came is gone for good, as one removed: this device may be the only one
+    /// that knows it.
+    private func tellEnd(of transcript: StoredTranscript) {
+        let vault = transcript.vault
+        var tombs: [String] = []
+        func over(_ cap: Double?) -> Bool { cap.map { $0 <= now() } ?? false }
+        if over(transcript.disappearsAt), vault.sv > 0 || vaultState.known {
+            tombs.append(transcript.id)
+        } else if !transcript.pinned, vault.keptAt > 0, vault.sv > 0 || vaultState.known {
+            tombs.append(NotesCatalogue.endName(transcript.id, keptAt: vault.keptAt))
+        }
+        if let summary = transcript.summary, let mark = vault.summary, over(mark.cap), mark.sv > 0 || vaultState.known {
+            tombs.append(mark.id ?? summary.id)
+        } else if let summary = transcript.summary, let mark = vault.summary, !mark.kept, mark.keptAt > 0, mark.sv > 0 || vaultState.known {
+            tombs.append(NotesCatalogue.endName(mark.id ?? summary.id, keptAt: mark.keptAt))
+        }
+        vaultState.tomb(tombs)
     }
 
     /// Every transcript still in its time, newest first; those whose time ended are deleted first.
@@ -341,7 +363,7 @@ public final class TranscriptStore {
 
     /// Its summary, made here (a new content for the vault) or taken away. A summary that replaces
     /// another leaves the one before in the vault as the web does (another device may keep it; it ends
-    /// by its own time): the phone holds the newest only.
+    /// by its own time, or with the transcript while that is kept): the phone holds the newest only.
     public func setSummary(_ id: String, _ summary: Summary?) throws {
         guard var transcript = read(id) else { return }
         if let summary {
@@ -378,7 +400,9 @@ public final class TranscriptStore {
 
 /// The vault's state beside the transcripts (sealed under their key, in `vault.state`): the notes the
 /// person removed here that the vault has still to drop (sync.js's tombstones), what this device saw
-/// of each vault name (vault.js `seen`: a rolled-back blob is refused), and which backup key it was
+/// of each vault name (vault.js `seen`: the numbers only rise), what it heard of the directory
+/// (`heard`), what the list last said was removed (notes.js `wereGone`), the blobs of
+/// notes that went which the vault has still (`leftBlobs`), and which backup key it was
 /// for: another key (the person's keys were reset: a new generation, a vault of its own) starts it
 /// afresh, as nothing crosses generations (on-device-ai.md 22.3, "Start fresh").
 public final class NotesVaultState: VaultMemory {
@@ -388,6 +412,9 @@ public final class NotesVaultState: VaultMemory {
     private var loaded = false
     private var tombs: [String: Double] = [:]
     private var names: [String: VaultSeen] = [:]
+    private var word = VaultHeard()
+    private var gone: [String: Double] = [:]
+    private var left: [String: Int] = [:]
     private var key: String?
     private static let id = "vault-state"
 
@@ -407,13 +434,19 @@ public final class NotesVaultState: VaultMemory {
             NoteHead.whole(item["rev"], in: 0...NoteHead.safeInteger).map { VaultSeen(rev: $0, bound: item["bound"]?.bool ?? false) }
         }
         key = json["key"]?.string
+        word = VaultHeard(to: json["to"]?.bool ?? false, restored: NoteHead.whole(json["restored"], in: 0...NoteHead.safeInteger) ?? 0,
+                          joined: NoteHead.whole(json["joined"], in: 0...NoteHead.safeInteger) ?? 0)
+        gone = (json["gone"]?.object ?? [:]).compactMapValues { $0.number }
+        left = (json["left"]?.object ?? [:]).compactMapValues { NoteHead.whole($0, in: 0...NoteHead.safeInteger) }
     }
 
     private func save() {
         let json = JSON.fields([
             ("tombs", .object(tombs.mapValues(JSON.number))),
             ("seen", .object(names.mapValues { .object(["rev": .number(Double($0.rev)), "bound": .bool($0.bound)]) })),
-            ("key", key.map(JSON.string))
+            ("key", key.map(JSON.string)), ("to", .bool(word.to)), ("restored", .number(Double(word.restored))),
+            ("joined", .number(Double(word.joined))), ("gone", .object(gone.mapValues(JSON.number))),
+            ("left", .object(left.mapValues { .number(Double($0)) }))
         ])
         try? TranscriptStore.writeSealed(Data(json.serialized().utf8), id: NotesVaultState.id, to: url, folder: folder, sealer: sealer)
     }
@@ -434,7 +467,11 @@ public final class NotesVaultState: VaultMemory {
         }
     }
 
-    /// The notes removed here the vault has still to drop.
+    /// Whether it is for a backup key: the backup was on here, and the vault may hold what this device put.
+    var known: Bool { locked { key != nil } }
+
+    /// What the vault's list has still to be told: the ids of notes removed here, the names of ends
+    /// (`NotesCatalogue.endName`).
     public func tombIds() -> [String] { locked { tombs.keys.sorted() } }
 
     public func buried(_ ids: [String]) {
@@ -456,6 +493,8 @@ public final class NotesVaultState: VaultMemory {
             if key != nil {
                 names = [:]
                 tombs = [:]
+                gone = [:]
+                left = [:]
             }
             key = mark
             save()
@@ -466,12 +505,47 @@ public final class NotesVaultState: VaultMemory {
         locked {
             tombs = [:]
             names = [:]
+            word = VaultHeard()
+            gone = [:]
+            left = [:]
             key = nil
             loaded = false
         }
     }
 
+    /// What the vault's list last said was removed, and when: an older list brings none of it back.
+    public func wereGone() -> [String: Double] { locked { gone } }
+
+    public func keepGone(_ list: [String: Double]) {
+        locked {
+            guard gone != list else { return }
+            gone = list
+            save()
+        }
+    }
+
+    /// Blobs of notes that went, by their names, with their numbers: the vault has them still.
+    public func leftBlobs() -> [String: Int] { locked { left } }
+
+    public func keepLeftBlobs(_ blobs: [String: Int]) {
+        locked {
+            guard left != blobs else { return }
+            left = blobs
+            save()
+        }
+    }
+
     // MARK: - VaultMemory
+
+    public func heard() -> VaultHeard { locked { word } }
+
+    public func hear(_ heard: VaultHeard) {
+        locked {
+            guard word != heard else { return }
+            word = heard
+            save()
+        }
+    }
 
     public func seen(_ name: String) -> VaultSeen { locked { names[name] ?? VaultSeen(rev: 0, bound: false) } }
 

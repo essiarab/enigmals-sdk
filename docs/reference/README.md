@@ -2,7 +2,7 @@
 
 Every contract between your app and EnigmaLS, with the version each is at: version 2 of the
 protocols, <!-- version: calls -->2.9<!-- /version --> of the calls' host interface and
-<!-- version: messaging -->2.12<!-- /version --> of messaging's. 2.0, served since release 0.10.0, and
+<!-- version: messaging -->2.13<!-- /version --> of messaging's. 2.0, served since release 0.10.0, and
 every minor version since are still served, as each minor version only adds. Version 1 ended with release 0.10.0: [versions.md](versions.md). Start with the [developer's guide](../guide.md) if you have not built
 anything yet; come here for the exact fields.
 
@@ -10,7 +10,7 @@ anything yet; come here for the exact fields.
 | Contract | Version served | Code |
 | :--- | :--- | :--- |
 | [Calls host interface](call-host.md) | 2.9 (`v: 2`) | `@essiarab/enigmals-host/calls/contract` |
-| [Messaging host interface](messaging-host.md) | 2.12 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
+| [Messaging host interface](messaging-host.md) | 2.13 (`v: 2`) | `@essiarab/enigmals-host/messaging/contract` |
 | [Key directory host interface](keys-host.md) | keys-2 (`v: 2`) | `@essiarab/enigmals-host/keys/contract` |
 | [Call protocol](call-protocol.md) | 2 | the web kit and the phone kits |
 | [Messaging protocol](messaging-protocol.md) | 2 | the web kit |

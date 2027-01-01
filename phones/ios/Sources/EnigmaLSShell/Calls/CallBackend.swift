@@ -94,6 +94,11 @@ struct CallPairing {
         return out
     }
 
+    /// The device key's public half, SPKI in base64url.
+    var publicKey: String? {
+        deviceKey.publicPoint().map { NativeSession.base64url(Data(NativeSession.p256SpkiHeader) + $0) }
+    }
+
     var token: String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -125,12 +130,14 @@ struct CallPairing {
 final class CallBackend {
     static let timeout: TimeInterval = 8
     let site: URL
+    let tenant: String
     private let signingPrefix: String
     private let pairing: CallPairing
     private let session: URLSession
 
     init(service: EnigmaLSConfiguration.Service, pairing: CallPairing) {
         site = service.restBase
+        tenant = service.tenant
         signingPrefix = service.signingPrefix
         self.pairing = pairing
         let configuration = URLSessionConfiguration.ephemeral
@@ -158,6 +165,23 @@ final class CallBackend {
         request.httpBody = Data(body.serialized().utf8)
         session.dataTask(with: request) { data, response, _ in
             done(NativeSession.read(status: (response as? HTTPURLResponse)?.statusCode ?? 0, body: data))
+        }.resume()
+    }
+
+    /// The call key's public half as the person's device list has it (SPKI, base64url), or nil: none.
+    var callKey: String? { pairing.publicKey }
+
+    /// The call key's signature, DER.
+    func sign(_ message: Data) -> Data? { pairing.deviceKey.sign(message) }
+
+    /// A person's entry of the key directory, with the session's `native-call` token; nil: not read. On the main queue.
+    func keys(of user: String, signal: URL?, token: String, done: @escaping (JSON?) -> Void) {
+        guard let url = CallKeys.directory(site: site, signal: signal, user: user) else { return done(nil) }
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpShouldHandleCookies = false
+        session.dataTask(with: request) { data, response, _ in
+            done(CallKeys.entry(status: (response as? HTTPURLResponse)?.statusCode ?? 0, body: data))
         }.resume()
     }
 

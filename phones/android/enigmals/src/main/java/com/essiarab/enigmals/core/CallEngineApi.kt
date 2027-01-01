@@ -167,6 +167,13 @@ data class CallState(
     val route: Route? = null,
     val routes: List<Route> = emptyList(),
     val meeting: Meeting? = null,
+    /**
+     * Whether the connection leads to the other person's own device (docs/design/e2ee.md 4.1.2): VERIFIED while each
+     * description it took was signed by one; UNCHECKED: not signed, or not checked (a screen then says nothing of it);
+     * REFUSED: one was signed by nobody of theirs, and the call was ended for it (CONNECT_FAILED), which a screen says;
+     * null: nothing taken yet, or an app whose person has no keys.
+     */
+    val security: CallSecurity? = null,
     /** AI on the phone in this call (captions made here, the transcript's question and marks): CallAi.kt. */
     val ai: AiCallState = AiCallState(),
 )

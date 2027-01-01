@@ -21,6 +21,7 @@ import com.essiarab.enigmals.EnigmalsConfig
 import com.essiarab.enigmals.JsonPost
 import com.essiarab.enigmals.PushStore
 import com.essiarab.enigmals.core.CallEngine
+import com.essiarab.enigmals.core.CallKeys
 import com.essiarab.enigmals.core.CallEngineApi
 import com.essiarab.enigmals.core.CaptionFeed
 import com.essiarab.enigmals.core.CodecProfile
@@ -50,6 +51,8 @@ import com.essiarab.enigmals.ring.CallInvite
 import com.essiarab.enigmals.ring.CallNotifications
 import com.essiarab.enigmals.R
 import java.util.concurrent.Executor
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -77,6 +80,10 @@ class CallService : Service() {
     private lateinit var handler: Handler
     private lateinit var scope: CoroutineScope
     private lateinit var http: OkHttpClient
+
+    /** Signing and checking a call's keys, off the call's own thread (the Keystore may take its time); what comes after the service's end is dropped. */
+    private val keysThread = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, LinkedBlockingQueue(), ThreadPoolExecutor.DiscardPolicy())
+    private val pins by lazy { CallPins.of(this, kitConfig.ids.keyAlias) }
     private var call: Run? = null
     /** The foreground types held (ForegroundTypes): set from the main thread and the call's. */
     @Volatile
@@ -355,13 +362,25 @@ class CallService : Service() {
             })
             socket = client
             val speech = SpeechApi(http, kitConfig.service.restBase, { token }, { config.language }) { handler.post(it) }
-            made = CallEngine(config, client, callMedia.peers(answer.iceServers), clock, speech, ServiceHost(), feed, ReachKit.port(this@CallService), ai)
+            made = CallEngine(config, client, callMedia.peers(answer.iceServers), clock, speech, ServiceHost(), feed, ReachKit.port(this@CallService), ai, keysOf(answer))
             answer.call?.let { made.setCallInfo(it) }
             engine = made
             handle.attach(made, callMedia)
             scope.launch { made.events.collect { event(it) } }
             scope.launch { made.state.collect { observe(it) } }
             client.connect()
+        }
+
+        /**
+         * What signs this call and checks the other side's (docs/design/e2ee.md 4.1.2), both people's lists asked for at
+         * once; null from a service that does not name this person yet, or on a phone without its call key.
+         */
+        private fun keysOf(answer: SessionAnswer): CallKeys? {
+            val me = answer.user ?: return null
+            val key = NativePairing.callKey(this@CallService) ?: return null
+            val reader = CallKeys.reader(http, CallKeys.base(kitConfig.service.restBase, answer.signal), { token }, post)
+            return CallKeys(kitConfig.service.tenant, me, CallKeys.keyOf(key), DeviceKey.signer(kitConfig.ids.keyAlias), reader, pins, clock, keysThread, post)
+                .also { it.prepare(answer.call?.peerId?.takeIf { invite?.guest != true }) }
         }
 
         private fun event(event: EngineEvent) {
@@ -592,6 +611,7 @@ class CallService : Service() {
         network?.let { cb -> runCatching { getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(cb) } }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) call?.finish(EndReason.HANG_UP)
         scope.cancel()
+        keysThread.shutdown()
         thread.quitSafely()
         super.onDestroy()
     }

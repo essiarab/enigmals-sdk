@@ -171,6 +171,16 @@ in the call screen, and the call shows in Android's call log. Your page, when it
 app (a Trusted Web Activity or a web view), can hand its calls to the phone's engine with the web
 kit's `createShell` ([web](web.md#5-call-links-meetings-phones)).
 
+**Signed calls** (0.34.0). The phone signs its calls and checks the other side's once your page put the phone's
+key on the person's device list. In a Trusted Web Activity, add the key to the address you launch, in its fragment:
+`CallKeyLink.fragment(context)` (`enigmals-twa`) answers `calldev=<key>`, or null where the phone is not paired for calls.
+The web kit takes it out of the address, and uses it only where the page's referrer is your app **and** it is the key this phone
+paired with: the `callKey` of the status answer your page gives its shell (`shell.noteStatus(await client.native.status({ token }), 'android')`).
+Where your server keeps its phones, its own status answer has to say that `callKey`. After a first pairing the key is used from the next start of the app on.
+An app with a web view of its own puts nothing in an address: its page asks the app over your bridge, and gives the key to the web kit
+with `createShell({ callKey: () => <the key> })`. The key is `NativePairing.callKey(context)` in the form `CallKeys.keyOf` writes, given only while `NativePairing.paired(context)`. Until then, and
+with a service from before 0.34.0, calls go on as before. `CallState.security` says `VERIFIED` or `UNCHECKED`; say nothing special of an unchecked one.
+
 ## Its sources
 
 Each artifact's sources jar is on Maven Central beside it, and the kit's sources are in the public

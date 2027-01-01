@@ -29,6 +29,13 @@ extension EnigmaLS {
         CallCenter.shared.pairingFields(token: pushToken)
     }
 
+    /// The public half of this iPhone's call key (SPKI, base64url), or nil until it is paired for calls: the
+    /// person's page puts it on their signed device list, and the calls this iPhone takes are then signed
+    /// and checked (docs/design/e2ee.md 4.1.2; the web kit's `callKey` asks for it).
+    public static var callKey: String? {
+        CallCenter.shared.callKey
+    }
+
     /// Places the call the host's page asked for (its one-time start code) natively, under CallKit.
     /// `done(false)`: it cannot be (not paired for calls, the service's setting off, the code refused,
     /// offline), and the host places it itself.

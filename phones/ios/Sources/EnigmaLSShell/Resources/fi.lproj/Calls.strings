@@ -53,6 +53,8 @@
 "ended.connectionLost" = "Yhteys katkesi eikä sitä voitu palauttaa. Puhelu on päättynyt.";
 "ended.noPath" = "Puhelua ei saatu yhdistettyä. Verkko tai VPN saattaa estää puhelut.";
 "ended.connectFailed" = "%@ ei päässyt puheluun: puhelun yhteyttä ei saatu muodostettua.";
+"ended.unsafe" = "Yhteys ei johtanut toisen henkilön laitteeseen, joten se katkaistiin. Yritä myöhemmin uudelleen.";
+"path.safe" = "Päästä päähän salattu. Yhteys on tarkistettu.";
 "ended.mediaFailed" = "%@ ei saanut kameraa tai mikrofonia käynnistettyä. Puhelu ei alkanut.";
 "notice.relayWarning" = "Tämä puhelu kulkee välityspalvelimen kautta ja päättyy pian: puheluilla välityspalvelimen kautta on aikaraja. Wi-Fi voi antaa suoran yhteyden ilman rajoitusta.";
 "notice.peerOnHold" = "%@ on toisessa puhelussa. Puhelu on pidossa, kunnes hän palaa.";

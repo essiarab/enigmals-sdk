@@ -4,7 +4,8 @@ import EnigmaLSCore
 /// The notes' names and formats in the person's vault, the web's byte for byte where a byte is read by
 /// another device (docs/design/on-device-ai.md 22.3; web/keys/engine/notes/sync.js, notes.js):
 ///
-///     ai/list         the catalogue: { v: 1, notes: { <id>: head }, gone: { <id>: when it was removed } }
+///     ai/list         the catalogue: { v: 1, notes: { <id>: head }, gone: { <id>: when it was removed,
+///                     end/<id>/<keptAt>: when it ended } }
 ///     ai/<id>/<k>     a transcript's chunk k: { lines: [{ at, who, text, lang?, n }] } of 200 lines,
 ///                     chunk 0 with the transcript's `meta`
 ///     ai/<id>/b       a summary's body (the object of 7.4)
@@ -16,7 +17,7 @@ public enum NotesVaultFormat {
     /// The notes' share of the vault (50 MB and 5,000 blobs for everything a person keeps there).
     public static let notesMax = 300
     public static let notesBytes = 16 * 1024 * 1024
-    /// Blobs put or got by one sync, at most (the directory allows 120 vault calls a minute).
+    /// Blobs put or got by one sync, at most, and those it deletes (the directory allows 120 vault calls a minute).
     public static let vaultCalls = 40
     /// How long a removal is remembered in the catalogue, and how many at most.
     public static let goneMs: Double = 60 * 24 * 3_600_000
@@ -147,6 +148,16 @@ public struct NoteHead: Equatable, Sendable {
         return ends.min()
     }
 
+    /// When it goes, its transcript known (notes.js `endOf`): a summary the person does not keep on its
+    /// own stays as long as the transcript they keep, and no longer than its own cap.
+    func until(beside transcript: NoteHead?) -> Double? {
+        guard !kept, let transcript, transcript.kept else { return until }
+        return [cap, transcript.cap].compactMap { $0 }.min()
+    }
+
+    /// Whether its end has not come; for a summary, with the transcript that carries it.
+    func lasts(_ at: Double, beside transcript: NoteHead? = nil) -> Bool { until(beside: transcript).map { $0 > at } ?? true }
+
     /// Two heads of one note joined (sync.js `joinHeads`): the newer content's fields, the later keep,
     /// the earliest end.
     public static func join(_ mine: NoteHead, _ theirs: NoteHead) -> NoteHead {
@@ -185,13 +196,45 @@ public enum NoteContent: Equatable, Sendable {
 public struct NotesCatalogue: Equatable, Sendable {
     /// The heads by id, as they came (one this device cannot read is kept as it is).
     public var notes: [String: JSON]
-    /// The notes removed or ended, with when.
+    /// The notes removed, by id, and those whose thirty days were over, as `end/<id>/<keptAt>` (sync.js
+    /// `END`), with when.
     public var gone: [String: Double]
+    private static let end = "end/"
 
     public init(_ value: JSON?) {
         notes = value?["notes"]?.object ?? [:]
         gone = (value?["gone"]?.object ?? [:]).compactMapValues { $0.number }
     }
+
+    /// The name in `gone` of a note whose thirty days were over, with the last choice to keep it or not
+    /// that was known then (0: none).
+    static func endName(_ id: String, keptAt: Double) -> String { "\(end)\(id)/\(JSON.number(keptAt).serialized())" }
+
+    /// The note an end's name is of, and the choice in it; nil for a removal's (an id).
+    private static func endOf(_ name: String) -> (id: String, keptAt: Double)? {
+        guard isEnd(name) else { return nil }
+        let parts = name.split(separator: "/", omittingEmptySubsequences: false)
+        return parts.count == 3 ? (String(parts[1]), Double(parts[2]) ?? 0) : nil
+    }
+
+    static func isEnd(_ name: String) -> Bool { name.hasPrefix(end) }
+
+    /// The ends that `gone` tells of: by the note's id, the last choice to keep it or not that was known then.
+    static func ends(_ gone: [String: Double]) -> [String: Double] {
+        Dictionary(gone.keys.compactMap(NotesCatalogue.endOf), uniquingKeysWith: max)
+    }
+
+    /// A removal outlasts what is told of an end.
+    mutating func removalsOutlastEnds() {
+        for (name, when) in gone {
+            guard let end = NotesCatalogue.endOf(name), let removed = gone[end.id] else { continue }
+            gone[end.id] = max(removed, when)
+            gone[name] = nil
+        }
+    }
+
+    /// Whether it says nothing of a note: neither listed nor removed.
+    func lacks(_ id: String) -> Bool { notes[id] == nil && gone[id] == nil }
 
     public func head(_ id: String) -> NoteHead? { notes[id].flatMap { NoteHead(listed: $0, id: id) } }
 

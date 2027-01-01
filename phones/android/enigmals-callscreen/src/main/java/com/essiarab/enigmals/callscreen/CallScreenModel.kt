@@ -3,6 +3,7 @@ package com.essiarab.enigmals.callscreen
 import com.essiarab.enigmals.callscreen.R
 // The kit core's words (a ring's, shared with its notifications)
 import com.essiarab.enigmals.R as KitR
+import com.essiarab.enigmals.core.CallSecurity
 import com.essiarab.enigmals.core.CallState
 import com.essiarab.enigmals.core.CaptionLine
 import com.essiarab.enigmals.core.EndReason
@@ -62,6 +63,8 @@ data class CallScreenSpec(
     val captionNote: ScreenText?,
     /** The badge beside the other person's name: the call's path, none while it connects or is not known yet. */
     val path: PathUi?,
+    /** The path's explanation says that the call is encrypted and its connection checked: only while it is (docs/design/e2ee.md 4.1.2). */
+    val safe: Boolean,
     val pointer: PointerUi,
     val group: GroupUi?,
     /** Set once the call ended: said, then the screen closes. */
@@ -150,9 +153,10 @@ object CallScreenModel {
             captions = if (live && state.captions.shown) captionLines(state.captions.lines, state.captions.translation) else emptyList(),
             captionNote = if (live && state.captions.shown) captionNote(state, name) else null,
             path = if (state.phase == Phase.IN_CALL) state.relayed?.let { if (it) PathUi.RELAY else PathUi.DIRECT } else null,
+            safe = live && state.meeting == null && state.security == CallSecurity.VERIFIED,
             pointer = pointer(state),
             group = state.meeting?.let { if (it.waitingForPage) GroupUi.WAITING else GroupUi.JOINING },
-            ended = if (state.phase == Phase.ENDED) endText(state.endReason, incoming, name) else null,
+            ended = if (state.phase == Phase.ENDED) ended(state, incoming, name) else null,
             video = video,
             cameraSends = state.camera && !state.audioOnly,
             canFlip = state.camera && !state.screen,
@@ -269,6 +273,10 @@ object CallScreenModel {
         state.pointer.asked -> PointerUi.WAITING
         else -> PointerUi.ASK
     }
+
+    /** A call that was stopped because its connection led to nobody of the other person's says that; any other, its reason. */
+    private fun ended(state: CallState, incoming: Boolean, name: String): ScreenText? =
+        if (state.security == CallSecurity.REFUSED && state.endReason == EndReason.CONNECT_FAILED) ScreenText.Res(R.string.enigmals_callEndedUnsafe) else endText(state.endReason, incoming, name)
 
     /** What an ended call says; null closes the screen at once (one's own decline, an empty end). */
     fun endText(reason: EndReason?, incoming: Boolean, name: String): ScreenText? = when (reason) {

@@ -100,7 +100,8 @@ it only from a page served from an origin your tenant lists. For a session you h
 - **A pair room for a context of yours** (calls 2.2, from release 0.13.0): two people who see each
   other with nothing ringing and no call lock (a practice session, an appointment). Your `room`
   callback answers each entry (`kind: 'pair'`, your `context`) and the name the other side sees;
-  the kit's `usePairRoom` does the rest. Pair rooms are off for a tenant until the service's
+  the kit's `usePairRoom` does the rest. Tell it whom the person meets (`person`, from 0.34.0), and each
+  side's connection is signed and checked. Pair rooms are off for a tenant until the service's
   operator switches them on (a host of 2.0 or 2.1 is never asked `kind: 'pair'`); until then an
   entry is refused `not_enabled`. As in any peer-to-peer call, each browser learns the other's
   network addresses (the ICE candidates pass through the service, which sees them too): the other
@@ -133,7 +134,7 @@ it only from a page served from an origin your tenant lists. For a session you h
 
 **3. The callbacks.** The service asks your server, on your internal network, what only you know:
 `POST <your host>/internal/call-host/v2/<name>` and `/internal/msg-host/v2/<name>` (the
-calls' host interface <!-- version: calls -->2.9<!-- /version --> and messaging's <!-- version: messaging -->2.12<!-- /version -->,
+calls' host interface <!-- version: calls -->2.9<!-- /version --> and messaging's <!-- version: messaging -->2.13<!-- /version -->,
 `v: 2` in every message), JSON both ways, with a host token in `Authorization: Bearer` that you check with `verifyHostToken`. The sample answers:
 
 | Callback | The question | The sample's answer |
@@ -246,7 +247,9 @@ What is sealed and how: [the security overview](security-overview.md).
 
 **Call links** (`client.links`, `createLinkGuest`): a person makes a link that rings them for a few
 minutes from anyone who opens it; the guest has no account. The link's token is the kit's, its
-address on your site is yours (the samples' `guest.html#<token>`).
+address on your site is yours (the samples' `guest.html#<token>.<ownerKey>`). Keep `ownerKey` after the `#`: with
+it the guest's page can check that the call reached the link's maker
+([web quickstart](quickstart/web.md)).
 
 **Your phone app** (`createShell`): when your site runs inside your own iPhone or Android app, the
 bridge hands two-person calls to the app's native call engine, holds a ring the app takes, and

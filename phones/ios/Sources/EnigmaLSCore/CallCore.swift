@@ -150,7 +150,18 @@ public final class CallCore: CallEngine {
     public private(set) var placed = false
 
     private let scheduler: CallScheduler
+    /// What the engine sends goes in its order, its descriptions signed where the phone has the person's keys.
     private let signalling: CallSignalling
+    private let signed: SignedCalls?
+    /// The description whose event is being heard now, for the connection that takes it (`take`)
+    private var hearing: Heard?
+    /// The descriptions the current connection took that were not checked, and whether it took any
+    private var doubted: [Heard] = []
+    private var taken = false
+    /// Which call this is: a description of one that is over ends no other
+    private var era = 0
+    /// Closed for good: nothing is heard any more
+    private var closed = false
     private let host: CallHost
     private let speech: SpeechRoute
     private let app: String
@@ -243,12 +254,16 @@ public final class CallCore: CallEngine {
     private var pathTimers: [CallTimer] = []
 
     /// `app`: the shell's tag on `call-user` and `answer-call` (`ios`); `foreground`: the app is in
-    /// front now (the camera may run); `hop`: moves a caption piece from the audio thread to the
-    /// engine's queue.
+    /// front now (the camera may run); `identity`: the person's keys, offers and answers signed and
+    /// checked (docs/design/e2ee.md 4.1.2; nil: every call as before the signatures); `hop`: moves a
+    /// caption piece from the audio thread to the engine's queue.
     public init(scheduler: CallScheduler, signalling: CallSignalling, host: CallHost, speech: SpeechRoute,
-                app: String = "ios", foreground: Bool, hop: @escaping (@escaping () -> Void) -> Void = { $0() }) {
+                app: String = "ios", foreground: Bool, identity: CallIdentity? = nil,
+                hop: @escaping (@escaping () -> Void) -> Void = { $0() }) {
         self.scheduler = scheduler
-        self.signalling = signalling
+        let signed = identity.map { SignedCalls(socket: signalling, identity: $0, scheduler: scheduler) }
+        self.signed = signed
+        self.signalling = signed ?? signalling
         self.host = host
         self.speech = speech
         self.app = app
@@ -258,7 +273,13 @@ public final class CallCore: CallEngine {
         captionAudio.onPiece = { [weak self] piece in
             hop { self?.transcribe(piece) }
         }
+        signed?.hear = { [weak self] in self?.hear($0, $1, $2) }
+        signed?.refused = { [weak self] in self?.refuse($0, $1) }
+        signed?.late = { [weak self] in self?.foundLate($0, $1) }
     }
+
+    /// The app is done with this engine: an event still being checked is not heard, and rings nothing.
+    public func close() { closed = true }
 
     private var peerId: String? { state.peer?.id }
     private var busy: Bool { ![.idle, .ended, .incomingRinging].contains(state.phase) }
@@ -494,7 +515,10 @@ public final class CallCore: CallEngine {
         sendPointer(["t": .string(tap ? "ping" : "move"), "x": .number(round(x)), "y": .number(round(y))])
     }
 
-    public func setRoute(_ route: AudioRoute) { host.setRoute(route) }
+    public func setRoute(_ route: AudioRoute) {
+        state.earChosen = route == .earpiece
+        host.setRoute(route)
+    }
 
     /// Shell: the person's place goes to the app's page, which rejoins the call and opens its Add
     /// someone (app-shell-calls.md 9.6 A); this side lets go on the `call-moved` that follows. The app
@@ -577,10 +601,14 @@ public final class CallCore: CallEngine {
         signalling.emit("call-alive", ["to": .string(peerId)], ack: nil)
     }
 
-    /// The audio route the system reports now, and the ones there are.
-    public func routeChanged(_ route: AudioRoute, available: [AudioRoute]) {
-        state.route = route
-        state.routes = available
+    /// The audio route the system reports now, and the ones there are; `name`: the output's, which changes
+    /// alone from one headset to another.
+    public func routeChanged(_ route: AudioRoute, available: [AudioRoute], name: String? = nil) {
+        var next = state
+        next.route = route
+        next.routes = available
+        next.routeName = name
+        state = next
     }
 
     /// The socket connected (again): the call's heartbeat names it at once, the other side is asked
@@ -607,7 +635,78 @@ public final class CallCore: CallEngine {
 
     // MARK: - From the server
 
-    public func receive(_ event: String, _ data: JSON) {
+    /// One event from the socket. With the person's keys an offer or an answer is checked first, and what
+    /// comes after it waits for it (3 s at the most): `after` runs once this one was heard, or refused.
+    public func receive(_ event: String, _ data: JSON, after: (() -> Void)? = nil) {
+        if let signed { return signed.receive(event, data, after: after) }
+        hear(event, data, nil)
+        after?()
+    }
+
+    /// An event in its turn, its description checked by now.
+    private func hear(_ event: String, _ data: JSON, _ description: Heard?) {
+        guard !closed else { return }
+        hearing = description
+        heard(event, data)
+        hearing = nil
+        // A ring starts a call: its era is the one after its event
+        description?.era = era
+    }
+
+    // MARK: - Whether the other side is who the service says (SignedCalls)
+
+    /// The connection takes the other side's description: every one goes through here, so that a call is
+    /// called checked by what its connection runs on, and by nothing else the service sent. One that was
+    /// not checked counts from before it is applied, until that very one is checked after all (`foundLate`).
+    private func take(_ link: PeerLink, _ description: SessionDescription, done: @escaping (Error?) -> Void) {
+        if let hearing {
+            taken = true
+            if hearing.security != .verified, !doubted.contains(where: { $0 === hearing }) { doubted.append(hearing) }
+            secured()
+        }
+        link.setRemote(description, done: done)
+    }
+
+    private func secured() {
+        guard state.security != .refused else { return }
+        state.security = !doubted.isEmpty ? .unchecked : taken ? .verified : nil
+    }
+
+    /// A description that was heard as not checked is checked now; one of a call that is over ends no other.
+    private func foundLate(_ description: Heard, _ security: CallSecurity) {
+        guard !closed, description.security == .unchecked else { return }
+        description.security = security
+        if security == .verified {
+            guard doubted.contains(where: { $0 === description }) else { return }
+            doubted.removeAll { $0 === description }
+            secured()
+        } else if description.era == era, state.phase != .idle, state.phase != .ended {
+            refuse(description.event, description.data)
+        }
+    }
+
+    /// A description that is not its person's: nothing connects by it, and a call or a ring with them ends,
+    /// saying why.
+    private func refuse(_ event: String, _ data: JSON) {
+        guard !closed, let from = data["from"]?.string else { return }
+        let on = state.phase != .idle && state.phase != .ended
+        let theirs = on && from == peerId
+        // Of a call that is over, or of nobody this phone is in a call with: nothing to stop
+        guard theirs || event == "incoming-call" else { return }
+        signalling.emit("hang-up", ["to": .string(from), "reason": .string(EndReason.connectFailed.rawValue)], ack: nil)
+        guard !on || theirs else { return }
+        if let meeting = state.meeting { signalling.emit("meeting-leave", ["callId": .string(meeting.callId)], ack: { _ in }) }
+        if !on {
+            // A ring that never rang here: who it said it was, for what the phone says of it
+            fresh()
+            state.peer = CallPeer(id: from, name: setup.peerName ?? "", guest: false)
+            state.media = CallMedia(wire: data["media"]?.string ?? "video")
+        }
+        state.security = .refused
+        if !on || state.phase == .incomingRinging { ringOver(.connectFailed) } else { end(.connectFailed) }
+    }
+
+    private func heard(_ event: String, _ data: JSON) {
         if let sid = signalling.socketId { ownSids.insert(sid) }
         let from = data["from"]?.string
         let fromPeer = from != nil && from == peerId
@@ -889,6 +988,10 @@ public final class CallCore: CallEngine {
         let made = host.makeLink(iceServers: setup.iceServers, relayOnly: relayOnly)
         made.delegate = self
         link = made
+        // What the connection before it took says nothing of this one
+        doubted = []
+        taken = false
+        secured()
         voices = Voices()
         // A new connection's data channel opens anew; its hello goes then
         dataOpen = false
@@ -956,7 +1059,7 @@ public final class CallCore: CallEngine {
 
     private func setRemote(_ description: SessionDescription, then: (() -> Void)? = nil) {
         guard let link else { return }
-        link.setRemote(description) { [weak self, weak link] error in
+        take(link, description) { [weak self, weak link] error in
             guard let self, let link, link === self.link, error == nil else { return }
             let waiting = self.queued
             self.queued = []
@@ -1030,7 +1133,7 @@ public final class CallCore: CallEngine {
         // A call that was up gives its new link reconnectLimitMs too: one whose other side went before
         // it came up (a crashed app's) never said it was lost, and the call stayed open
         if up, let peerId { limitLoss(peerId) }
-        link.setRemote(offer) { [weak self, weak link] error in
+        take(link, offer) { [weak self, weak link] error in
             guard let self, let link, link === self.link, error == nil else { return }
             // The offer made the answering side's sections: the tracks go on them now
             self.sendTracks()
@@ -1046,7 +1149,7 @@ public final class CallCore: CallEngine {
         }
         // A restart: every path from it on (a connection that started on the relay alone)
         openAllPaths()
-        link.setRemote(offer) { [weak self, weak link] error in
+        take(link, offer) { [weak self, weak link] error in
             guard let self, let link, link === self.link, error == nil else { return }
             self.answerOffer(reply: "renegotiate-answer")
         }
@@ -1382,11 +1485,16 @@ public final class CallCore: CallEngine {
     /// A new call starts from a clean state (the peer's, the media's and the clock's of the last go).
     private func fresh() {
         cleanup()
+        era += 1
+        doubted = []
+        taken = false
         let route = state.route
         let routes = state.routes
+        let routeName = state.routeName
         state = CallState()
         state.route = route
         state.routes = routes
+        state.routeName = routeName
         callId = nil
         ringCallId = nil
         placed = false

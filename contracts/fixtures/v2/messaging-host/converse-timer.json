@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.13",
+  "kind": "callback",
+  "name": "converse",
+  "case": "timer",
+  "title": "A team's group whose lead may say after how long its messages go",
+  "notes": "2.13: a member's `can` may hold `timer`: they say after how long the messages sent from then on go (`conv:timer`: a day, a week, a month, or never), for everybody in the conversation. Where no member has it, nobody can. The time itself is no part of the roster: the service keeps it, and tells the members' devices. A service before 2.13 refuses a roster that names it.",
+  "request": {
+    "v": 2,
+    "from": "emp_Ana-01",
+    "key": "group:team-9",
+    "context": {
+      "team": "team-9"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "allow": true,
+    "key": "group:team-9",
+    "kind": "group",
+    "members": [
+      {
+        "id": "emp_Ana-01",
+        "state": "in",
+        "can": [
+          "send",
+          "attach",
+          "timer"
+        ],
+        "from": "start"
+      },
+      {
+        "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "state": "in",
+        "can": [
+          "send",
+          "attach"
+        ],
+        "from": "start"
+      }
+    ],
+    "context": {
+      "team": "team-9"
+    },
+    "policy": {
+      "maxMembers": 4,
+      "leaseS": 86400
+    },
+    "rosterRev": 1764460900000
+  }
+}

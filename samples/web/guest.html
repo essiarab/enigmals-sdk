@@ -17,12 +17,16 @@
   </main>
   <script type="module">
     // A guest has no account: the link's token, from the address, is all it needs. The call itself
-    // is the call engine's (calls/engine); this page shows the guest's side up to the ring.
+    // is the call engine's (calls/engine); this page shows the guest's side up to the ring. What follows
+    // the token is the hash of the maker's key: give the engine
+    // `identity: guestIdentity({ ownerKey, guest: started.guestId })` (keys/engine/identity/guest.js), and it
+    // checks that the call reaches them with nobody in between.
     import { createLinkGuest } from '/web/client/dist/index.js';
     import { io } from '/vendor/socket.io.js';
 
     const config = await (await fetch('/config')).json();
-    const guest = createLinkGuest({ url: config.service.url, link: location.hash.slice(1), io });
+    const [token] = location.hash.slice(1).split('.');
+    const guest = createLinkGuest({ url: config.service.url, link: token, io });
     const said = document.getElementById('said');
     const link = await guest.describe().catch(() => null);
     if (!link || (link.state !== 'open' && link.state !== 'rejoin')) {

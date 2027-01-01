@@ -53,6 +53,8 @@
 "ended.connectionLost" = "The connection was lost and could not be restored. The call has ended.";
 "ended.noPath" = "The call could not connect. Your network or a VPN may be blocking calls.";
 "ended.connectFailed" = "%@ could not join: the call's connection could not be made.";
+"ended.unsafe" = "The connection did not lead to a device of the other person, so it was stopped. Please try again later.";
+"path.safe" = "End-to-end encrypted. The connection is checked.";
 "ended.mediaFailed" = "%@ could not start their camera or microphone. The call did not start.";
 "notice.relayWarning" = "This call goes through a relay and ends soon: calls through a relay have a time limit. Wi-Fi may give a direct connection with no limit.";
 "notice.peerOnHold" = "%@ is on another call. The call is on hold until they come back.";

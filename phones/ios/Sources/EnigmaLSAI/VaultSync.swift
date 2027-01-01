@@ -149,4 +149,6 @@ final class GatedMemory: VaultMemory {
     func seen(_ name: String) -> VaultSeen { state.seen(name) }
     func remember(_ name: String, _ seen: VaultSeen) { if !closed { state.remember(name, seen) } }
     func forget(_ names: [String]) { if !closed { state.forget(names) } }
+    func heard() -> VaultHeard { state.heard() }
+    func hear(_ heard: VaultHeard) { if !closed { state.hear(heard) } }
 }

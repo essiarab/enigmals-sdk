@@ -38,7 +38,7 @@ data class EngineConfig(
  */
 class CallEngine(
     private val config: EngineConfig,
-    private val signal: Signal,
+    private val socket: Signal,
     private val peers: PeerFactory,
     private val clock: Clock,
     private val speech: SpeechPort,
@@ -52,7 +52,24 @@ class CallEngine(
      * transcript made here. With it the speech route is never used; without it a call has none.
      */
     private val ai: CallAiFactory? = null,
+    /** The person's keys: offers and answers signed and checked (docs/design/e2ee.md 4.1.2). Without them every call is as before the signatures. */
+    identity: CallIdentity? = null,
 ) : CallEngineApi {
+    private val signed = identity?.let { SignedCalls(socket, it, clock, ::hear, ::refuse, ::foundLate) }
+
+    /** What the engine sends goes in its order, its descriptions signed where the phone has the person's keys. */
+    private val signal: Signal = signed ?: socket
+
+    /** The description whose event is being heard now, for the connection that takes it ([take]). */
+    private var hearing: Heard? = null
+
+    /** The descriptions the current connection took that were not checked, and whether it took any. */
+    private val doubted = HashSet<Heard>()
+    private var taken = false
+
+    /** Which call this is: a description of one that is over ends no other. */
+    private var era = 0
+
     private val stateFlow = MutableStateFlow(CallState())
     private val eventFlow = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 64)
     override val state: StateFlow<CallState> = stateFlow.asStateFlow()
@@ -556,6 +573,22 @@ class CallEngine(
 
     /** One event from the socket. Unknown events and malformed payloads are dropped. */
     fun onEvent(event: String, data: JSONObject) {
+        signed?.receive(event, data) ?: hear(event, data, null)
+    }
+
+    /** An event in its turn, its description checked by now. */
+    private fun hear(event: String, data: JSONObject, description: Heard?) {
+        hearing = description
+        try {
+            heard(event, data)
+        } finally {
+            hearing = null
+        }
+        // A ring starts a call: its era is the one after its event
+        description?.era = era
+    }
+
+    private fun heard(event: String, data: JSONObject) {
         when (event) {
             "incoming-call" -> incoming(data)
             "call-joined" -> joinedCall(data)
@@ -603,6 +636,57 @@ class CallEngine(
         }
     }
 
+    // ---- whether the other side is who the service says (SignedCalls.kt) ----
+
+    /**
+     * The connection takes the other side's description: every one goes through here, so that a call is called checked by
+     * what its connection runs on, and by nothing else the service sent. One that was not checked counts from before it is
+     * applied, until that very one is checked after all ([foundLate]).
+     */
+    private fun take(port: PeerPort, description: Sdp, done: (Boolean) -> Unit) {
+        val from = hearing ?: return port.setRemote(description, done)
+        taken = true
+        if (from.security != CallSecurity.VERIFIED) doubted.add(from)
+        secured()
+        port.setRemote(description, done)
+    }
+
+    private fun secured() {
+        if (s.security == CallSecurity.REFUSED) return
+        val now = if (doubted.isNotEmpty()) CallSecurity.UNCHECKED else if (taken) CallSecurity.VERIFIED else null
+        if (s.security != now) stateFlow.update { it.copy(security = now) }
+    }
+
+    /** A description that was heard as not checked is checked now; one of a call that is over ends no other. */
+    private fun foundLate(description: Heard, security: CallSecurity) {
+        if (description.security != CallSecurity.UNCHECKED) return
+        description.security = security
+        if (security == CallSecurity.VERIFIED) {
+            if (doubted.remove(description)) secured()
+        } else if (description.era == era && s.phase != Phase.IDLE && s.phase != Phase.ENDED) {
+            refuse(description.event, description.data)
+        }
+    }
+
+    /** A description that is not its person's: nothing connects by it, and a call or a ring with them ends, saying why. */
+    private fun refuse(event: String, data: JSONObject) {
+        val from = data.optString("from")
+        val on = s.phase != Phase.IDLE && s.phase != Phase.ENDED
+        val theirs = on && from == s.peer?.id
+        // Of a call that is over, or of nobody this phone is in a call with: nothing to stop
+        if (!theirs && event != "incoming-call") return
+        signal.emit("hang-up", JSONObject().put("to", from).put("reason", EndReason.CONNECT_FAILED.wire))
+        if (on && !theirs) return
+        s.meeting?.let { signal.emit("meeting-leave", JSONObject().put("callId", it.callId)) }
+        if (!on) {
+            // A ring that never rang here: who it said it was, for what the phone says of it
+            reset()
+            stateFlow.value = CallState(peer = Peer(from, host.nameOf(from).orEmpty()), media = Media.of(data.optString("media")))
+        }
+        stateFlow.update { it.copy(security = CallSecurity.REFUSED) }
+        if (!on || s.phase == Phase.INCOMING_RINGING) ringOver(EndReason.CONNECT_FAILED) else end(EndReason.CONNECT_FAILED)
+    }
+
     private fun fromPeer(data: JSONObject): Boolean = s.peer != null && data.optString("from") == s.peer?.id
 
     private fun peer(data: JSONObject): String = data.optString("from")
@@ -641,8 +725,8 @@ class CallEngine(
         theirReach = Reach.of(data.opt("reach"))
         val port = newPeer(first = true)
         port.preferVideoCodec(use)
-        port.setRemote(offer) { ok ->
-            if (pc !== port || !ok) return@setRemote
+        take(port, offer) { ok ->
+            if (pc !== port || !ok) return@take
             remoteSet = true
             flushCandidates(port)
             if (data.optBoolean("early")) {
@@ -669,8 +753,8 @@ class CallEngine(
         // came up (a crashed app's) never said it was lost, and the call stayed open
         if (s.phase == Phase.IN_CALL && lostSince == 0L) limitLoss(peer)
         port.preferVideoCodec(use)
-        port.setRemote(offer) { ok ->
-            if (pc !== port || !ok) return@setRemote
+        take(port, offer) { ok ->
+            if (pc !== port || !ok) return@take
             remoteSet = true
             flushCandidates(port)
             // After the offer made the transceivers (a rejoin's new connection): before, nothing would be sent
@@ -710,8 +794,8 @@ class CallEngine(
         if (remoteSet) return
         remoteSet = true
         if (early) theirEarly = answer.sdp
-        port.setRemote(answer) { ok ->
-            if (!ok || pc !== port) return@setRemote
+        take(port, answer) { ok ->
+            if (!ok || pc !== port) return@take
             flushCandidates(port)
             resendCandidates()
             exchanged(port)
@@ -758,8 +842,8 @@ class CallEngine(
         pendingOffer = null
         val fresh = freshPending
         freshPending = false
-        port.setRemote(answer) { ok ->
-            if (!ok || pc !== port) return@setRemote
+        take(port, answer) { ok ->
+            if (!ok || pc !== port) return@take
             if (fresh) {
                 remoteSet = true
                 flushCandidates(port)
@@ -836,8 +920,8 @@ class CallEngine(
             // A restart (toward a direct path, or after a loss) answers on every path
             (pc ?: return).also { openAllPaths(it) }
         }
-        port.setRemote(offer) { ok ->
-            if (pc !== port || !ok) return@setRemote
+        take(port, offer) { ok ->
+            if (pc !== port || !ok) return@take
             remoteSet = true
             // The offer made the answering side's audio and video transceivers: only now can the
             // microphone and the camera go on them (before, WebRTC would send nothing)
@@ -986,6 +1070,10 @@ class CallEngine(
         })
         servers?.let { port.setServers(it) }
         pc = port
+        // What the connection before it took says nothing of this one
+        doubted.clear()
+        taken = false
+        secured()
         voices = Voices()
         localCandidates.clear()
         relayOnly = policy == StartPolicy.RELAY_FIRST
@@ -1518,6 +1606,9 @@ class CallEngine(
 
     private fun reset() {
         stop()
+        era += 1
+        doubted.clear()
+        taken = false
         timers = Timers()
         placed = false
         answered = false

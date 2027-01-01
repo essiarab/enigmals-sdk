@@ -1,0 +1,52 @@
+{
+  "hostInterface": "2.13",
+  "kind": "api",
+  "name": "status",
+  "method": "GET",
+  "case": "status-interfaces-2-13",
+  "title": "The service tells its host API's version, 2.13",
+  "notes": "2.13 adds no call: a roster's member may hold `timer` in `can` (docs/design/disappearing.md): they say after how long the conversation's messages go. A host states it only to a service that names 2.13 or later: an older one refuses the roster.",
+  "request": {
+    "v": 2
+  },
+  "status": 200,
+  "answer": {
+    "v": 2,
+    "ok": true,
+    "mode": "embedded",
+    "storage": "up",
+    "messaging": {
+      "filesDoor": "https://chat.acme.example/api/msg/v1"
+    },
+    "interfaces": {
+      "msg": {
+        "version": "2.13",
+        "calls": [
+          "conversations",
+          "pairs/revoke",
+          "messages",
+          "locations",
+          "locations/stop",
+          "typing",
+          "messages/remove",
+          "conversations/remove",
+          "conversations/list",
+          "conversations/state",
+          "unread",
+          "reports/evidence",
+          "reports/remove",
+          "reports/file",
+          "users/export",
+          "users/delete",
+          "groups",
+          "groups/remove",
+          "groups/get",
+          "groups/of",
+          "admin/messaging",
+          "alerts/devices",
+          "status"
+        ]
+      }
+    }
+  }
+}

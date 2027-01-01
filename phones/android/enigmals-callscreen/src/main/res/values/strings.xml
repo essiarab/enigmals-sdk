@@ -35,6 +35,7 @@
     <string name="enigmals_callEndedRelayLimit">The call ended: calls through a relay have a time limit.</string>
     <string name="enigmals_callEndedMediaFailed">%1$s could not start their camera or microphone. The call did not start.</string>
     <string name="enigmals_callEndedConnectFailed">%1$s could not join: the call\'s connection could not be made.</string>
+    <string name="enigmals_callEndedUnsafe">The connection did not lead to a device of the other person, so it was stopped. Please try again later.</string>
     <string name="enigmals_callDeclinedByPeer">Your call was declined.</string>
     <string name="enigmals_callNoAnswer">Nobody answered. You can call again later.</string>
     <string name="enigmals_callConnectionLost">The connection was lost and could not be restored. The call has ended.</string>
@@ -61,6 +62,7 @@
     <string name="enigmals_callPathRelayBody">Your call goes through a relay server because a direct connection between your two networks isn\'t possible right now. It can be a little slower and lower in quality. The app keeps trying to switch to a direct connection and does so automatically, for example when one of you moves to Wi-Fi.</string>
     <string name="enigmals_callPathDirectTitle">Direct connection</string>
     <string name="enigmals_callPathDirectBody">Your call goes straight between your two devices, the fastest way with the best quality. Calls are encrypted either way.</string>
+    <string name="enigmals_callSafe">End-to-end encrypted. The connection is checked.</string>
     <string name="enigmals_callClose">Close</string>
     <string name="enigmals_callStillThere">Are you still there?</string>
     <string name="enigmals_callKeep">I am still here</string>

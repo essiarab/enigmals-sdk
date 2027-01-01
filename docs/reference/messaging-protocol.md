@@ -35,8 +35,9 @@ The fields are the top level of each payload (`?`: optional).
 | :--- | :--- | :--- |
 | `msg:sync` | `since?` integer (0 or more) | `ok` `true`, `now` integer (0 or more), `conversations` list of object (at most 200 items), `more` boolean, `total?` integer (0 or more) |
 | `conv:open` | `key` string (1 to 200 characters), `context?` object or null | `ok` `true`, `conversation` object |
-| `msg:send` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `clientId` string (1 to 200 characters), `kind` `"application"`, `"proposal"`, `"commit"`, `epoch` integer (0 or more), `body` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `sealed?` string (1 to 96000 characters, matching `^[A-Za-z0-9_-]+$`), `quiet?` boolean, `shared?` `true`, `files?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`) (1 to 10 items), `commit?` object, `external?` boolean, `info?` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `welcome?` object, `to?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items), `for?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | `ok` `true`, `message` object, `dup?` boolean |
+| `msg:send` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `clientId` string (1 to 200 characters), `kind` `"application"`, `"proposal"`, `"commit"`, `epoch` integer (0 or more), `body` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `sealed?` string (1 to 96000 characters, matching `^[A-Za-z0-9_-]+$`), `quiet?` boolean, `until?` integer (0 or more), `shared?` `true`, `files?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`) (1 to 10 items), `commit?` object, `external?` boolean, `info?` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `welcome?` object, `to?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items), `for?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | `ok` `true`, `message` object, `dup?` boolean |
 | `msg:redact` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `id` id (1 to 64 of `A-Z a-z 0-9 _ -`), `of?` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `message` object, `dup?` boolean |
+| `conv:timer` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seconds` `0` or `86400` or `604800` or `2592000` | `ok` `true`, `conversation` object |
 | `msg:read` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seq` integer (0 or more) | `ok` `true`, `read` integer (0 or more), `unread` integer (0 or more) |
 | `msg:got` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seq` integer (0 or more) | `ok` `true`, `got` integer (0 or more) |
 | `msg:device` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `kit` string (matching `^[0-9A-Za-z.+-]{1,40}$`), `counts` object, `stood?` object | `ok` `true` |
@@ -124,7 +125,7 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (84)
+### Scenarios (85)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
@@ -176,6 +177,7 @@ What the directory sends:
 - `v2/messaging-protocol/location-right-lost.json`: The host takes the right back: Ana's share ends and she can start none; Cara, who never had it, sees and shares nothing of her own
 - `v2/messaging-protocol/location-standing.json`: Ana shares where she is with no end: Ben has each new place, asks for one, and it is over once she stops
 - `v2/messaging-protocol/mention-hint-notifies.json`: In a class of 22, Ana writes twice within five minutes: the second names Cara (a mention, said by Ana's device), so she alone is asked about again
+- `v2/messaging-protocol/messages-disappear.json`: Ana may set the group's timer, Ben may not: after a day, the messages sent from then on go
 - `v2/messaging-protocol/moderator-redacts.json`: Ana moderates the group: she erases Ben's message, which Cara, who does not moderate, cannot
 - `v2/messaging-protocol/named-committer.json`: Ben signs in on a new laptop: the group's devices are asked to add it, and the service names who commits: Ben's phone, a device of the person whose new device it is
 - `v2/messaging-protocol/new-device-needs-commit.json`: Ben signs in on a new laptop: the conversation's members are asked to add the device, and the laptop is welcomed

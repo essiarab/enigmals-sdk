@@ -12,7 +12,7 @@ import Foundation
 ///   app's tenant at the call service signs with (its `CALLS_TENANT_<ID>_SIGNING_PREFIX`, the
 ///   kit's configuration: `service.signingPrefix`).
 /// - The answer: `{ v: 2, token, expiresInS, iceServers, videoCodec, language, call: { callId, peerId,
-///   name, media, context, path, handle, relayLimit, meeting?, peerReach? }, ring, signal? }`. A 426
+///   name, media, context, path, handle, relayLimit, meeting?, peerReach? }, ring, signal?, user? }`. A 426
 ///   `APP_TOO_OLD` (this build is older than the service's minimum: the app is told an update is
 ///   needed), an answer that does not say `v: 2` (an older service, after a rollback) and a 409
 ///   `NATIVE_CALLS_OFF` send the shell to the host's web call.
@@ -123,6 +123,8 @@ public enum NativeSession {
         /// Where the call's socket opens (`signal.url`: the call service's own host), or nil: the
         /// site's own `/socket.io/`.
         public var signal: URL?
+        /// The person signed in on this phone (who signs its calls), or nil: a service from before that.
+        public var user: String?
     }
 
     /// The answer read: a grant, or why not.
@@ -155,7 +157,8 @@ public enum NativeSession {
                        relayLimit: RelayLimit(json: call["relayLimit"]), meeting: meeting,
                        peerReach: ReachClass(wire: call["peerReach"])),
             ring: json["ring"] == .null ? nil : json["ring"],
-            signal: signalURL(json["signal"]?["url"]?.string))
+            signal: signalURL(json["signal"]?["url"]?.string),
+            user: json["user"]?.string.flatMap { $0.isEmpty ? nil : $0 })
         return .success(grant)
     }
 

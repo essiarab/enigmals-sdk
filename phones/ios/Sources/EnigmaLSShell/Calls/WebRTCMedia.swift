@@ -182,6 +182,14 @@ final class WebRTCMedia: NSObject {
     /// Set in CallKit's answer or start action (before `didActivate`): play and record, a voice call
     /// at the ear, a video call on the speaker, Bluetooth allowed.
     func configureAudio(video: Bool) {
+        videoCall = video
+        setUpSession(video: video)
+    }
+
+    /// The call's own session is a video call's (`configureAudio`), whatever the person chose since.
+    private var videoCall = false
+
+    private func setUpSession(video: Bool) {
         let session = RTCAudioSession.sharedInstance()
         let configuration = RTCAudioSessionConfiguration.webRTC()
         configuration.category = AVAudioSession.Category.playAndRecord.rawValue
@@ -205,31 +213,36 @@ final class WebRTCMedia: NSObject {
     }
 
     /// The route the person picked in the call screen: the speaker, or back to the receiver (a
-    /// headset or a car is picked in the system's route picker).
+    /// headset or a car is picked in the system's route picker). A video call's session goes to the
+    /// speaker by itself, so taking the override away would leave it there: at the ear it is a voice
+    /// call's session. On the speaker again it is a video call's again: the override goes with the next
+    /// change of outputs, and the sound of a headset that disconnects then goes to the speaker.
     func setRoute(_ route: AudioRoute) {
         let session = RTCAudioSession.sharedInstance()
+        let video = videoCall && route == .speaker
+        if video != (session.mode == AVAudioSession.Mode.videoChat.rawValue) { setUpSession(video: video) }
         session.lockForConfiguration()
         try? session.overrideOutputAudioPort(route == .speaker ? .speaker : .none)
         session.unlockForConfiguration()
     }
 
-    /// The route now and the ones there are, as the call screen shows them.
-    static func currentRoutes() -> (AudioRoute, [AudioRoute]) {
+    /// The route now, the ones there are, and the output's name, as the call screen shows them.
+    static func currentRoutes() -> (AudioRoute, [AudioRoute], String?) {
         let audio = AVAudioSession.sharedInstance()
         var available: [AudioRoute] = [.earpiece, .speaker]
         let inputs = audio.availableInputs ?? []
-        if inputs.contains(where: { [.bluetoothHFP, .bluetoothLE].contains($0.portType) }) { available.append(.bluetooth) }
-        if inputs.contains(where: { $0.portType == .headsetMic }) { available.append(.wired) }
-        let output = audio.currentRoute.outputs.first?.portType
+        if inputs.contains(where: { [.bluetoothHFP, .bluetoothLE, .carAudio].contains($0.portType) }) { available.append(.bluetooth) }
+        if inputs.contains(where: { [.headsetMic, .usbAudio].contains($0.portType) }) { available.append(.wired) }
+        let output = audio.currentRoute.outputs.first
         let route: AudioRoute
-        switch output {
+        switch output?.portType {
         case .builtInSpeaker?: route = .speaker
         case .bluetoothHFP?, .bluetoothA2DP?, .bluetoothLE?, .carAudio?: route = .bluetooth
-        case .headphones?, .headsetMic?: route = .wired
+        case .headphones?, .headsetMic?, .usbAudio?: route = .wired
         default: route = .earpiece
         }
         if !available.contains(route) { available.append(route) }
-        return (route, available)
+        return (route, available, output?.portName)
     }
 }
 

@@ -53,6 +53,8 @@
 "ended.connectionLost" = "Die Verbindung ist abgebrochen und ließ sich nicht wiederherstellen. Der Anruf wurde beendet.";
 "ended.noPath" = "Der Anruf konnte nicht verbunden werden. Möglicherweise blockiert Ihr Netzwerk oder ein VPN Anrufe.";
 "ended.connectFailed" = "%@ konnte nicht teilnehmen: Die Verbindung des Anrufs kam nicht zustande.";
+"ended.unsafe" = "Die Verbindung führte nicht zu einem Gerät der anderen Person und wurde deshalb gestoppt. Bitte später noch einmal versuchen.";
+"path.safe" = "Ende-zu-Ende-verschlüsselt. Die Verbindung ist geprüft.";
 "ended.mediaFailed" = "%@ konnte Kamera oder Mikrofon nicht starten. Der Anruf hat nicht begonnen.";
 "notice.relayWarning" = "Dieser Anruf läuft über ein Relay und endet bald: Anrufe über ein Relay sind zeitlich begrenzt. Mit WLAN ist vielleicht eine direkte Verbindung ohne Zeitlimit möglich.";
 "notice.peerOnHold" = "%@ ist in einem anderen Anruf. Der Anruf wird gehalten, bis die Person zurückkommt.";

@@ -1,4 +1,5 @@
 import UIKit
+import AVFoundation
 import AVKit
 import ReplayKit
 import EnigmaLSCore
@@ -7,8 +8,9 @@ import EnigmaLSShell
 /// The native call screen (app-shell-calls.md 5 and 9): the other person's picture or their initials,
 /// the name and the clock, the notices a call MUST show (captions on, the host's standing notices), the
 /// last caption lines, and the call's buttons in one row as the web's call window: microphone,
-/// camera, flip camera (the sound route while no camera sends), More and hang up; More's menu has the
-/// rest: the sound route, share screen (the system's broadcast picker with the app's extension), blur,
+/// camera, the sound route (the speaker on and off; with a headset or a car there the system's list of
+/// outputs), More and hang up. Flip camera is at the top while the camera sends. More's menu has the
+/// rest: share screen (the system's broadcast picker with the app's extension), blur,
 /// captions, their translation, audio only, pointing and Add someone. This side's small picture is
 /// dragged to any corner and tapped to swap the two pictures. Over the other side's picture the name,
 /// the clock and the buttons go after a few seconds without a touch, as WhatsApp's, and a tap on the
@@ -71,8 +73,8 @@ final class CallViewController: UIViewController {
     private let micButton = CallViewController.roundButton()
     private let cameraButton = CallViewController.roundButton()
     private let flipButton = CallViewController.roundButton()
-    /// The row's third place: Flip camera, or the sound route (CallScreenModel.flipInRow)
-    private let thirdSlot = UIView()
+    /// The row's third place, in every call: where the sound goes. A tap turns the speaker on and off; with a
+    /// headset or a car there, the system's picker lies unseen over the button and takes the tap
     private let routeSlot = UIView()
     private let speakerButton = CallViewController.roundButton()
     private let routePicker = AVRoutePickerView()
@@ -419,23 +421,29 @@ final class CallViewController: UIViewController {
         hangUpButton.accessibilityLabel = CallStrings.text("button.hangUp")
         hangUpButton.addTarget(self, action: #selector(hangUp), for: .touchUpInside)
 
-        // The route: the speaker as a switch, or the system's picker when a headset or a car is there
+        // The route: the speaker as a switch, or the system's picker when a headset or a car is there. The
+        // picker draws nothing (its own sign is AirPlay's, which nobody takes for the sound of a call): the
+        // button under it shows where the sound goes
         routeSlot.translatesAutoresizingMaskIntoConstraints = false
         routePicker.translatesAutoresizingMaskIntoConstraints = false
-        routePicker.tintColor = .white
-        routePicker.activeTintColor = .white
-        routePicker.backgroundColor = UIColor(white: 1, alpha: 0.18)
-        routePicker.layer.cornerRadius = 26
-        routePicker.accessibilityLabel = CallStrings.text("button.route")
+        routePicker.tintColor = .clear
+        routePicker.activeTintColor = .clear
+        routePicker.backgroundColor = .clear
+        // VoiceOver has the button alone, in every state (toggleSpeaker opens the list from it)
+        routePicker.accessibilityElementsHidden = true
+        // Without this the button keeps the empty frame it was made with, against its place in the row
+        speakerButton.translatesAutoresizingMaskIntoConstraints = false
         routeSlot.addSubview(speakerButton)
         routeSlot.addSubview(routePicker)
         pin(speakerButton, to: routeSlot)
         pin(routePicker, to: routeSlot)
-        for item in [flipButton, routeSlot] {
-            item.translatesAutoresizingMaskIntoConstraints = false
-            thirdSlot.addSubview(item)
-            pin(item, to: thirdSlot)
-        }
+        // Flip camera: across from Minimise, while the camera sends
+        flipButton.translatesAutoresizingMaskIntoConstraints = false
+        flipButton.layer.cornerRadius = 22
+        // Dark, so that it reads over any picture
+        flipButton.backgroundColor = UIColor(white: 0.1, alpha: 0.7)
+        flipButton.isHidden = true
+        full.addSubview(flipButton)
 
         // Share screen: the system's picker, preselecting the app's extension (the person confirms in
         // the system's sheet, which iOS shows; no microphone). More's menu presses its button, so it
@@ -456,8 +464,8 @@ final class CallViewController: UIViewController {
             shareSlot.bottomAnchor.constraint(equalTo: full.bottomAnchor)
         ])
 
-        // One row, as the web's call window: microphone, camera, flip (or the sound route), More, hang up
-        for item in [micButton, cameraButton, thirdSlot, moreButton, hangUpButton] {
+        // One row, as the web's call window: microphone, camera, the sound route, More, hang up
+        for item in [micButton, cameraButton, routeSlot, moreButton, hangUpButton] {
             item.translatesAutoresizingMaskIntoConstraints = false
             item.widthAnchor.constraint(equalToConstant: 52).isActive = true
             item.heightAnchor.constraint(equalToConstant: 52).isActive = true
@@ -494,6 +502,11 @@ final class CallViewController: UIViewController {
             minimiseButton.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 12),
             minimiseButton.widthAnchor.constraint(equalToConstant: 44),
             minimiseButton.heightAnchor.constraint(equalToConstant: 44),
+
+            flipButton.centerYAnchor.constraint(equalTo: minimiseButton.centerYAnchor),
+            flipButton.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -12),
+            flipButton.widthAnchor.constraint(equalToConstant: 44),
+            flipButton.heightAnchor.constraint(equalToConstant: 44),
 
             marks.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 12),
             marks.centerYAnchor.constraint(equalTo: minimiseButton.centerYAnchor),
@@ -667,7 +680,7 @@ final class CallViewController: UIViewController {
             chatsButton.isHidden = true
             prompt.isHidden = true
             captionsStack.isHidden = true
-            if let text = CallScreenModel.endText(next.endReason, peerName: next.peer?.name) {
+            if let text = CallScreenModel.endText(next) {
                 endedLabel.text = CallStrings.text(text)
                 endedLabel.isHidden = false
                 UIAccessibility.post(notification: .announcement, argument: endedLabel.text)
@@ -708,41 +721,31 @@ final class CallViewController: UIViewController {
         style(cameraButton, active: cameraSends, symbol: cameraSends ? "video.fill" : "video.slash.fill",
               label: CallStrings.text("button.camera"), on: cameraSends)
         cameraButton.isEnabled = !state.screen
-        // The third place: Flip camera while the camera sends, else the sound route
-        let flipInRow = CallScreenModel.flipInRow(state)
-        flipButton.isHidden = !flipInRow
-        routeSlot.isHidden = flipInRow
-        let routePickerShown = state.routes.contains(.bluetooth) || state.routes.contains(.wired)
-        routePicker.isHidden = !routePickerShown
-        speakerButton.isHidden = routePickerShown
-        style(speakerButton, active: state.route == .speaker, symbol: "speaker.wave.2.fill",
-              label: CallStrings.text("button.speaker"), on: state.route == .speaker)
+        flipButton.isHidden = !CallScreenModel.flipShown(state)
+        // The third place: the sound. Its sign says where it goes, white while that is the speaker
+        let choose = CallScreenModel.routeChooser(state)
+        routePicker.isHidden = !choose
+        style(speakerButton, active: state.route == .speaker, symbol: CallScreenModel.routeSymbol(state.route),
+              label: CallStrings.text(choose ? "button.route" : "button.speaker"), on: state.route == .speaker)
+        if choose {
+            // The system's own name of the output, in the phone's language ("Speaker", "AirPods"); part of the
+            // state, so that it follows a change from one headset to another. (An engine that does not tell it: as now)
+            speakerButton.accessibilityValue = state.routeName ?? AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName
+        }
         sharePicker.preferredExtension = broadcastExtension
         let live = state.phase == .inCall || state.phase == .reconnecting
         cameraButton.alpha = live ? 1 : 0.45
-        moreButton.menu = moreMenu(state, live: live, routeInMenu: flipInRow, pickRoute: routePickerShown)
+        moreButton.menu = moreMenu(state, live: live)
     }
 
     /// More: what the row leaves out, in the web sheet's order, each switch with its on or off.
-    private func moreMenu(_ state: CallState, live: Bool, routeInMenu: Bool, pickRoute: Bool) -> UIMenu {
+    private func moreMenu(_ state: CallState, live: Bool) -> UIMenu {
         // First, the way to the app's chats: people look for it here (the button over the row does the same)
         var items: [UIMenuElement] = [
             UIAction(title: CallStrings.text("button.openChats"), image: UIImage(systemName: CallViewController.chatsSymbol)) { [weak self] _ in
                 self?.minimise()
             }
         ]
-        if routeInMenu {
-            if pickRoute {
-                items.append(UIAction(title: CallStrings.text("button.route"), image: UIImage(systemName: "airplayaudio")) { [weak self] _ in
-                    self?.press(self?.routePicker)
-                })
-            } else {
-                items.append(UIAction(title: CallStrings.text("button.speaker"), image: UIImage(systemName: "speaker.wave.2.fill"),
-                                      state: state.route == .speaker ? .on : .off) { [weak self] _ in
-                    self?.toggleSpeaker()
-                })
-            }
-        }
         if live {
             if state.screen {
                 items.append(UIAction(title: CallStrings.text("button.stopShare"), image: UIImage(systemName: "rectangle.on.rectangle.slash"),
@@ -822,8 +825,8 @@ final class CallViewController: UIViewController {
         return UIMenu(children: items)
     }
 
-    /// A system picker's own button, pressed from More (the share's broadcast picker, the sound
-    /// route's): the system shows its sheet as if the picker had been tapped. After the menu closes.
+    /// A system picker's own button, pressed from More (the share's broadcast picker), or by VoiceOver
+    /// (the sound route's): the system shows its sheet as if the picker had been tapped. After the menu closes.
     private func press(_ picker: UIView?) {
         DispatchQueue.main.async {
             for case let button as UIButton in picker?.subviews ?? [] {
@@ -947,12 +950,12 @@ final class CallViewController: UIViewController {
         pathButton.setImage(UIImage(systemName: badge == .relayed ? "tortoise.fill" : "bolt.fill"), for: .normal)
         pathButton.accessibilityLabel = CallStrings.text(badge.label)
         pathButton.accessibilityHint = CallStrings.text(CallScreenModel.PathBadge.hint)
-        if !pathSheet.isHidden { pathSheet.show(badge) }
+        if !pathSheet.isHidden { pathSheet.show(badge, safe: CallScreenModel.safe(state)) }
     }
 
     @objc private func openPath() {
         guard let badge = CallScreenModel.pathBadge(state) else { return }
-        pathSheet.show(badge)
+        pathSheet.show(badge, safe: CallScreenModel.safe(state))
         pathSheet.isHidden = false
         // Escape from a hardware keyboard: this screen's window takes the keys while it shows
         if let window = view.window, !window.isKeyWindow {
@@ -1038,7 +1041,7 @@ final class CallViewController: UIViewController {
     /// The views that go while the controls are away; the notices, the captions, the prompt and the
     /// small picture stay.
     private var bars: [UIView] {
-        [minimiseButton, nameRow, statusLabel, chatsButton, controls, hintLabel]
+        [minimiseButton, flipButton, nameRow, statusLabel, chatsButton, controls, hintLabel]
     }
 
     /// Whether the controls may go now: the call lets them (a running call over the other side's
@@ -1275,7 +1278,9 @@ final class CallViewController: UIViewController {
         engine?.flipCamera()
     }
 
+    /// With a headset or a car there the picker over the button takes a finger's tap; VoiceOver's comes here.
     @objc private func toggleSpeaker() {
+        if CallScreenModel.routeChooser(state) { return press(routePicker) }
         engine?.setRoute(state.route == .speaker ? .earpiece : .speaker)
     }
 
@@ -1508,9 +1513,10 @@ final class PathSheet: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    func show(_ badge: CallScreenModel.PathBadge) {
+    /// `safe`: what is known of whom the path leads to; nothing is said of a connection that was not checked.
+    func show(_ badge: CallScreenModel.PathBadge, safe: CallText?) {
         title.text = CallStrings.text(badge.title)
-        body.text = CallStrings.text(badge.body)
+        body.text = [badge.body, safe].compactMap { $0.map(CallStrings.text) }.joined(separator: "\n\n")
     }
 
     @objc private func tapped(_ tap: UITapGestureRecognizer) {

@@ -128,7 +128,7 @@ internal object PlaceSeal {
         return KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(bytes))
     }
 
-    private fun verify(key: PublicKey, text: String, sig: ByteArray): Boolean = Signature.getInstance("SHA256withECDSA").run {
+    fun verify(key: PublicKey, text: String, sig: ByteArray): Boolean = Signature.getInstance("SHA256withECDSA").run {
         initVerify(key)
         update(text.toByteArray(Charsets.UTF_8))
         verify(toDer(sig))

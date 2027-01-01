@@ -414,7 +414,8 @@ public final class EnigmaLSAIKit {
         return transcripts.list()
     }
 
-    /// Kept by the person (no 30-day end), or not; the later keep wins on every device.
+    /// Kept by the person (no 30-day end), or not; the later keep wins on every device. Its summary stays
+    /// as long as it.
     public func pinTranscript(_ id: String, _ on: Bool) throws {
         try transcripts.pin(id, on)
         vault.changed()

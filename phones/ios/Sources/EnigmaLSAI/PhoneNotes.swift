@@ -174,12 +174,15 @@ public final class PhoneNotes: NoteSyncLocal {
     public func takes(_ head: NoteHead) async -> Bool {
         switch head.kind {
         // A transcript of an id this store can keep (never one that would fall onto another's file)
-        case .transcript: return TranscriptStore.fileName(head.id) != nil
+        case .transcript:
+            guard TranscriptStore.fileName(head.id) != nil else { return false }
+            return await onMain { self.cap(nil, callId: head.of["id"]?.string ?? head.id, made: head.made).map { $0 > self.now() } ?? true }
         case .summary:
             // Beside a transcript held here, newer than the summary it has, which the vault holds (one
             // that never reached it, past the share or not yet put, is never replaced)
             return await onMain {
-                guard let from = head.from, let transcript = self.store.read(from) else { return false }
+                guard let from = head.from, let transcript = self.store.read(from),
+                      self.cap(nil, callId: transcript.call.callId, made: head.made).map({ $0 > self.now() }) ?? true else { return false }
                 guard let mark = transcript.vault.summary, transcript.summary != nil else { return true }
                 return head.made > mark.made && mark.sv > 0
             }
@@ -250,12 +253,26 @@ public final class PhoneNotes: NoteSyncLocal {
     public func removeFromVault(_ heads: [NoteHead]) async {
         await onMain {
             guard !self.closed else { return }
+            // One the person chose to keep since the sync read it stays, and its summary, as not in the vault: the
+            // next sync sees whether it may be put again
+            var chosen: Set<String> = []
+            for head in heads where head.kind == .transcript {
+                guard var transcript = self.store.read(head.id), transcript.vault.keptAt > head.keptAt else { continue }
+                chosen.insert(head.id)
+                transcript.vault.sv = 0
+                try? self.store.write(transcript)
+            }
             for head in heads {
                 switch head.kind {
                 case .transcript:
-                    self.store.delete(head.id)
+                    if !chosen.contains(head.id) { self.store.delete(head.id) }
                 case .summary:
                     guard let from = head.from, var transcript = self.store.read(from), transcript.summaryNoteId == head.id else { continue }
+                    if chosen.contains(from) || transcript.vault.summary.map({ $0.keptAt > head.keptAt }) == true {
+                        transcript.vault.summary?.sv = 0
+                        try? self.store.write(transcript)
+                        continue
+                    }
                     transcript.summary = nil
                     transcript.vault.summary = nil
                     try? self.store.write(transcript)
@@ -306,6 +323,18 @@ public final class PhoneNotes: NoteSyncLocal {
     public func tombs() async -> [String] { store.vaultState.tombIds() }
 
     public func buried(_ ids: [String]) async { store.vaultState.buried(ids) }
+
+    public func wereGone() async -> [String: Double] { store.vaultState.wereGone() }
+
+    public func keepGone(_ gone: [String: Double]) async {
+        await onMain { if !self.closed { self.store.vaultState.keepGone(gone) } }
+    }
+
+    public func leftBlobs() async -> [String: Int] { store.vaultState.leftBlobs() }
+
+    public func keepLeftBlobs(_ blobs: [String: Int]) async {
+        await onMain { if !self.closed { self.store.vaultState.keepLeftBlobs(blobs) } }
+    }
 
     /// Every note's vault marks set back (another backup key: a new vault, in which nothing is put
     /// yet); false when one could not be written (the reset is tried again before the next sync).

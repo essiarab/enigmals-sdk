@@ -38,8 +38,9 @@ final class NativeCall: NSObject {
         expires = Date().addingTimeInterval(grant.expiresInS)
         super.init()
         renewal = SessionRenewal(scheduler: MainScheduler()) { [weak self] in self?.renew { _ in } }
+        let keys = CallSigning.keys(tenant: backend.tenant, grant: grant, backend: backend) { [weak self] in self?.token }
         let core = CallCore(scheduler: MainScheduler(), signalling: self, host: self, speech: self, app: "ios",
-                            foreground: UIApplication.shared.applicationState == .active,
+                            foreground: UIApplication.shared.applicationState == .active, identity: keys,
                             hop: { DispatchQueue.main.async(execute: $0) })
         core.setup = CallSetup(grant: grant)
         // The device's AI: captions made here, never the speech route (on-device-ai.md 5)
@@ -48,6 +49,8 @@ final class NativeCall: NSObject {
         core.reach = ReachProbe.shared.sensor
         ReachProbe.shared.sensor.remember(grant.iceServers)
         self.core = core
+        // Both people's lists at once: the ring or the answer then waits for neither (a call link's guest has none)
+        keys?.prepare(grant.ring?["guest"]?.object == nil ? grant.call.peerId : nil)
         socket = SocketIOClient(site: backend.site, signal: grant.signal, scheduler: MainScheduler(), makeTransport: { URLSessionTransport() },
                                 auth: { [weak self] done in self?.credential(done) })
         socket.delegate = self
@@ -77,6 +80,7 @@ final class NativeCall: NSObject {
     func close() {
         guard !closed else { return }
         closed = true
+        core.close()
         NotificationCenter.default.removeObserver(self)
         monitor.cancel()
         renewal.stop()
@@ -143,8 +147,8 @@ final class NativeCall: NSObject {
 
     @objc private func routeChanged() {
         DispatchQueue.main.async { [weak self] in
-            let (route, available) = WebRTCMedia.currentRoutes()
-            self?.core.routeChanged(route, available: available)
+            let (route, available, name) = WebRTCMedia.currentRoutes()
+            self?.core.routeChanged(route, available: available, name: name)
         }
     }
 

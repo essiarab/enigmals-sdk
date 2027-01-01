@@ -34,6 +34,7 @@
     <string name="enigmals_callEndedRelayLimit">Het gesprek is beëindigd: gesprekken via een relay hebben een tijdslimiet.</string>
     <string name="enigmals_callEndedMediaFailed">%1$s kon de camera of microfoon niet starten. Het gesprek is niet begonnen.</string>
     <string name="enigmals_callEndedConnectFailed">%1$s kon niet deelnemen: de verbinding van het gesprek kwam niet tot stand.</string>
+    <string name="enigmals_callEndedUnsafe">De verbinding leidde niet naar een apparaat van de ander en is daarom gestopt. Probeer het later opnieuw.</string>
     <string name="enigmals_callDeclinedByPeer">Uw oproep is geweigerd.</string>
     <string name="enigmals_callNoAnswer">Niemand heeft opgenomen. U kunt later opnieuw bellen.</string>
     <string name="enigmals_callConnectionLost">De verbinding is verbroken en kon niet worden hersteld. Het gesprek is beëindigd.</string>
@@ -60,6 +61,7 @@
     <string name="enigmals_callPathRelayBody">Uw gesprek loopt via een relayserver, omdat een directe verbinding tussen uw twee netwerken nu niet mogelijk is. Het kan iets trager zijn en een lagere kwaliteit hebben. De app blijft proberen over te schakelen naar een directe verbinding en doet dat automatisch, bijvoorbeeld wanneer een van u overstapt op wifi.</string>
     <string name="enigmals_callPathDirectTitle">Directe verbinding</string>
     <string name="enigmals_callPathDirectBody">Uw gesprek loopt rechtstreeks tussen uw twee apparaten, de snelste manier met de beste kwaliteit. Gesprekken zijn hoe dan ook versleuteld.</string>
+    <string name="enigmals_callSafe">End-to-end versleuteld. De verbinding is gecontroleerd.</string>
     <string name="enigmals_callClose">Sluiten</string>
     <string name="enigmals_callStillThere">Bent u er nog?</string>
     <string name="enigmals_callKeep">Ik ben er nog</string>
