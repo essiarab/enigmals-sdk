@@ -36,7 +36,7 @@ The fields are the top level of each payload (`?`: optional).
 | `msg:sync` | `since?` integer (0 or more) | `ok` `true`, `now` integer (0 or more), `conversations` list of object (at most 200 items), `more` boolean, `total?` integer (0 or more) |
 | `conv:open` | `key` string (1 to 200 characters), `context?` object or null | `ok` `true`, `conversation` object |
 | `msg:send` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `clientId` string (1 to 200 characters), `kind` `"application"`, `"proposal"`, `"commit"`, `epoch` integer (0 or more), `body` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `sealed?` string (1 to 96000 characters, matching `^[A-Za-z0-9_-]+$`), `quiet?` boolean, `shared?` `true`, `files?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`) (1 to 10 items), `commit?` object, `external?` boolean, `info?` string (1 to 524288 characters, matching `^[A-Za-z0-9_-]+$`), `welcome?` object, `to?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items), `for?` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 20 items) | `ok` `true`, `message` object, `dup?` boolean |
-| `msg:redact` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `id` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `message` object |
+| `msg:redact` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `id` id (1 to 64 of `A-Z a-z 0-9 _ -`), `of?` id (1 to 64 of `A-Z a-z 0-9 _ -`) | `ok` `true`, `message` object, `dup?` boolean |
 | `msg:read` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seq` integer (0 or more) | `ok` `true`, `read` integer (0 or more), `unread` integer (0 or more) |
 | `msg:got` | `conv` id (1 to 64 of `A-Z a-z 0-9 _ -`), `seq` integer (0 or more) | `ok` `true`, `got` integer (0 or more) |
 | `msg:device` | `device` string (matching `^[A-Za-z0-9_-]{8,64}$`), `kit` string (matching `^[0-9A-Za-z.+-]{1,40}$`), `counts` object, `stood?` object | `ok` `true` |
@@ -124,7 +124,7 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (83)
+### Scenarios (84)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
@@ -197,6 +197,7 @@ What the directory sends:
 - `v2/messaging-protocol/reads-on-request.json`: In a class of 22, Ana opens her message's details: seen by 1 of the 21 others, Ben, by id; Dan, no member, is refused
 - `v2/messaging-protocol/redact-erases-sealed.json`: Ben redacts a message with a file: the service erases its key frame, its sealed content and its file; only a tombstone stays
 - `v2/messaging-protocol/redact-own-message.json`: Ana redacts her message: its ciphertext goes, a tombstone keeps its place, Ben is told; Ben cannot redact hers
+- `v2/messaging-protocol/redact-what-a-deletion-left.json`: An edit that a deletion of before 0.30.0 left behind: Ben's device names the deleted message (`of`), and the service erases a quiet entry of his after it, once; a message, Ana's entry, or one of a message that is there still is refused
 - `v2/messaging-protocol/roster-change-one-row.json`: Eve joins a class of 60: the others are told her row alone, she is told the conversation whole
 - `v2/messaging-protocol/same-clientId-twice.json`: A send retried with the same clientId is the same message: saved once, no sequence number spent
 - `v2/messaging-protocol/sealed-and-key-frame.json`: An application entry is two parts: the key frame (an MLS message) and the sealed content, which is the history; one without the other is not taken

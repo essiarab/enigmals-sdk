@@ -1,0 +1,399 @@
+{
+  "messaging": 2,
+  "name": "redact-what-a-deletion-left",
+  "title": "An edit that a deletion of before 0.30.0 left behind: Ben's device names the deleted message (`of`), and the service erases a quiet entry of his after it, once; a message, Ana's entry, or one of a message that is there still is refused",
+  "people": {
+    "ana": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "ben": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "anaLaptop": {
+      "person": "ana",
+      "device": "ana-laptop-01"
+    },
+    "benPhone": {
+      "person": "ben",
+      "device": "ben-phone-001"
+    }
+  },
+  "conversations": {
+    "order": {
+      "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f"
+    }
+  },
+  "host": [
+    "converse-order.json"
+  ],
+  "web": [
+    "anaLaptop",
+    "benPhone"
+  ],
+  "notes": "Off unless the host's page says `eraseOldEdits`: it is for good, for everybody. That the entry is an edit of that very message is inside the seal, the device's to know.",
+  "steps": [
+    {
+      "at": "benPhone",
+      "send": "mls:publish",
+      "data": {
+        "device": "ben-phone-001",
+        "packages": [
+          "kp-benPhone-1",
+          "kp-benPhone-2"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "stored": 2,
+        "total": "*"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "conv:open",
+      "data": {
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "context": {
+          "order": "A-1042"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "conversation": {
+          "id": "$conv:order",
+          "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+          "kind": "direct",
+          "epoch": 0,
+          "seq": 0,
+          "sendable": true,
+          "mine": {
+            "read": 0,
+            "from": 0,
+            "can": [
+              "send",
+              "attach"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "mls:claim",
+      "data": {
+        "conv": "$conv:order",
+        "users": [
+          "$ben"
+        ]
+      },
+      "ack": {
+        "ok": true,
+        "packages": [
+          {
+            "user": "$ben",
+            "device": "ben-phone-001",
+            "package": "kp-benPhone-1"
+          }
+        ]
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "add-ben",
+        "kind": "commit",
+        "epoch": 0,
+        "body": "commit-add-ben",
+        "commit": {
+          "adds": [
+            "$ben"
+          ],
+          "removes": [],
+          "devices": {
+            "add": [
+              {
+                "user": "$ben",
+                "device": "ben-phone-001"
+              }
+            ],
+            "drop": []
+          }
+        },
+        "info": "info-add-ben",
+        "welcome": {
+          "to": [
+            {
+              "user": "$ben",
+              "device": "ben-phone-001"
+            }
+          ],
+          "body": "welcome-add-ben"
+        }
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:add-ben",
+          "conv": "$conv:order",
+          "seq": 1,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "kind": "commit",
+          "epoch": 0,
+          "sealed": "$absent",
+          "commit": {
+            "adds": [
+              "$ben"
+            ],
+            "removes": [],
+            "devices": {
+              "add": [
+                {
+                  "user": "$ben",
+                  "device": "ben-phone-001"
+                }
+              ],
+              "drop": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "get": "mls:welcome",
+      "data": {
+        "conv": "$conv:order",
+        "epoch": 1,
+        "body": "welcome-add-ben"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "words",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-words",
+        "sealed": "sealed-words"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:words",
+          "seq": 2,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "sealed": "sealed-words"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "edit",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-edit",
+        "sealed": "sealed-edit",
+        "quiet": true
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:edit",
+          "seq": 3,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "sealed": "sealed-edit",
+          "quiet": true
+        }
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "anas-edit",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-anas-edit",
+        "sealed": "sealed-anas-edit",
+        "quiet": true
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:anas-edit",
+          "seq": 4,
+          "from": "$ana",
+          "device": "ana-laptop-01",
+          "sealed": "sealed-anas-edit",
+          "quiet": true
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:send",
+      "data": {
+        "conv": "$conv:order",
+        "clientId": "stays",
+        "kind": "application",
+        "epoch": 1,
+        "body": "kf-stays",
+        "sealed": "sealed-stays"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:stays",
+          "seq": 5,
+          "from": "$ben",
+          "device": "ben-phone-001",
+          "sealed": "sealed-stays"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:edit",
+        "of": "$msg:words"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:words"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:words",
+          "body": "",
+          "sealed": "",
+          "redactedAt": "*"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:stays",
+        "of": "$msg:words"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:anas-edit",
+        "of": "$msg:words"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:edit",
+        "of": "$msg:stays"
+      },
+      "ack": {
+        "ok": false,
+        "code": "refused"
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:edit",
+        "of": "$msg:words"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:edit",
+          "body": "",
+          "sealed": "",
+          "redactedAt": "*"
+        },
+        "dup": "$absent"
+      }
+    },
+    {
+      "at": "anaLaptop",
+      "get": "msg:changed",
+      "data": {
+        "conv": "$conv:order",
+        "message": {
+          "id": "$msg:edit",
+          "body": "",
+          "sealed": "",
+          "redactedAt": "*"
+        }
+      }
+    },
+    {
+      "at": "benPhone",
+      "send": "msg:redact",
+      "data": {
+        "conv": "$conv:order",
+        "id": "$msg:edit",
+        "of": "$msg:words"
+      },
+      "ack": {
+        "ok": true,
+        "message": {
+          "id": "$msg:edit",
+          "body": "",
+          "sealed": "",
+          "redactedAt": "*"
+        },
+        "dup": true
+      }
+    },
+    {
+      "told": "message.changed",
+      "data": {
+        "conv": "$conv:order",
+        "key": "order:A-1042:8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+        "id": "$msg:edit",
+        "change": "redacted"
+      }
+    }
+  ]
+}

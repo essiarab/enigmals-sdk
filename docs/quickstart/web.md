@@ -90,6 +90,15 @@ their public half (`client.encryption`: `identity.state` becomes `ready`). A sec
 same person starts as `new`: link it from a first device (`client.devices.link`) or restore it from
 the backup (`client.backup`). Both are screens of yours; the kit gives their steps and codes.
 
+**Edits left by old deletions** (0.31.1). Until 0.30.0 a deleted message went from the service, but the versions of it that
+its edits had made stayed there, sealed: nobody but the people in the chat could ever read them. `eraseOldEdits: true` beside
+`engine.start` has each person's own device clear them out: only those of messages that person deleted themselves, each device
+ten a minute at most, going on after a reload. **It is for good and for everybody, and cannot be undone**, so it is off unless
+you say it, and needs the service of 0.31.1 first. `client.on('old-edits', ({ erased, done }) => …)` says how many went, and
+`done` that this device has looked through all it holds; your problem report has a line of it (`diagnostic`, code
+`old-edits`). It looks again at each start, for older messages may reach a device later (after a restore, or as somebody
+scrolls back). It is no promise that nothing is left: what no device of the person's holds or can open stays.
+
 A browser in Lockdown Mode has no place for keys. The client works there without messages:
 `client.encryption.getState().problem` is `'unsupported'`, `identity` stays null and a send fails with that code. Say it
 where the messages would be (the ready-made screens do); calls go on.
