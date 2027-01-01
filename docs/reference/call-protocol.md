@@ -230,7 +230,7 @@ Below the service's minimum (426):
 | `code` | `"APP_TOO_OLD"` | yes |
 | `min` | `2` | yes |
 
-### Scenarios (36)
+### Scenarios (37)
 
 - `v2/call-protocol/answer-lost.json`: The callee answered here after another of its devices: told the call moved, it lets go quietly
 - `v2/call-protocol/answered-elsewhere.json`: Answered on another device of the callee: this window stops ringing, answers nothing and hangs nothing up
@@ -240,6 +240,7 @@ Below the service's minimum (426):
 - `v2/call-protocol/captions.json`: Captions: off at the start; one side turns them on, both sides then caption their speech; a translated line; a side that cannot
 - `v2/call-protocol/connection-lost.json`: A lost connection not back within 10 s: the call ends on both sides with the reason (one back by 9.9 s goes on)
 - `v2/call-protocol/context-kept.json`: A call's context: asked with what the page has, corrected by the host, and the host's given unchanged to the ring, the missed call, the phone's session and the events
+- `v2/call-protocol/declined-elsewhere.json`: A ring declined on one device of the person rung: their other browser and their phone stop ringing at once, answer nothing and hang nothing up
 - `v2/call-protocol/declined.json`: A ring declined: the caller is told it was declined, nobody sends another hang-up
 - `v2/call-protocol/group-call-ask-no-answer.json`: Nobody answers Dan's ask to join: it lapses after 30 s at a heartbeat of the call, he may ask once more, and not a third time
 - `v2/call-protocol/group-call-ask-to-join.json`: Dan, a member who was not picked, asks to join while a seat is free; Ana adds him with one tap and his page joins at once, nothing rings

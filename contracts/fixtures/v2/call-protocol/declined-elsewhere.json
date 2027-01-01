@@ -1,0 +1,202 @@
+{
+  "protocol": 2,
+  "name": "declined-elsewhere",
+  "title": "A ring declined on one device of the person rung: their other browser and their phone stop ringing at once, answer nothing and hang nothing up",
+  "people": {
+    "caller": {
+      "id": "emp_Ana-01",
+      "name": "Ana Fixture"
+    },
+    "callee": {
+      "id": "8f14e45f-ea8e-4c3b-9d2f-1c2b3a4d5e6f",
+      "name": "Ben Fixture"
+    }
+  },
+  "windows": {
+    "caller": {
+      "person": "caller",
+      "peer": "callee"
+    },
+    "callee": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "calleeSecond": {
+      "person": "callee",
+      "peer": "caller"
+    },
+    "calleeShell": {
+      "person": "callee",
+      "peer": "caller",
+      "shell": true
+    }
+  },
+  "callId": "c-v2-1",
+  "web": [
+    "caller",
+    "callee",
+    "calleeSecond"
+  ],
+  "needs": [
+    "native-session"
+  ],
+  "notes": "A page hears what it hears when its caller gives up; a phone's app that the call is elsewhere, so that its system's list of calls keeps no missed call. The device it was declined on is told neither: its person may be rung again at once.",
+  "steps": [
+    {
+      "at": "caller",
+      "do": "start",
+      "media": "audio"
+    },
+    {
+      "at": "caller",
+      "send": "call-user",
+      "data": {
+        "to": "$callee",
+        "offer": {
+          "type": "offer"
+        },
+        "media": "audio",
+        "context": null,
+        "codec": "*",
+        "early": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-joined",
+      "data": {
+        "peerId": "$callee",
+        "callId": "$callId",
+        "since": null,
+        "rejoin": false,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "audio",
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "callee",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "calleeSecond",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "audio",
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "calleeSecond",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "calleeShell",
+      "get": "incoming-call",
+      "data": {
+        "from": "$caller",
+        "offer": "$offer",
+        "context": null,
+        "callId": "$callId",
+        "media": "audio",
+        "early": true,
+        "relayLimit": null
+      }
+    },
+    {
+      "at": "calleeShell",
+      "phase": "incomingRinging"
+    },
+    {
+      "at": "callee",
+      "do": "decline"
+    },
+    {
+      "at": "callee",
+      "send": "hang-up",
+      "data": {
+        "to": "$caller",
+        "decline": true
+      }
+    },
+    {
+      "at": "caller",
+      "get": "call-hung-up",
+      "data": {
+        "from": "$callee",
+        "declined": true
+      }
+    },
+    {
+      "at": "caller",
+      "endReason": "declined"
+    },
+    {
+      "at": "calleeSecond",
+      "get": "call-hung-up",
+      "data": {
+        "from": "$caller"
+      }
+    },
+    {
+      "at": "calleeSecond",
+      "phase": "idle"
+    },
+    {
+      "at": "calleeSecond",
+      "never": "answer-call"
+    },
+    {
+      "at": "calleeSecond",
+      "never": "hang-up"
+    },
+    {
+      "at": "calleeShell",
+      "get": "call-moved",
+      "data": {
+        "peerId": "$caller",
+        "callId": "$callId"
+      }
+    },
+    {
+      "at": "calleeShell",
+      "phase": "idle"
+    },
+    {
+      "at": "calleeShell",
+      "never": "answer-call"
+    },
+    {
+      "at": "calleeShell",
+      "never": "hang-up"
+    },
+    {
+      "at": "callee",
+      "unseen": "call-hung-up"
+    },
+    {
+      "at": "calleeShell",
+      "unseen": "call-hung-up"
+    },
+    {
+      "at": "caller",
+      "never": "hang-up"
+    }
+  ]
+}

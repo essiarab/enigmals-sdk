@@ -403,10 +403,15 @@ limits, and they are these:
 4. **First contact.** The first time two people talk, each takes the other's account key from the
    key directory. Comparing security codes (60 digits, or a QR code) closes that; a public
    transparency log is not built.
-5. **A call's signalling** (a two-person call's, a small meeting's, a pair room's). The devices'
-   DTLS fingerprints travel in the signalling. Binding them to
-   the devices' keys, so that a hostile signalling server could not sit between two callers, is
-   designed and not yet in the call engines.
+5. **A call's signalling** (a two-person call's, a small meeting's, a pair room's). The devices' DTLS
+   fingerprints travel in the signalling. From 0.32.0 the web kit signs them with the device's key and
+   checks the other side's, where your app gives the call engine `identity`. A connection that was
+   changed on its way and still carries a signature is refused, and a call whose `security` is
+   `verified` has nobody in between, as far as limit 4 allows. The check can take a few seconds. The
+   call starts meanwhile as `unchecked`, and ends if the check fails (from 0.33.0). The phone kits do
+   not sign yet, so a call without a signature goes on as `unchecked`: a hostile signalling server that takes the
+   signature off could still sit between two callers. Pair rooms and the guests of a call link are
+   not signed.
 6. **Other members** can copy what they can read. Breakout rooms are separated by what the media
    server forwards and by a different SFrame context, not by separate groups.
 7. **Availability.** The service can drop, delay or refuse; it cannot read or forge.
