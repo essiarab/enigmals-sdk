@@ -41,12 +41,12 @@ The fields are the top level of each payload (`?`: optional).
 
 | Event | Fields |
 | :--- | :--- |
-| `call-user` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `reach?` `"direct"`, `"restricted"`, `"blocked"`, `offer` object, `context?` object or null, `codec?` object, `early?` boolean, `media?` `"audio"`, `"video"` |
-| `answer-call` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `answer` object, `codec?` object |
-| `call-early-answer` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `answer` object, `codec?` object |
+| `call-user` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `reach?` `"direct"`, `"restricted"`, `"blocked"`, `offer` object, `e2e?` object, `context?` object or null, `codec?` object, `early?` boolean, `media?` `"audio"`, `"video"` |
+| `answer-call` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `answer` object, `e2e?` object, `codec?` object |
+| `call-early-answer` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `answer` object, `e2e?` object, `codec?` object |
 | `ice-candidate` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `candidate` object |
-| `renegotiate-call` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `offer` object, `fresh?` boolean, `codec?` object |
-| `renegotiate-answer` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `answer` object, `codec?` object |
+| `renegotiate-call` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `offer` object, `e2e?` object, `fresh?` boolean, `codec?` object |
+| `renegotiate-answer` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `answer` object, `e2e?` object, `codec?` object |
 | `hang-up` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `reason?` `"inactive"`, `"relay-limit"`, `"connection-lost"`, `"media-failed"`, `"connect-failed"`, `"no-path"`, `decline?` boolean, `unanswered?` boolean |
 | `call-media` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `mic` boolean, `camera` boolean, `screen?` boolean, `noDevices?` boolean, `away?` boolean, `hold?` boolean |
 | `call-quality` | `to` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `audioOnly` boolean, `auto?` boolean, `rev?` integer (0 to 1000000) |
@@ -80,7 +80,7 @@ The fields are the top level of each payload (`?`: optional).
 | `meeting-end` | `callId` string (1 to 100 characters), `reason` `"relay-limit"` |
 | `meeting-heartbeat` | `callId` string (1 to 100 characters) |
 | `meeting-chat` | `callId` string (1 to 100 characters), `text` string (1 to 1000 characters) |
-| `meeting-signal` | `callId` string (1 to 100 characters), `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `kind` `"offer"`, `"answer"`, `"candidate"`, `"restart"`, `"restart-answer"`, `"media"`, `"alive"`, `"network"`, `"reaction"`, `"video"`, `description?` object, `candidate?` object, `mic?` boolean, `camera?` boolean, `hand?` boolean, `screen?` boolean, `step?` `"keyframe"`, `"lower"`, `"raise"`, `"codec"`, `"rebuild"`, `use?` `"vp9"`, `"h264"`, `reaction?` `"like"`, `"heart"`, `"applause"`, `"laugh"`, `"surprise"`, `codec?` object |
+| `meeting-signal` | `callId` string (1 to 100 characters), `to?` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or null, `kind` `"offer"`, `"answer"`, `"candidate"`, `"restart"`, `"restart-answer"`, `"media"`, `"alive"`, `"network"`, `"reaction"`, `"video"`, `description?` object, `e2e?` object, `candidate?` object, `mic?` boolean, `camera?` boolean, `hand?` boolean, `screen?` boolean, `step?` `"keyframe"`, `"lower"`, `"raise"`, `"codec"`, `"rebuild"`, `use?` `"vp9"`, `"h264"`, `reaction?` `"like"`, `"heart"`, `"applause"`, `"laugh"`, `"surprise"`, `codec?` object |
 | `visibility` | boolean |
 | `presence:idle` | boolean |
 | `presence:of` | `ids` list of id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) (1 to 200 items) |
@@ -94,10 +94,10 @@ The fields are the top level of each payload (`?`: optional).
 
 | Event | Fields |
 | :--- | :--- |
-| `call-user` | `to` `"host"`, `reach?` `"direct"`, `"restricted"`, `"blocked"`, `offer` object, `context?` object or null, `codec?` object, `early?` boolean, `media?` `"audio"`, `"video"` |
+| `call-user` | `to` `"host"`, `reach?` `"direct"`, `"restricted"`, `"blocked"`, `offer` object, `e2e?` object, `context?` object or null, `codec?` object, `early?` boolean, `media?` `"audio"`, `"video"` |
 | `ice-candidate` | `to` `"host"`, `candidate` object |
-| `renegotiate-call` | `to` `"host"`, `offer` object, `fresh?` boolean, `codec?` object |
-| `renegotiate-answer` | `to` `"host"`, `answer` object, `codec?` object |
+| `renegotiate-call` | `to` `"host"`, `offer` object, `e2e?` object, `fresh?` boolean, `codec?` object |
+| `renegotiate-answer` | `to` `"host"`, `answer` object, `e2e?` object, `codec?` object |
 | `hang-up` | `to` `"host"`, `reason?` `"inactive"`, `"relay-limit"`, `"connection-lost"`, `"media-failed"`, `"connect-failed"`, `"no-path"`, `decline?` boolean, `unanswered?` boolean |
 | `call-media` | `to` `"host"`, `mic` boolean, `camera` boolean, `screen?` boolean, `noDevices?` boolean, `away?` boolean, `hold?` boolean |
 | `call-quality` | `to` `"host"`, `audioOnly` boolean, `auto?` boolean, `rev?` integer (0 to 1000000) |
@@ -116,7 +116,7 @@ The fields are the top level of each payload (`?`: optional).
 | Event | Fields |
 | :--- | :--- |
 | `call-joined` | `peerId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId` string (1 to 100 characters), `since` integer (0 or more) or null, `rejoin` boolean, `ringsForMs?` integer (0 or more), `relayLimit` object or null |
-| `incoming-call` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `offer` object, `callId` string (1 to 100 characters), `media` `"audio"`, `"video"`, `context` object or null, `relayLimit` object or null, `codec?` object, `early?` boolean, `rejoin?` boolean, `again?` boolean, `guest?` object, `app?` `"ios"`, `"android"` |
+| `incoming-call` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `offer` object, `e2e?` object, `callId` string (1 to 100 characters), `media` `"audio"`, `"video"`, `context` object or null, `relayLimit` object or null, `codec?` object, `early?` boolean, `rejoin?` boolean, `again?` boolean, `guest?` object, `app?` `"ios"`, `"android"` |
 | `call-missed` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `context` object or null, `name` string (at most 200 characters) or null, `guest?` boolean |
 | `call-state` | `callId` string (1 to 100 characters), `peerId` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`) or `""`, `since` integer (0 or more) or null, `sid` string (at most 100 characters) or null, `meeting?` boolean, `notices?` list of object (at most 4 items) |
 | `live-spoken-line` | `from` id (1 to 64 of `A-Z a-z 0-9 _ -`, not starting `guest_`) or guest id (`guest_` and 1 to 58 of `A-Z a-z 0-9 _ -`), `callId?` string (1 to 100 characters), `text` string (at most 2000 characters) |
@@ -195,6 +195,7 @@ Answer:
 | `ring.offer` | object | yes |
 | `ring.offer.type` | `"offer"`, `"answer"`, `"pranswer"`, `"rollback"` | yes |
 | `ring.offer.sdp` | string (at most 100000 characters) | no |
+| `ring.e2e` | object | no |
 | `ring.callId` | string (1 to 100 characters) | yes |
 | `ring.media` | `"audio"`, `"video"` | yes |
 | `ring.context` | object or null | yes |

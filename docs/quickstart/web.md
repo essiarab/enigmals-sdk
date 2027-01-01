@@ -213,6 +213,13 @@ is `createCallEngine(config)` of `@essiarab/enigmals-web/calls/engine`: `attach(
 `takeLock(answer)` for the answer to your page's own `call-state` ask (as it connects and comes back
 to the screen), so that a window that opens during a call shows its standing notices.
 
+**Who is at the other end** (0.32.0). Give the engine the person's keys with `identity: client.callIdentity` in
+`callConfig`, where the client has its encryption engine: each side's device then signs its end of the
+connection, and the other side checks it. The snapshot's `security` (`call.engine.snapshot()`) is
+`verified` when a device of that person signed it, `unchecked` when their app does not sign yet (the
+phone kits do not) or it could not be checked now; of such a call, say nothing special: a signature that somebody took off on the way looks the same. A signed connection that was changed on its way
+is refused, and the call ends with the notice `{ kind: 'unsafe', from }`. A page that hands a ring in with `ring()` passes the whole of what `incoming-call` said, its `e2e` too. Needs the service of 0.32.0.
+
 Every notice and end reason is a code; your page words it in its language.
 
 ### Captions on the device
