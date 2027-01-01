@@ -342,7 +342,14 @@
       "ack": {
         "ok": false,
         "code": "commit_needed",
-        "needed": true
+        "needed": true,
+        "epoch": 1,
+        "remove": [
+          {
+            "user": "$cara",
+            "device": "cara-laptop-01"
+          }
+        ]
       }
     },
     {

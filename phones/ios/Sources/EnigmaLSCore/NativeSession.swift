@@ -81,6 +81,14 @@ public enum NativeSession {
         case nativeCallsOff
         /// Any other answer, or none (0): the service could not be reached.
         case refused(status: Int)
+
+        /// Whether the same request may be answered a moment later: nobody answered (0), a service that
+        /// is starting or whose store is away (5xx), one asked too often (429), an answer cut off. A
+        /// session refused for good (the call is over, the phone signed out) is not asked for again.
+        public var passes: Bool {
+            guard case .refused(let status) = self else { return false }
+            return !(400..<500).contains(status) || status == 408 || status == 429
+        }
     }
 
     /// The call the session names.

@@ -4,10 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import com.essiarab.enigmals.Enigmals;
-import com.essiarab.enigmals.JsonPost;
-import java.io.IOException;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.essiarab.enigmals.service.TicketDecline;
 
 /**
  * Decline, from the notification or the incoming-call screen: the ring goes off the screen at once,
@@ -33,9 +30,8 @@ public class DeclineReceiver extends BroadcastReceiver {
         PendingResult pending = goAsync();
         new Thread(() -> {
             try {
-                JsonPost.post(url, new JSONObject().put("ticket", ring.ticket));
-            } catch (IOException | JSONException e) {
-                // Offline or refused: the caller's ring runs out on its own
+                // Said again while there is no connection; offline for longer, the caller's ring runs out on its own
+                TicketDecline.post(ring.until, url, ring.ticket);
             } finally {
                 pending.finish();
             }

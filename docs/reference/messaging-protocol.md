@@ -103,7 +103,7 @@ What a device sends:
 
 | Event | Request | Acknowledgement |
 | :--- | :--- | :--- |
-| `id:hello` | `device` string (matching `^[A-Za-z0-9_-]{22}$`), `ts` integer (0 or more), `nonce` string (matching `^[A-Za-z0-9_-]{22}$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true`, `gen` integer (1 or more), `rev` integer (1 or more), `back?` integer (0 or more) |
+| `id:hello` | `device` string (matching `^[A-Za-z0-9_-]{22}$`), `challenge` string (matching `^[A-Za-z0-9_-]{22}$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`); or `device` string (matching `^[A-Za-z0-9_-]{22}$`), `ts` integer (0 or more), `nonce` string (matching `^[A-Za-z0-9_-]{22}$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`), `challenge?` any | `ok` `true`, `gen` integer (1 or more), `rev` integer (1 or more), `back?` integer (0 or more) |
 | `id:setup` | `ak` string (matching `^[A-Za-z0-9_-]{122}$`), `list` object | `ok` `true`, `gen` integer (1 or more), `rev` `1` |
 | `id:list` | `list` object, `hello?` object | `ok` `true`, `rev` integer (1 or more) |
 | `id:mls` | `device` string (matching `^[A-Za-z0-9_-]{22}$`), `key` string (43 to 2800 characters, matching `^[A-Za-z0-9_-]+$`), `sig` string (80 to 120 characters, matching `^[A-Za-z0-9_-]+$`) | `ok` `true` |
@@ -124,12 +124,13 @@ What the directory sends:
 | `vault:changed` | `name` string (at most 200 characters, matching `^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,3}$`), `rev` integer (1 or more) |
 | `dev:relay` | `point` string (matching `^[A-Za-z0-9_-]{22}$`), `data` string (1 to 65536 characters, matching `^[A-Za-z0-9_-]+$`) |
 
-### Scenarios (82)
+### Scenarios (83)
 
 - `v2/messaging-protocol/block-stops-next-send.json`: Ben blocks Ana: the next send of either is refused, and neither side is told why
 - `v2/messaging-protocol/burst-keeps-order.json`: Five sends in a burst, unacknowledged: handled one at a time, in the order they came
 - `v2/messaging-protocol/claim-credential-version.json`: A claim of version 2 is given version 2 packages only where every device asked for (and every one in the group) has one; with Cara's laptop of an older page, version 1 for all; a claim that does not ask is answered as before
 - `v2/messaging-protocol/closed-then-reopened.json`: After a block is lifted, opening the conversation asks the host again, and it can be written to
+- `v2/messaging-protocol/commit-names-a-device-without-a-leaf.json`: Cara's device has no leaf in the group any more, and the service, whose log lost the commit that removed it, waits for its removal: a member's device says so in a commit that changes nobody (devices.drop alone); one of nobody in the group is refused, and messages go again
 - `v2/messaging-protocol/commit-names-devices.json`: A commit names the people and the devices it changes; one that adds a device of someone the roster does not hold is refused, one that names no devices is not a commit
 - `v2/messaging-protocol/commit-race-stale-epoch.json`: Two devices commit at the same epoch: the first is taken, the second is refused with the epoch it missed, and its sender commits again on top
 - `v2/messaging-protocol/conversation-removed.json`: The host has a conversation removed whole (0.25.0): Ana's open laptop is told that it is gone; Ben's phone, away meanwhile, learns it from the count of its next sync and reads the list again

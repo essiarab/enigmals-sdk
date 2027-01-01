@@ -116,11 +116,14 @@ public final class SocketIOClient: WebSocketTransportDelegate {
     public weak var delegate: SocketIOClientDelegate?
     public private(set) var state: State = .idle
     public private(set) var socketId: String?
+    /// Which connection this is, counted: a credential asked for belongs to the one that asked.
+    public private(set) var connection = 0
 
     private let url: URL
     private let makeTransport: () -> WebSocketTransport
     private let scheduler: CallScheduler
-    /// The CONNECT's auth for the next connection, or nil: no credential any more (gives up).
+    /// The CONNECT's auth for the next connection, or nil: no credential any more (gives up). One that
+    /// cannot be had now alone is said by `credentialLater`, and nothing answered.
     private let auth: (@escaping (JSON?) -> Void) -> Void
     private var transport: WebSocketTransport?
     private var acks: [Int: (JSON?) -> Void] = [:]
@@ -167,6 +170,7 @@ public final class SocketIOClient: WebSocketTransportDelegate {
         retry?.cancel()
         retry = nil
         state = .opening
+        connection += 1
         let transport = makeTransport()
         transport.delegate = self
         self.transport = transport
@@ -221,8 +225,9 @@ public final class SocketIOClient: WebSocketTransportDelegate {
         case .open(let interval, let timeout):
             pingWindow = interval + timeout
             armWatchdog()
+            let asked = connection
             auth { [weak self] credential in
-                guard let self, self.state == .handshaking else { return }
+                guard let self, self.state == .handshaking, self.connection == asked else { return }
                 guard let credential else { return self.giveUp() }
                 self.transport?.send(SocketIOPacket.connect(credential).encoded())
             }
@@ -257,6 +262,14 @@ public final class SocketIOClient: WebSocketTransportDelegate {
     }
 
     public func transportClosed() {
+        lost()
+    }
+
+    /// The credential asked for cannot be had now (the service that gives it is away for a moment): this
+    /// connection is let go and made again after the wait, as a lost one is, and `auth` asked anew.
+    /// `asked`: the `connection` it was asked for; one made since goes on with its own.
+    public func credentialLater(of asked: Int) {
+        guard state == .handshaking, connection == asked else { return }
         lost()
     }
 

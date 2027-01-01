@@ -90,9 +90,18 @@ final class NativeCall: NSObject {
     /// that does not say so the service says now and then that someone is there (call-protocol.md 3.2).
     private func credential(_ done: @escaping (JSON?) -> Void) {
         if Date() < expires.addingTimeInterval(-30) { return done(["nativeCall": .string(token), "hears": true]) }
-        renew { [weak self] ok in
+        let connection = socket.connection
+        renew { [weak self] failure in
             guard let self else { return done(nil) }
-            done(ok ? ["nativeCall": .string(self.token), "hears": true] : nil)
+            // The service away for a moment (it restarts, and the sockets with it) is not the call's end: the
+            // two still hear each other. The token at hand while it lasts, else asked again at the next try
+            if failure == nil || (failure?.passes == true && Date() < self.expires) {
+                done(["nativeCall": .string(self.token), "hears": true])
+            } else if failure?.passes == true {
+                self.socket.credentialLater(of: connection)
+            } else {
+                done(nil)
+            }
         }
     }
 
@@ -101,17 +110,20 @@ final class NativeCall: NSObject {
     }
 
     /// A new token for the same call (`callId`), signed by the device key; none now, and it is asked for again
-    /// within a minute.
-    private func renew(_ done: @escaping (Bool) -> Void) {
+    /// within a minute. `done` hears why there is none, or nil.
+    private func renew(_ done: @escaping (NativeSession.Failure?) -> Void) {
         guard let callId = core.callId ?? grant.call.callId else {
             renewal.failed()
-            return done(false)
+            return done(.refused(status: 404))
         }
         backend.nativeSession(.callId, callId) { [weak self] result in
-            guard let self, !self.closed else { return done(false) }
-            guard case .success(let fresh) = result else {
+            guard let self, !self.closed else { return done(.refused(status: 404)) }
+            let fresh: NativeSession.Grant
+            switch result {
+            case .success(let grant): fresh = grant
+            case .failure(let failure):
                 self.renewal.failed()
-                return done(false)
+                return done(failure)
             }
             self.token = fresh.token
             self.expires = Date().addingTimeInterval(fresh.expiresInS)
@@ -120,7 +132,7 @@ final class NativeCall: NSObject {
                 ReachProbe.shared.sensor.remember(fresh.iceServers)
             }
             self.scheduleRenewal()
-            done(true)
+            done(nil)
         }
     }
 

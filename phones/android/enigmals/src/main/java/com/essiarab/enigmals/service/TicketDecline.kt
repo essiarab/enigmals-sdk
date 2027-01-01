@@ -1,5 +1,7 @@
 package com.essiarab.enigmals.service
 
+import com.essiarab.enigmals.JsonPost
+import org.json.JSONObject
 import java.io.IOException
 
 /**
@@ -10,6 +12,8 @@ import java.io.IOException
 internal object TicketDecline {
     private const val FIRST_PAUSE_MS = 1000L
     private const val LONGEST_PAUSE_MS = 8000L
+    /** A broadcast receiver has ten seconds; the last try begins well before their end. */
+    private const val RECEIVER_MS = 6000L
     private const val TOO_MANY = 429
     private const val SERVER_ERROR = 500
 
@@ -27,4 +31,12 @@ internal object TicketDecline {
             wait = minOf(wait * 2, LONGEST_PAUSE_MS)
         }
     }
+
+    /** As `say`, no longer than a broadcast receiver may take. */
+    fun shortly(until: Long, now: () -> Long = System::currentTimeMillis, pause: (Long) -> Unit = Thread::sleep, post: () -> Int): Boolean =
+        say(minOf(until, now() + RECEIVER_MS), now, pause, post)
+
+    /** The Decline of the notification and of the incoming-call screen (`DeclineReceiver`), while the ring lasts. */
+    @JvmStatic
+    fun post(until: Long, url: String, ticket: String): Boolean = shortly(until) { JsonPost.post(url, JSONObject().put("ticket", ticket)) }
 }
